@@ -1068,7 +1068,8 @@
     /* 1. หัวใจ 2 ดวง อยู่บนหัวตัวละครณริน */
     .narin-hearts-panel {
       position: absolute;
-      top: 47.5%;
+      /* ย้ายหัวใจขึ้นไปเหนือศีรษะตัวละคร */
+      top: 27%;
       left: 12.2%;
       transform: translateX(-50%);
       display: flex;
@@ -1161,14 +1162,17 @@
     /* 3. พื้นที่ช่องคำตอบในจอมือถือ (อยู่กึ่งกลางมือถือ) */
     .narin-phone-panel {
       position: absolute;
-      top: 19.5%;
+      /* จัดพื้นที่ตอบคำถามให้อยู่กึ่งกลางจอมือถือ */
+      top: 50%;
       right: 5.8%;
       width: 31.8%;
-      height: 76.5%;
+      height: 70%;
+      transform: translateY(-50%);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.7vw, 24px) clamp(14px, 2.2vh, 24px);
+      justify-content: center;
+      gap: clamp(10px, 1.5vh, 18px);
+      padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.7vw, 24px);
       z-index: 95;
     }
 
@@ -1199,7 +1203,7 @@
     }
 
     .narin-slots-container {
-      flex: 1;
+      flex: 0 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: center;
