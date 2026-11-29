@@ -1068,9 +1068,8 @@
     /* 1. หัวใจ 2 ดวง อยู่บนหัวตัวละครณริน */
     .narin-hearts-panel {
       position: absolute;
-      /* ย้ายหัวใจขึ้นไปเหนือศีรษะตัวละคร */
-      top: 27%;
-      left: 12.2%;
+      top: 30.5%;
+      left: 13.7%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
@@ -1086,11 +1085,11 @@
       pointer-events: none;
     }
 
-    /* 2. การ์ดตัวเลือกตรงกลางระหว่างณรินกับจอมือถือ (ตำแหน่งเดิมที่โอเคแล้ว) */
+    /* การ์ดตัวเลือกอยู่ในคอลัมน์กลาง ไม่ล้ำเข้าไปในกรอบมือถือ */
     .narin-cards-pool-wrapper {
       position: absolute;
-      top: 53.5%;
-      left: 44.3%;
+      top: 54%;
+      left: 43.2%;
       transform: translate(-50%, -50%);
       width: 28.5%;
       max-height: 70%;
@@ -1119,6 +1118,7 @@
       display: flex;
       flex-direction: column;
       gap: clamp(9px, 1.5vh, 16px);
+      min-height: 0;
     }
 
     .narin-drag-card {
@@ -1159,21 +1159,20 @@
       flex-shrink: 0;
     }
 
-    /* 3. พื้นที่ช่องคำตอบในจอมือถือ (อยู่กึ่งกลางมือถือ) */
+    /* แผงคำตอบจัดเป็น 3 แถว: หัวข้อ / ช่องวาง / ปุ่ม จึงไม่ทับกัน */
     .narin-phone-panel {
       position: absolute;
-      /* จัดพื้นที่ตอบคำถามให้อยู่กึ่งกลางจอมือถือ */
-      top: 50%;
+      top: 20.5%;
       right: 5.8%;
       width: 31.8%;
-      height: 70%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: clamp(10px, 1.5vh, 18px);
+      height: 77%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-content: stretch;
+      gap: clamp(7px, 1.1vh, 13px);
       padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.7vw, 24px);
       z-index: 95;
+      min-height: 0;
     }
 
     .narin-phone-header {
@@ -1192,7 +1191,7 @@
       font-weight: 700;
       color: #fca5a5;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-      min-height: 18px;
+      min-height: 0;
       margin-top: 4px;
       opacity: 0;
       transition: opacity 0.25s ease;
@@ -1203,17 +1202,20 @@
     }
 
     .narin-slots-container {
-      flex: 0 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(9px, 1.5vh, 16px);
-      margin: clamp(4px, 0.8vh, 10px) 0;
+      gap: clamp(7px, 1.2vh, 14px);
+      margin: 0;
+      overflow: visible;
     }
 
     .narin-drop-slot {
       position: relative;
-      min-height: clamp(52px, 11.2vh, 106px);
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 112px;
       background: rgba(255, 255, 255, 0.92);
       border: 2px dashed rgba(100, 116, 139, 0.65);
       border-radius: 15px;
@@ -1227,7 +1229,7 @@
     .narin-drop-slot.drag-over {
       background: rgba(253, 242, 248, 0.96);
       border: 2px solid #ec4899;
-      transform: scale(1.02);
+      transform: scale(1.01);
     }
 
     .narin-drop-slot.filled {
@@ -1264,6 +1266,7 @@
       width: 100%;
       display: flex;
       align-items: center;
+      min-width: 0;
     }
 
     .slot-placeholder-text {
@@ -1274,6 +1277,7 @@
 
     .narin-drag-card.in-slot {
       width: 100%;
+      min-width: 0;
       background: #ffffff;
       border-color: #f472b6;
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
@@ -1281,9 +1285,14 @@
       font-size: clamp(10.5px, 1.2vw, 15px);
     }
 
+    /* ปุ่มอยู่ในแถวล่างของแผง ไม่ใช้ position:absolute จึงไม่ทับช่องคำตอบ */
     .narin-submit-btn {
+      position: relative;
+      top: auto;
+      left: auto;
       width: 100%;
-      padding: clamp(10px, 1.4vh, 15px);
+      flex: 0 0 auto;
+      padding: clamp(9px, 1.25vh, 14px);
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
@@ -1310,6 +1319,24 @@
       background: #475569;
       box-shadow: none;
       cursor: not-allowed;
+    }
+
+    /* จอแนวนอนที่มีความสูงน้อย ลดระยะและขนาดเพื่อกันองค์ประกอบชนกัน */
+    @media screen and (orientation: landscape) and (max-height: 520px) {
+      .narin-phone-panel {
+        top: 18%;
+        height: 79%;
+        gap: 5px;
+        padding: 5px 12px;
+      }
+      .narin-phone-header { font-size: clamp(10px, 1.35vw, 15px); padding-bottom: 3px; }
+      .narin-phone-feedback { font-size: 10px; margin-top: 2px; }
+      .narin-slots-container { gap: 5px; }
+      .narin-drop-slot { padding-top: 4px; padding-bottom: 4px; }
+      .narin-submit-btn { padding: 6px 8px; font-size: clamp(11px, 1.2vw, 14px); }
+      .narin-cards-pool-wrapper { max-height: 74%; gap: 6px; }
+      .narin-cards-list { gap: 6px; }
+      .narin-drag-card { padding: 6px 9px; }
     }
 
     /* =========================================================
