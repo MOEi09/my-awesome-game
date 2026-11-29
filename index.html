@@ -1065,11 +1065,11 @@
       pointer-events: auto;
     }
 
-    /* หัวใจ 2 ดวง บนหัวณรินทางซ้ายล่าง ไม่ทับคำว่า "ช่วยณริน" */
+    /* หัวใจ 2 ดวง ใต้คำว่า "ช่วยณริน" ตามกรอบแดงซ้าย */
     .narin-hearts-panel {
       position: absolute;
-      top: 44%;
-      left: 16%;
+      top: 31%;
+      left: 15.8%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
@@ -1077,7 +1077,7 @@
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      padding: clamp(4px, 0.8vh, 8px) clamp(12px, 1.6vw, 18px);
+      padding: clamp(5px, 0.9vh, 9px) clamp(14px, 1.8vw, 22px);
       border-radius: 25px;
       border: 1.5px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -1085,29 +1085,29 @@
       pointer-events: none;
     }
 
-    /* การ์ดตัวเลือกตรงกลางระหว่างตัวละครณรินกับจอมือถือ (ไม่ทับมือถือ) */
+    /* การ์ดตัวเลือกตรงกลางตามกรอบแดงกลาง */
     .narin-cards-pool-wrapper {
       position: absolute;
-      top: 52%;
-      left: 41.5%;
+      top: 56%;
+      left: 45%;
       transform: translate(-50%, -50%);
-      width: 24%;
-      max-height: 76%;
+      width: 27.5%;
+      max-height: 68%;
       display: flex;
       flex-direction: column;
-      gap: clamp(6px, 1.1vh, 11px);
+      gap: clamp(8px, 1.3vh, 14px);
       z-index: 95;
     }
 
     .narin-pool-hint {
       text-align: center;
-      font-size: clamp(10.5px, 1.15vw, 14px);
+      font-size: clamp(11px, 1.25vw, 15.5px);
       font-weight: 700;
       color: #ffffff;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      padding: 4px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -1116,24 +1116,24 @@
     .narin-cards-list {
       display: flex;
       flex-direction: column;
-      gap: clamp(7px, 1.2vh, 12px);
+      gap: clamp(8px, 1.35vh, 14px);
     }
 
     .narin-drag-card {
       background: rgba(255, 255, 255, 0.96);
       color: #0f172a;
       border: 2.5px solid #cbd5e1;
-      border-radius: clamp(12px, 1.5vw, 16px);
-      padding: clamp(7px, 1.05vh, 12px) clamp(9px, 1.2vw, 14px);
-      font-size: clamp(11px, 1.22vw, 15.5px);
+      border-radius: clamp(12px, 1.5vw, 18px);
+      padding: clamp(9px, 1.25vh, 15px) clamp(11px, 1.3vw, 16px);
+      font-size: clamp(11.5px, 1.32vw, 17px);
       font-weight: 700;
-      line-height: 1.32;
+      line-height: 1.35;
       cursor: grab;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .narin-drag-card:hover {
@@ -1152,43 +1152,43 @@
     }
 
     .card-grip-icon {
-      font-size: clamp(12px, 1.35vw, 17px);
+      font-size: clamp(13px, 1.45vw, 18px);
       color: #ec4899;
       flex-shrink: 0;
     }
 
-    /* พื้นที่จอมือถือทางขวามือ */
+    /* พื้นที่จอมือถือทางขวามือตามกรอบแดงขวา */
     .narin-phone-panel {
       position: absolute;
-      top: 15%;
-      right: 7%;
-      width: 24%;
-      height: 62%;
+      top: 21%;
+      right: 3.8%;
+      width: 32.2%;
+      height: 73%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(8px, 1.3vh, 15px) clamp(8px, 1.1vw, 14px);
+      padding: clamp(10px, 1.5vh, 18px) clamp(12px, 1.5vw, 20px);
       z-index: 95;
     }
 
     .narin-phone-header {
       text-align: center;
-      font-size: clamp(11.5px, 1.35vw, 17px);
+      font-size: clamp(12.5px, 1.48vw, 19px);
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      padding-bottom: 5px;
+      padding-bottom: 6px;
       border-bottom: 2px solid rgba(255, 255, 255, 0.28);
     }
 
     .narin-phone-feedback {
       text-align: center;
-      font-size: clamp(10px, 1.12vw, 13.5px);
+      font-size: clamp(10.5px, 1.2vw, 15px);
       font-weight: 700;
       color: #fca5a5;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-      min-height: 16px;
-      margin-top: 3px;
+      min-height: 18px;
+      margin-top: 4px;
       opacity: 0;
       transition: opacity 0.25s ease;
     }
@@ -1202,17 +1202,17 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(5px, 0.95vh, 10px);
-      margin: clamp(3px, 0.6vh, 6px) 0;
+      gap: clamp(8px, 1.3vh, 14px);
+      margin: clamp(4px, 0.8vh, 10px) 0;
     }
 
     .narin-drop-slot {
       position: relative;
-      min-height: clamp(42px, 8.8vh, 84px);
+      min-height: clamp(50px, 10.5vh, 100px);
       background: rgba(255, 255, 255, 0.92);
       border: 2px dashed rgba(100, 116, 139, 0.65);
-      border-radius: 13px;
-      padding: 5px 7px 5px 32px;
+      border-radius: 15px;
+      padding: 6px 10px 6px 38px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -1229,20 +1229,20 @@
       border-style: solid;
       border-color: #ec4899;
       background: rgba(255, 255, 255, 0.96);
-      padding-left: 7px;
+      padding-left: 8px;
     }
 
     .slot-step-badge {
       position: absolute;
-      left: 7px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
-      width: clamp(18px, 2vw, 24px);
-      height: clamp(18px, 2vw, 24px);
+      width: clamp(20px, 2.2vw, 28px);
+      height: clamp(20px, 2.2vw, 28px);
       border-radius: 50%;
       background: linear-gradient(135deg, #ec4899, #f43f5e);
       color: #ffffff;
-      font-size: clamp(10.5px, 1.2vw, 14px);
+      font-size: clamp(11px, 1.3vw, 15.5px);
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1262,7 +1262,7 @@
     }
 
     .slot-placeholder-text {
-      font-size: clamp(10.5px, 1.15vw, 14px);
+      font-size: clamp(11px, 1.25vw, 15.5px);
       font-weight: 600;
       color: #64748b;
     }
@@ -1272,19 +1272,19 @@
       background: #ffffff;
       border-color: #f472b6;
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
-      padding: clamp(5px, 0.85vh, 9px) clamp(7px, 0.95vw, 11px);
-      font-size: clamp(10px, 1.12vw, 14px);
+      padding: clamp(6px, 0.95vh, 11px) clamp(8px, 1.1vw, 13px);
+      font-size: clamp(10.5px, 1.2vw, 15px);
     }
 
     .narin-submit-btn {
       width: 100%;
-      padding: clamp(7px, 1.1vh, 12px);
+      padding: clamp(9px, 1.3vh, 14px);
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
       font-family: inherit;
-      font-size: clamp(12px, 1.35vw, 16px);
+      font-size: clamp(13px, 1.45vw, 18px);
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
@@ -1590,7 +1590,7 @@
          มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
          ========================================================= -->
     <div id="narin-minigame-overlay">
-      <!-- หัวใจ 2 ดวง บนหัวณรินทางซ้ายล่าง -->
+      <!-- หัวใจ 2 ดวง ใต้คำว่า "ช่วยณริน" -->
       <div id="narin-hearts-panel" class="narin-hearts-panel">
         <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
         <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
