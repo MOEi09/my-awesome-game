@@ -1049,7 +1049,7 @@
     }
 
     /* =========================================================
-       มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
+       มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ตรงกรอบแดงในภาพ)
        ========================================================= */
     #narin-minigame-overlay {
       position: absolute;
@@ -1065,19 +1065,19 @@
       pointer-events: auto;
     }
 
-    /* หัวใจ 2 ดวง ใต้คำว่า "ช่วยณริน" ตามกรอบแดงซ้าย */
+    /* 1. หัวใจ 2 ดวง ใต้คำว่า "ช่วยณริน" พอดี */
     .narin-hearts-panel {
       position: absolute;
-      top: 31%;
+      top: 23.2%;
       left: 15.8%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: clamp(8px, 1.2vw, 14px);
+      gap: clamp(10px, 1.4vw, 18px);
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      padding: clamp(5px, 0.9vh, 9px) clamp(14px, 1.8vw, 22px);
+      padding: clamp(5px, 0.9vh, 9px) clamp(16px, 2vw, 24px);
       border-radius: 25px;
       border: 1.5px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -1085,17 +1085,18 @@
       pointer-events: none;
     }
 
-    /* การ์ดตัวเลือกตรงกลางตามกรอบแดงกลาง */
+    /* 2. การ์ดตัวเลือกตรงกลางระหว่างณรินกับจอมือถือ */
     .narin-cards-pool-wrapper {
       position: absolute;
-      top: 56%;
-      left: 45%;
+      top: 53.5%;
+      left: 44.3%;
       transform: translate(-50%, -50%);
-      width: 27.5%;
-      max-height: 68%;
+      width: 28.5%;
+      max-height: 70%;
       display: flex;
       flex-direction: column;
-      gap: clamp(8px, 1.3vh, 14px);
+      justify-content: center;
+      gap: clamp(9px, 1.5vh, 16px);
       z-index: 95;
     }
 
@@ -1104,10 +1105,10 @@
       font-size: clamp(11px, 1.25vw, 15.5px);
       font-weight: 700;
       color: #ffffff;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      padding: 6px 12px;
+      padding: clamp(5px, 0.9vh, 8px) 14px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -1116,7 +1117,7 @@
     .narin-cards-list {
       display: flex;
       flex-direction: column;
-      gap: clamp(8px, 1.35vh, 14px);
+      gap: clamp(9px, 1.5vh, 16px);
     }
 
     .narin-drag-card {
@@ -1124,7 +1125,7 @@
       color: #0f172a;
       border: 2.5px solid #cbd5e1;
       border-radius: clamp(12px, 1.5vw, 18px);
-      padding: clamp(9px, 1.25vh, 15px) clamp(11px, 1.3vw, 16px);
+      padding: clamp(9px, 1.3vh, 16px) clamp(12px, 1.4vw, 18px);
       font-size: clamp(11.5px, 1.32vw, 17px);
       font-weight: 700;
       line-height: 1.35;
@@ -1133,7 +1134,7 @@
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .narin-drag-card:hover {
@@ -1157,17 +1158,17 @@
       flex-shrink: 0;
     }
 
-    /* พื้นที่จอมือถือทางขวามือตามกรอบแดงขวา */
+    /* 3. พื้นที่จอมือถือทางขวามือเต็มกรอบจอสีดำ */
     .narin-phone-panel {
       position: absolute;
-      top: 21%;
-      right: 3.8%;
-      width: 32.2%;
-      height: 73%;
+      top: 19.5%;
+      right: 4.5%;
+      width: 31.8%;
+      height: 76.5%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(10px, 1.5vh, 18px) clamp(12px, 1.5vw, 20px);
+      padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.7vw, 24px) clamp(14px, 2.2vh, 24px);
       z-index: 95;
     }
 
@@ -1202,17 +1203,17 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(8px, 1.3vh, 14px);
+      gap: clamp(9px, 1.5vh, 16px);
       margin: clamp(4px, 0.8vh, 10px) 0;
     }
 
     .narin-drop-slot {
       position: relative;
-      min-height: clamp(50px, 10.5vh, 100px);
+      min-height: clamp(52px, 11.2vh, 106px);
       background: rgba(255, 255, 255, 0.92);
       border: 2px dashed rgba(100, 116, 139, 0.65);
       border-radius: 15px;
-      padding: 6px 10px 6px 38px;
+      padding: 6px 12px 6px 42px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -1234,7 +1235,7 @@
 
     .slot-step-badge {
       position: absolute;
-      left: 10px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
       width: clamp(20px, 2.2vw, 28px);
@@ -1278,7 +1279,7 @@
 
     .narin-submit-btn {
       width: 100%;
-      padding: clamp(9px, 1.3vh, 14px);
+      padding: clamp(10px, 1.4vh, 15px);
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
@@ -1660,8 +1661,7 @@
     </div>
 
   </div>
-
-  <script>
+<script>
     let currentStep = 'SCENE_0';
     let selectedGender = '';
     let isTransitioning = false;
