@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Visual Novel Game</title>
   <style>
-    * {
+- {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -776,6 +776,27 @@
       transform: scale(0.95) !important;
     }
 
+    /* ปุ่มลูกศรตรงกลาง (ขนาดเท่าปุ่มซ้าย-ขวาตอนต้นเกม) */
+    .center-nav-overlay {
+      position: absolute;
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 45%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .center-nav-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     /* ปุ่มพูดคุย */
     .talk-btn {
       position: absolute;
@@ -791,6 +812,12 @@
       pointer-events: none;
       transition: opacity 0.4s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
       filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.6));
+    }
+
+    /* ปุ่มพูดคุยในฉากรวมบรรจบ (ตำแหน่ง X534.2 Y461.1 บนสัดส่วน 1920x1080) */
+    .talk-btn.talk-btn-convergence {
+      left: 27.82%;
+      top: 42.69%;
     }
 
     .talk-btn.visible-disabled {
@@ -1919,6 +1946,11 @@
     <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
     <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
     <div id="scene-narin-win-next" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD'); cursor: pointer;"></div>
+    <div id="scene-narin-skill1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv'); cursor: pointer;"></div>
+    <div id="scene-narin-skill2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo'); cursor: pointer;"></div>
+
+    <!-- ฉากรวมบรรจบ (หลังกดลูกศรขวาฝั่งปกรณ์ หรือ ลูกศรกลางฝั่งณริน) -->
+    <div id="scene-convergence" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ');"></div>
 
     <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
     <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
@@ -1975,6 +2007,7 @@
 
     <!-- ปุ่มพูดคุย -->
     <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย" onclick="handleTalkButtonClick(event)">
+    <img id="btn-talk-convergence" class="talk-btn talk-btn-convergence" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย">
 
     <!-- แถบข้อความด้านล่าง -->
     <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
@@ -1989,6 +2022,11 @@
       <div class="nav-btn-slot">
         <img id="btn-right" class="nav-btn" src="https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW" alt="Right" onclick="handleRightButtonClick(event)">
       </div>
+    </div>
+
+    <!-- ปุ่มลูกศรตรงกลางหลังจบคัตซีนฝั่งณริน -->
+    <div id="center-nav-overlay" class="center-nav-overlay">
+      <img id="btn-center" class="nav-btn" src="https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E" alt="Center" onclick="handleCenterButtonClick(event)">
     </div>
 
     <!-- มินิเกม 1: แชตจับผิดสาย AI -->
@@ -2349,6 +2387,11 @@
     const sceneNarinWinMale = document.getElementById('scene-narin-win-male');
     const sceneNarinWinFemale = document.getElementById('scene-narin-win-female');
     const sceneNarinWinNext = document.getElementById('scene-narin-win-next');
+    const sceneNarinSkill1 = document.getElementById('scene-narin-skill1');
+    const sceneNarinSkill2 = document.getElementById('scene-narin-skill2');
+
+    // Convergence Scene
+    const sceneConvergence = document.getElementById('scene-convergence');
 
     // Endings & Battle Scenes
     const sceneEnd1 = document.getElementById('scene-end1');
@@ -2414,6 +2457,7 @@
     const charPakorn = document.getElementById('char-pakorn');
     const charNarin = document.getElementById('char-narin');
     const btnTalk = document.getElementById('btn-talk');
+    const btnTalkConvergence = document.getElementById('btn-talk-convergence');
     const btnHome = document.getElementById('btn-home');
     const genderSelect = document.getElementById('gender-select');
     const textbox = document.getElementById('textbox');
@@ -2421,6 +2465,8 @@
     const navButtons = document.getElementById('nav-buttons');
     const btnLeft = document.getElementById('btn-left');
     const btnRight = document.getElementById('btn-right');
+    const centerNavOverlay = document.getElementById('center-nav-overlay');
+    const btnCenter = document.getElementById('btn-center');
 
     // ป้องกัน isTransitioning ค้างถาวรในทุกกรณี
     function forceResetTransitionState() {
@@ -2580,6 +2626,11 @@
       'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao',
       'https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H',
       'https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD',
+      'https://lh3.googleusercontent.com/d/1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv',
+      'https://lh3.googleusercontent.com/d/1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo',
+      'https://lh3.googleusercontent.com/d/1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C',
+      'https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E',
+      'https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ',
       'https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE',
       'https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3',
       'https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X'
@@ -2786,11 +2837,34 @@
       }
     });
 
+    // หลังจบคัตซีนแฮปปี้เอ็นดิ้งของณริน -> โผล่ที่ฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
+    // เมื่อผู้เล่นกดจอในหน้านี้ -> ขึ้นแถบข้อความ 1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP
     sceneNarinWinNext.addEventListener('click', () => {
-      if (!isTransitioning && currentStep === 'NARIN_WIN_NEXT_SCENE') {
-        // หยุดค้างที่ฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD ตามที่ระบุ
+      if (isTransitioning) return;
+      if (currentStep === 'NARIN_WIN_NEXT_SCENE') {
+        setTextboxImage('1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_END_BANNER_1';
         resetIdleTimer();
       }
+    });
+
+    // กดอีกทีในฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv -> ขึ้นฉากปลดล็อกสกิล 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo
+    sceneNarinSkill1.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_1') return;
+      sceneNarinSkill1.classList.remove('active');
+      sceneNarinSkill2.classList.add('active');
+      currentStep = 'NARIN_SKILL_SCENE_2';
+      resetIdleTimer();
+    });
+
+    // กดอีกทีในฉาก 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo -> ขึ้นแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C
+    sceneNarinSkill2.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_2') return;
+      setTextboxImage('1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C');
+      textbox.classList.add('active');
+      currentStep = 'TXT_NARIN_SKILL_2_BANNER';
+      resetIdleTimer();
     });
 
     function handleItemReceiveClick(event) {
@@ -3029,15 +3103,21 @@
         setTextboxImage('1JFrkUBuNVi3stpA73362NLLVSHwuZakT');
         currentStep = 'TXT_CUTSCENE_2';
       } else if (currentStep === 'TXT_CUTSCENE_2') {
-        setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
+        setTextboxImage('1C-D11JodkziIg1jBzPZgSykND1Lq3xgB');
         currentStep = 'TXT_CUTSCENE_3';
       } else if (currentStep === 'TXT_CUTSCENE_3') {
+        // หลังผ่านมินิเกมปกรณ์ -> ขึ้นข้อความได้สกิลจบที่ 1C-D11JodkziIg1jBzPZgSykND1Lq3xgB -> มาหยุดที่ฉาก 1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF พร้อมปุ่มไปทางขวา
         textbox.classList.remove('active');
         triggerWhiteFlashTransition(() => {
           sceneCutsceneMale.classList.remove('active');
           sceneCutsceneFemale.classList.remove('active');
           sceneLeft2.classList.add('active');
-          currentStep = 'FINAL_CONCLUSION_REACHED';
+          currentStep = 'PAKORN_WIN_RIGHT_NAV';
+
+          btnLeft.style.display = 'none';
+          btnRight.style.display = 'block';
+          btnRight.classList.remove('disabled');
+          navButtons.classList.add('active');
         });
       } else if (currentStep === 'TXT_POST_ENDING_1') {
         textbox.classList.remove('active');
@@ -3139,6 +3219,25 @@
           sceneNarinWinFemale.classList.remove('active');
           sceneNarinWinNext.classList.add('active');
           currentStep = 'NARIN_WIN_NEXT_SCENE';
+        });
+      }
+      // เมื่อกดจอในหน้า 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD แล้วขึ้นแถบข้อความ 1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP -> กดอีกครั้งแถบจะหายไปและฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv จะขึ้นมา
+      else if (currentStep === 'TXT_NARIN_END_BANNER_1') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneNarinWinNext.classList.remove('active');
+          sceneNarinSkill1.classList.add('active');
+          currentStep = 'NARIN_SKILL_SCENE_1';
+        });
+      }
+      // กดอีกทีในฉากปลดล็อกสกิล 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo ขึ้นแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C -> กดอีกทีแถบและฉากจะหายไปกลับไปเป็นฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD และมีปุ่มลูกศรตรงกลาง 1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E
+      else if (currentStep === 'TXT_NARIN_SKILL_2_BANNER') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneNarinSkill2.classList.remove('active');
+          sceneNarinWinNext.classList.add('active');
+          centerNavOverlay.classList.add('active');
+          currentStep = 'NARIN_WIN_CENTER_NAV';
         });
       } else if (currentStep === 'TXT_NARIN_GAMEOVER_1') {
         setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
@@ -4051,15 +4150,25 @@
     function handleRightButtonClick(event) {
       event.stopPropagation();
       if (narinRightLocked) return;
-      if (currentStep !== 'SCENE_6_BRANCH' && currentStep !== 'POST_ENDING_DONE') return;
+      if (
+        currentStep !== 'SCENE_6_BRANCH' &&
+        currentStep !== 'POST_ENDING_DONE' &&
+        currentStep !== 'PAKORN_WIN_RIGHT_NAV'
+      ) return;
       forceResetTransitionState();
       isTransitioning = true;
       resetIdleTimer();
 
       const isFromPakornEnd1 = currentStep === 'POST_ENDING_DONE';
+      const isFromPakornWin = currentStep === 'PAKORN_WIN_RIGHT_NAV';
       navButtons.classList.remove('active');
 
-      if (isFromPakornEnd1) {
+      if (isFromPakornWin) {
+        triggerWhiteFlashTransition(() => {
+          sceneLeft2.classList.remove('active');
+          openConvergenceScene();
+        });
+      } else if (isFromPakornEnd1) {
         sceneLeft2.classList.remove('active');
         sceneRight1.classList.add('active');
         setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
@@ -4079,6 +4188,28 @@
           resetIdleTimer();
         }, 500);
       }
+    }
+
+    function handleCenterButtonClick(event) {
+      event.stopPropagation();
+      if (isTransitioning || currentStep !== 'NARIN_WIN_CENTER_NAV') return;
+      forceResetTransitionState();
+      isTransitioning = true;
+      resetIdleTimer();
+
+      centerNavOverlay.classList.remove('active');
+      triggerWhiteFlashTransition(() => {
+        sceneNarinWinNext.classList.remove('active');
+        openConvergenceScene();
+      });
+    }
+
+    function openConvergenceScene() {
+      sceneConvergence.classList.add('active');
+      btnTalkConvergence.classList.add('visible-disabled');
+      currentStep = 'CONVERGENCE_STAGE';
+      forceResetTransitionState();
+      resetIdleTimer();
     }
 
     function handleTalkButtonClick(event) {
@@ -4156,11 +4287,13 @@
       charNarin.classList.remove('active');
       textbox.classList.remove('active');
       navButtons.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
       btnLeft.style.display = 'block';
       btnRight.style.display = 'block';
       btnRight.classList.remove('disabled');
       btnTalk.classList.remove('interactive');
       btnTalk.classList.remove('visible-disabled');
+      btnTalkConvergence.classList.remove('visible-disabled');
       genderSelect.classList.remove('active');
       whiteFlash.classList.remove('active');
       countdownNum.style.display = 'none';
@@ -4171,6 +4304,7 @@
         sceneLeft1, sceneLeft2, sceneRight1, sceneRightCutscene, sceneRightCutscene2,
         sceneNarinMinigame, sceneNarinGameover, scenePrivacyMinigame,
         sceneNarinWinMale, sceneNarinWinFemale, sceneNarinWinNext,
+        sceneNarinSkill1, sceneNarinSkill2, sceneConvergence,
         sceneEnd1, scenePost1, scenePost2, sceneBattle, sceneCutsceneMale, sceneCutsceneFemale
       ];
       allScenes.forEach(sc => {
@@ -4225,7 +4359,6 @@
         scenePrivacyMinigame.classList.add('active');
         startPrivacyMinigame();
       } else if (target === 'NARIN_WIN') {
-        // จุดที่ 2: เริ่มที่ภาพคัตซีนชนะฝั่งณรินก่อน รอผู้เล่นแตะจอเพื่อขึ้นแถบข้อความแรก
         if (selectedGender === 'female') {
           sceneNarinWinFemale.classList.add('active');
         } else {
@@ -4233,7 +4366,6 @@
         }
         currentStep = 'NARIN_WIN_CUTSCENE_READY';
       } else if (target === 'END1') {
-        // จุดที่ 1: เริ่มตั้งแต่เข้าคัตซีน End 1 รอผู้เล่นแตะเปิดแถบข้อความแรก
         sceneEnd1.classList.add('active');
         currentStep = 'SCENE_END1_READY';
       }
