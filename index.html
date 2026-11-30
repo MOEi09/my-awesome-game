@@ -1176,22 +1176,22 @@
 
     .narin-phone-header {
       text-align: center;
-      font-size: clamp(12.5px, 1.48vw, 19px);
+      font-size: clamp(12px, 1.4vw, 18px);
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       border-bottom: 2px solid rgba(255, 255, 255, 0.28);
     }
 
     .narin-phone-feedback {
       text-align: center;
-      font-size: clamp(10.5px, 1.2vw, 15px);
+      font-size: clamp(10px, 1.15vw, 14.5px);
       font-weight: 700;
       color: #fca5a5;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       min-height: 0;
-      margin-top: 4px;
+      margin-top: 3px;
       opacity: 0;
       transition: opacity 0.25s ease;
     }
@@ -1218,7 +1218,7 @@
       background: rgba(255, 255, 255, 0.92);
       border: 2px dashed rgba(100, 116, 139, 0.65);
       border-radius: 15px;
-      padding: 6px 12px 6px 42px;
+      padding: 6px 10px 6px 38px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -1240,15 +1240,15 @@
 
     .slot-step-badge {
       position: absolute;
-      left: 11px;
+      left: 9px;
       top: 50%;
       transform: translateY(-50%);
-      width: clamp(20px, 2.2vw, 28px);
-      height: clamp(20px, 2.2vw, 28px);
+      width: clamp(19px, 2.1vw, 26px);
+      height: clamp(19px, 2.1vw, 26px);
       border-radius: 50%;
       background: linear-gradient(135deg, #ec4899, #f43f5e);
       color: #ffffff;
-      font-size: clamp(11px, 1.3vw, 15.5px);
+      font-size: clamp(10.5px, 1.25vw, 15px);
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1269,7 +1269,7 @@
     }
 
     .slot-placeholder-text {
-      font-size: clamp(11px, 1.25vw, 15.5px);
+      font-size: clamp(10.5px, 1.18vw, 14.5px);
       font-weight: 600;
       color: #64748b;
     }
@@ -1280,8 +1280,8 @@
       background: #ffffff;
       border-color: #f472b6;
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
-      padding: clamp(6px, 0.95vh, 11px) clamp(8px, 1.1vw, 13px);
-      font-size: clamp(10.5px, 1.2vw, 15px);
+      padding: clamp(5px, 0.9vh, 10px) clamp(7px, 1vw, 12px);
+      font-size: clamp(10px, 1.12vw, 14px);
     }
 
     .narin-submit-btn {
@@ -1290,13 +1290,13 @@
       left: auto;
       width: 100%;
       flex: 0 0 auto;
-      padding: clamp(9px, 1.25vh, 14px);
+      padding: clamp(8px, 1.2vh, 13px);
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
       font-family: inherit;
-      font-size: clamp(13px, 1.45vw, 18px);
+      font-size: clamp(12.5px, 1.38vw, 17px);
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
@@ -1321,12 +1321,16 @@
 
     @media screen and (orientation: landscape) and (max-height: 520px) {
       .narin-phone-panel {
-        top: 18%;
-        height: 79%;
+        top: 19%;
+        left: 77.6%;
+        right: auto;
+        transform: translateX(-50%);
+        width: 24.5%;
+        height: 77%;
         gap: 5px;
-        padding: 5px 12px;
+        padding: 5px 8px;
       }
-      .narin-phone-header { font-size: clamp(10px, 1.35vw, 15px); padding-bottom: 3px; }
+      .narin-phone-header { font-size: clamp(10px, 1.3vw, 14.5px); padding-bottom: 3px; }
       .narin-phone-feedback { font-size: 10px; margin-top: 2px; }
       .narin-slots-container { gap: 5px; }
       .narin-drop-slot { padding-top: 4px; padding-bottom: 4px; }
@@ -1337,7 +1341,7 @@
     }
 
     /* =========================================================
-       มินิเกม 3: AiLoveRescue ตั้งค่าความเป็นส่วนตัว & AI กลางจอ
+       มินิเกม 3: AiLoveRescue ตั้งค่าความเป็นส่วนตัว & AI แนวนอน
        ========================================================= */
     #privacy-minigame-overlay {
       position: absolute;
@@ -1358,12 +1362,13 @@
 
     .alr-phone-frame {
       position: relative;
-      height: 88%;
-      aspect-ratio: 9 / 19.2;
+      width: min(88%, 1020px);
       max-width: 92%;
+      max-height: 88%;
+      aspect-ratio: 19.2 / 9;
       background: #0f172a;
-      border-radius: clamp(24px, 3.2vw, 40px);
-      padding: clamp(7px, 1.1vh, 11px);
+      border-radius: clamp(20px, 2.4vw, 32px);
+      padding: clamp(6px, 0.9vh, 10px);
       box-shadow:
         0 20px 55px rgba(0, 0, 0, 0.85),
         0 0 0 2.5px #334155,
@@ -1372,15 +1377,16 @@
       flex-direction: column;
     }
 
-    .alr-phone-notch {
+    .alr-phone-camera-dot {
       position: absolute;
-      top: clamp(10px, 1.4vh, 15px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30%;
-      height: clamp(11px, 1.7vh, 17px);
-      background: #090d16;
-      border-radius: 999px;
+      left: clamp(10px, 1.3vw, 15px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(8px, 1vw, 12px);
+      height: clamp(8px, 1vw, 12px);
+      background: #050811;
+      border: 1.5px solid #1e293b;
+      border-radius: 50%;
       z-index: 25;
       pointer-events: none;
     }
@@ -1389,19 +1395,19 @@
       position: relative;
       flex: 1;
       width: 100%;
+      height: 100%;
       background: #f1f5f9;
-      border-radius: clamp(18px, 2.5vw, 30px);
+      border-radius: clamp(15px, 2vw, 24px);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       color: #0f172a;
     }
 
-    /* Status Bar */
     .alr-status-bar {
-      height: clamp(22px, 3.3vh, 30px);
+      height: clamp(20px, 3vh, 28px);
       background: #ffffff;
-      padding: 0 14px;
+      padding: 0 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1411,10 +1417,9 @@
       flex-shrink: 0;
     }
 
-    /* App Header */
     .alr-app-header {
       background: #ffffff;
-      padding: clamp(6px, 1vh, 10px) 12px;
+      padding: clamp(6px, 1vh, 10px) 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1427,12 +1432,12 @@
     .alr-brand-wrap {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .alr-brand-logo {
-      width: clamp(22px, 2.4vw, 28px);
-      height: clamp(22px, 2.4vw, 28px);
+      width: clamp(22px, 2.3vw, 28px);
+      height: clamp(22px, 2.3vw, 28px);
       border-radius: 8px;
       background: linear-gradient(135deg, #ec4899, #6366f1);
       color: #ffffff;
@@ -1445,7 +1450,7 @@
     }
 
     .alr-brand-title {
-      font-size: clamp(13px, 1.55vw, 18px);
+      font-size: clamp(13px, 1.5vw, 18px);
       font-weight: 900;
       background: linear-gradient(90deg, #db2777, #4f46e5);
       -webkit-background-clip: text;
@@ -1456,17 +1461,17 @@
     .alr-header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .alr-icon-btn {
-      width: clamp(26px, 2.8vw, 32px);
-      height: clamp(26px, 2.8vw, 32px);
+      width: clamp(26px, 2.6vw, 32px);
+      height: clamp(26px, 2.6vw, 32px);
       border-radius: 50%;
       border: none;
       background: #f1f5f9;
       color: #334155;
-      font-size: clamp(13px, 1.45vw, 16px);
+      font-size: clamp(13px, 1.4vw, 16px);
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1481,10 +1486,10 @@
       transform: scale(1.06);
     }
 
-    /* Views Container */
     .alr-views-container {
       position: relative;
       flex: 1;
+      min-height: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -1495,7 +1500,8 @@
       flex-direction: column;
       height: 100%;
       overflow-y: auto;
-      padding-bottom: 14px;
+      padding: 10px 14px 16px;
+      gap: 10px;
     }
 
     .alr-view.active {
@@ -1503,7 +1509,7 @@
     }
 
     .alr-view::-webkit-scrollbar {
-      width: 4px;
+      width: 5px;
     }
 
     .alr-view::-webkit-scrollbar-thumb {
@@ -1514,40 +1520,54 @@
     /* Profile Card in Feed */
     .alr-profile-banner {
       background: #ffffff;
-      padding: clamp(8px, 1.2vh, 12px);
-      margin-bottom: 8px;
-      border-bottom: 1px solid #e2e8f0;
+      padding: clamp(8px, 1.2vh, 12px) 14px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .alr-user-row {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       min-width: 0;
     }
 
     .alr-avatar {
-      width: clamp(34px, 3.8vw, 44px);
-      height: clamp(34px, 3.8vw, 44px);
+      width: clamp(36px, 3.6vw, 44px);
+      height: clamp(36px, 3.6vw, 44px);
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #ec4899;
       flex-shrink: 0;
       background: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .alr-avatar:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
     }
 
     .alr-avatar-sm {
-      width: clamp(28px, 3.1vw, 36px);
-      height: clamp(28px, 3.1vw, 36px);
+      width: clamp(30px, 3vw, 36px);
+      height: clamp(30px, 3vw, 36px);
       border-radius: 50%;
       object-fit: cover;
       border: 1.5px solid #cbd5e1;
       flex-shrink: 0;
       background: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .alr-avatar-sm:hover {
+      transform: scale(1.07);
     }
 
     .alr-user-meta {
@@ -1555,7 +1575,7 @@
     }
 
     .alr-user-name {
-      font-size: clamp(11.5px, 1.3vw, 15px);
+      font-size: clamp(12px, 1.3vw, 15.5px);
       font-weight: 800;
       color: #0f172a;
       white-space: nowrap;
@@ -1564,15 +1584,15 @@
     }
 
     .alr-user-sub {
-      font-size: clamp(9.5px, 1.05vw, 12px);
+      font-size: clamp(10px, 1.05vw, 12.5px);
       color: #64748b;
       font-weight: 600;
     }
 
     .alr-status-pill {
-      font-size: clamp(9px, 1vw, 11.5px);
+      font-size: clamp(9.5px, 1.05vw, 12px);
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: #fee2e2;
       color: #b91c1c;
@@ -1584,32 +1604,40 @@
       color: #15803d;
     }
 
-    /* Post Card (Non-clickable on feed) */
+    /* Feed Grid for Landscape */
+    .alr-feed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* Post Card (Body & footer non-clickable; avatar & Narin's mountain photo clickable) */
     .alr-post-card {
       background: #ffffff;
-      margin: 0 8px 9px;
       border-radius: 14px;
-      padding: clamp(9px, 1.2vh, 12px);
+      padding: clamp(9px, 1.2vh, 13px) 12px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
-      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .alr-post-header {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 7px;
     }
 
     .alr-post-author {
-      font-size: clamp(11px, 1.25vw, 14.5px);
+      font-size: clamp(11px, 1.22vw, 14.5px);
       font-weight: 800;
       color: #0f172a;
     }
 
     .alr-post-time {
-      font-size: clamp(9.5px, 1.05vw, 12px);
+      font-size: clamp(9.5px, 1.02vw, 12px);
       color: #64748b;
       font-weight: 600;
       display: flex;
@@ -1618,21 +1646,29 @@
     }
 
     .alr-post-body {
-      font-size: clamp(10.5px, 1.18vw, 13.8px);
-      line-height: 1.42;
+      font-size: clamp(10.5px, 1.15vw, 13.8px);
+      line-height: 1.4;
       color: #1e293b;
-      margin-bottom: 8px;
       font-weight: 500;
     }
 
     .alr-post-photo {
       width: 100%;
-      max-height: clamp(105px, 21vh, 185px);
+      max-height: clamp(95px, 17vh, 150px);
       object-fit: cover;
       border-radius: 10px;
       display: block;
-      margin-bottom: 7px;
       border: 1px solid #e2e8f0;
+    }
+
+    .alr-post-photo.zoomable {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .alr-post-photo.zoomable:hover {
+      transform: scale(1.015);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
 
     .alr-post-footer {
@@ -1640,19 +1676,21 @@
       justify-content: space-between;
       padding-top: 6px;
       border-top: 1px solid #f1f5f9;
-      font-size: clamp(9.5px, 1.05vw, 12px);
+      font-size: clamp(9.5px, 1.02vw, 12px);
       color: #64748b;
       font-weight: 700;
+      pointer-events: none;
     }
 
-    /* Hamburger Menu View (All items look identical) */
+    /* Hamburger Menu View */
     .alr-subpage-bar {
       background: #ffffff;
-      padding: clamp(7px, 1.1vh, 10px) 12px;
+      padding: clamp(7px, 1vh, 10px) 12px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #e2e8f0;
+      border: 1px solid #e2e8f0;
       flex-shrink: 0;
     }
 
@@ -1661,7 +1699,7 @@
       background: #f1f5f9;
       color: #0f172a;
       border-radius: 8px;
-      padding: 4px 9px;
+      padding: 4px 10px;
       font-family: inherit;
       font-size: clamp(11px, 1.2vw, 14px);
       font-weight: 800;
@@ -1673,15 +1711,14 @@
     }
 
     .alr-subpage-title {
-      font-size: clamp(12px, 1.38vw, 16px);
+      font-size: clamp(12px, 1.35vw, 16px);
       font-weight: 800;
       color: #0f172a;
     }
 
     .alr-menu-grid {
-      padding: 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -1689,7 +1726,7 @@
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: clamp(9px, 1.3vh, 13px) 10px;
+      padding: clamp(8px, 1.2vh, 12px) 10px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -1708,36 +1745,28 @@
     }
 
     .alr-menu-item-icon {
-      font-size: clamp(16px, 1.85vw, 22px);
+      font-size: clamp(15px, 1.7vw, 20px);
     }
 
     .alr-menu-item-label {
-      font-size: clamp(10.5px, 1.2vw, 14px);
+      font-size: clamp(10.5px, 1.18vw, 13.8px);
       font-weight: 700;
       color: #1e293b;
       line-height: 1.25;
     }
 
-    /* Privacy Settings List */
-    .alr-settings-body {
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
+    /* Privacy Settings Grid for Landscape */
+    .alr-settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-    }
-
-    .alr-setting-group-label {
-      font-size: clamp(10px, 1.1vw, 12.5px);
-      font-weight: 800;
-      color: #475569;
-      padding: 2px 4px 0;
     }
 
     .alr-setting-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: clamp(8px, 1.15vh, 11px) 10px;
+      padding: clamp(8px, 1.1vh, 11px) 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1751,23 +1780,23 @@
     }
 
     .alr-setting-title {
-      font-size: clamp(10.5px, 1.2vw, 13.8px);
+      font-size: clamp(10.5px, 1.18vw, 13.5px);
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.28;
+      line-height: 1.25;
     }
 
     .alr-setting-desc {
       font-size: clamp(9px, 1vw, 11.5px);
       color: #64748b;
-      line-height: 1.28;
+      line-height: 1.25;
       margin-top: 2px;
     }
 
     .alr-select {
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
-      padding: 4px 6px;
+      padding: 4px 7px;
       font-family: inherit;
       font-size: clamp(9.5px, 1.08vw, 12.5px);
       font-weight: 700;
@@ -1777,11 +1806,10 @@
       flex-shrink: 0;
     }
 
-    /* Toggle Switch */
     .alr-switch {
       position: relative;
       display: inline-block;
-      width: clamp(36px, 3.8vw, 44px);
+      width: clamp(36px, 3.6vw, 44px);
       height: clamp(20px, 2.2vh, 24px);
       flex-shrink: 0;
     }
@@ -1823,19 +1851,19 @@
     }
 
     .alr-save-btn {
-      margin-top: 4px;
       width: 100%;
-      padding: clamp(9px, 1.3vh, 13px);
+      padding: clamp(8px, 1.2vh, 12px);
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #db2777, #4f46e5);
       color: #ffffff;
       font-family: inherit;
-      font-size: clamp(11.5px, 1.3vw, 15px);
+      font-size: clamp(11.5px, 1.28vw, 15px);
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
       transition: transform 0.15s ease, filter 0.15s ease;
+      flex-shrink: 0;
     }
 
     .alr-save-btn:hover {
@@ -1844,6 +1872,79 @@
 
     .alr-save-btn:active {
       transform: scale(0.97);
+    }
+
+    /* Lightbox สำหรับขยายดูรูปโปรไฟล์ตัวละคร หรือภาพโพสต์ณริน */
+    .alr-lightbox {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      gap: 10px;
+    }
+
+    .alr-lightbox.active {
+      display: flex;
+    }
+
+    .alr-lightbox-card {
+      position: relative;
+      max-width: min(82%, 640px);
+      max-height: 84%;
+      background: #1e293b;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+    }
+
+    .alr-lightbox-img {
+      max-width: 100%;
+      max-height: clamp(150px, 46vh, 320px);
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .alr-lightbox-img.avatar-preview {
+      width: clamp(120px, 22vh, 190px);
+      height: clamp(120px, 22vh, 190px);
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ec4899;
+    }
+
+    .alr-lightbox-caption {
+      color: #f8fafc;
+      font-size: clamp(11px, 1.25vw, 14.5px);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .alr-lightbox-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* =========================================================
@@ -2179,11 +2280,11 @@
     </div>
 
     <!-- =========================================================
-         มินิเกม 3: แอป AiLoveRescue กลางจอ (ไม่มีหัวใจ / ไม่มีคำใบ้)
+         มินิเกม 3: แอป AiLoveRescue แนวนอนกลางจอ (ไม่มีหัวใจ / ไม่มีคำใบ้)
          ========================================================= -->
     <div id="privacy-minigame-overlay">
       <div class="alr-phone-frame">
-        <div class="alr-phone-notch"></div>
+        <div class="alr-phone-camera-dot"></div>
         <div class="alr-phone-screen">
           <!-- Status Bar -->
           <div class="alr-status-bar">
@@ -2210,7 +2311,12 @@
             <div id="alr-view-feed" class="alr-view active">
               <div class="alr-profile-banner">
                 <div class="alr-user-row">
-                  <img src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" class="alr-avatar" alt="ณริน">
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                    class="alr-avatar"
+                    alt="ณริน"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                  >
                   <div class="alr-user-meta">
                     <div class="alr-user-name">ณริน (Narin)</div>
                     <div class="alr-user-sub">@narin.official</div>
@@ -2219,40 +2325,103 @@
                 <span id="alr-profile-status-pill" class="alr-status-pill">🌐 สาธารณะ</span>
               </div>
 
-              <!-- โพสต์ของณริน (กดไม่ได้บนหน้าฟีด) -->
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <img src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" class="alr-avatar-sm" alt="ณริน">
-                  <div>
-                    <div class="alr-post-author">ณริน</div>
-                    <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-feed-post-vis">🌐 สาธารณะ</span></div>
+              <div class="alr-feed-grid">
+                <!-- โพสต์ที่ 1: ณรินลงรูปไปปีนเขาเมื่อ 1 วันก่อน -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                      class="alr-avatar-sm"
+                      alt="ณริน"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ณริน</div>
+                      <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-feed-post-vis">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    ส่งกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาคนเดียวห่างจากบ้านมากเลย ที่บ้านไม่มีคนอยู่เลยเงียบเหงาสุดๆ ขอให้ทุกคนสู้ต่อไปนะ ⛰️✨
+                  </div>
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3"
+                    class="alr-post-photo zoomable"
+                    alt="ณรินปีนเขา"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ของณริน', false)"
+                  >
+                  <div class="alr-post-footer">
+                    <span>❤️ 128 ถูกใจ</span>
+                    <span>💬 24 ความคิดเห็น</span>
                   </div>
                 </div>
-                <div class="alr-post-body">
-                  เป็นกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาสูดอากาศคนเดียวไกลจากบ้านมากเลย ที่บ้านไม่มีใครอยู่เลยเงียบเหงาสุดๆ เลยหนีมาเติมพลังบนยอดเขา ใครที่กำลังสู้กับอะไรอยู่ ขอให้ผ่านไปได้ด้วยดีนะ ⛰️✨
-                </div>
-                <img src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3" class="alr-post-photo" alt="ณรินปีนเขา">
-                <div class="alr-post-footer">
-                  <span>❤️ 128 ถูกใจ</span>
-                  <span>💬 24 ความคิดเห็น</span>
-                </div>
-              </div>
 
-              <!-- โพสต์ของปกรณ์ (กดไม่ได้บนหน้าฟีด) -->
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <img src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X" class="alr-avatar-sm" alt="ปกรณ์">
-                  <div>
-                    <div class="alr-post-author">ปกรณ์</div>
-                    <div class="alr-post-time">3 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                <!-- โพสต์ที่ 2: โพสต์ความรู้การตั้งรหัสผ่าน 2 ขั้น (2FA) -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X"
+                      class="alr-avatar-sm"
+                      alt="ปกรณ์"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'โปรไฟล์ปกรณ์', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ปกรณ์</div>
+                      <div class="alr-post-time">4 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    เคล็ดลับความปลอดภัย: เปิดการยืนยันตัวตน 2 ขั้น (2FA) และตั้งรหัสผ่านยาวผสมตัวอักษร ตัวเลข และสัญลักษณ์ แม้รหัสหลุดก็ยังช่วยกันคนสวมรอยเข้าบัญชีได้อีกชั้นนะ
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 215 ถูกใจ</span>
+                    <span>💬 31 ความคิดเห็น</span>
                   </div>
                 </div>
-                <div class="alr-post-body">
-                  ช่วงนี้มิจฉาชีพเอาข้อมูลส่วนตัวกับรูปภาพสาธารณะไปใช้ AI ปลอมตัวหลอกคนรู้จักเยอะมาก ระวังตัวกันด้วยนะครับทุกคน
+
+                <!-- โพสต์ที่ 3: โพสต์ข่าวปลอม / ชวนเชื่อให้กดลิงก์ด่วน -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X"
+                      class="alr-avatar-sm"
+                      alt="ปกรณ์"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'โปรไฟล์ปกรณ์', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ข่าวด่วนโซเชียล</div>
+                      <div class="alr-post-time">2 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    แจกทุนฉุกเฉิน 10,000 บาทสำหรับคนกดรับสิทธิ์ภายใน 15 นาทีนี้เท่านั้น! รีบกรอกเบอร์และรหัสผ่านยืนยันด่วนก่อนปิดระบบ โควตาใกล้เต็มแล้ว!
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 402 ถูกใจ</span>
+                    <span>💬 89 ความคิดเห็น</span>
+                  </div>
                 </div>
-                <div class="alr-post-footer">
-                  <span>❤️ 94 ถูกใจ</span>
-                  <span>💬 15 ความคิดเห็น</span>
+
+                <!-- โพสต์ที่ 4: โพสต์ระวังมิจฉาชีพปลอมตัว -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                      class="alr-avatar-sm"
+                      alt="ณริน"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ณริน</div>
+                      <div class="alr-post-time">1 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    ถ้าเห็นข้อความเร่งให้โอนเงินหรือกรอกข้อมูลส่วนตัวแบบรีบๆ ให้หยุดคิดและตรวจสอบแหล่งที่มาให้ดีก่อนเสียนะ
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 167 ถูกใจ</span>
+                    <span>💬 19 ความคิดเห็น</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2305,23 +2474,31 @@
                 <button type="button" class="alr-back-btn" onclick="switchAlrView('MENU')">←</button>
                 <div class="alr-subpage-title">ที่บันทึกไว้</div>
               </div>
-              <div style="padding-top: 9px;">
-                <div class="alr-post-card">
-                  <div class="alr-post-header">
-                    <img src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" class="alr-avatar-sm" alt="ณริน">
-                    <div>
-                      <div class="alr-post-author">ณริน</div>
-                      <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-saved-post-vis">🌐 สาธารณะ</span></div>
-                    </div>
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                    class="alr-avatar-sm"
+                    alt="ณริน"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                  >
+                  <div>
+                    <div class="alr-post-author">ณริน</div>
+                    <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-saved-post-vis">🌐 สาธารณะ</span></div>
                   </div>
-                  <div class="alr-post-body">
-                    เป็นกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาสูดอากาศคนเดียวไกลจากบ้านมากเลย ที่บ้านไม่มีใครอยู่เลยเงียบเหงาสุดๆ เลยหนีมาเติมพลังบนยอดเขา ใครที่กำลังสู้กับอะไรอยู่ ขอให้ผ่านไปได้ด้วยดีนะ ⛰️✨
-                  </div>
-                  <img src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3" class="alr-post-photo" alt="ณรินปีนเขา">
-                  <div class="alr-post-footer">
-                    <span>❤️ 128 ถูกใจ</span>
-                    <span>💬 24 ความคิดเห็น</span>
-                  </div>
+                </div>
+                <div class="alr-post-body">
+                  ส่งกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาคนเดียวห่างจากบ้านมากเลย ที่บ้านไม่มีคนอยู่เลยเงียบเหงาสุดๆ ขอให้ทุกคนสู้ต่อไปนะ ⛰️✨
+                </div>
+                <img
+                  src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3"
+                  class="alr-post-photo zoomable"
+                  alt="ณรินปีนเขา"
+                  onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ของณริน', false)"
+                >
+                <div class="alr-post-footer">
+                  <span>❤️ 128 ถูกใจ</span>
+                  <span>💬 24 ความคิดเห็น</span>
                 </div>
               </div>
             </div>
@@ -2333,13 +2510,11 @@
                 <div class="alr-subpage-title">การตั้งค่าความเป็นส่วนตัว</div>
               </div>
 
-              <div class="alr-settings-body">
-                <div class="alr-setting-group-label">ความเป็นส่วนตัวของโปรไฟล์และโพสต์</div>
-
+              <div class="alr-settings-grid">
                 <div class="alr-setting-card">
                   <div class="alr-setting-text">
                     <div class="alr-setting-title">ผู้ที่สามารถเห็นโพสต์และรูปภาพของฉัน</div>
-                    <div class="alr-setting-desc">จำกัดการเข้าถึงตำแหน่งที่อยู่และรูปภาพส่วนตัว</div>
+                    <div class="alr-setting-desc">จำกัดการมองเห็นโพสต์และข้อมูลส่วนตัว</div>
                   </div>
                   <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
                     <option value="public" selected>สาธารณะ</option>
@@ -2358,12 +2533,10 @@
                   </label>
                 </div>
 
-                <div class="alr-setting-group-label">การจัดการข้อมูลและ AI</div>
-
                 <div class="alr-setting-card">
                   <div class="alr-setting-text">
                     <div class="alr-setting-title">อนุญาตให้นำโพสต์และรูปภาพไปฝึก AI</div>
-                    <div class="alr-setting-desc">ใช้ข้อมูลของคุณเพื่อพัฒนาโมเดล AI สาธารณะ</div>
+                    <div class="alr-setting-desc">ปิดเพื่อไม่ให้ข้อมูลถูกนำไปฝึกโมเดล AI</div>
                   </div>
                   <label class="alr-switch">
                     <input type="checkbox" id="set-ai-training" checked>
@@ -2374,7 +2547,7 @@
                 <div class="alr-setting-card">
                   <div class="alr-setting-text">
                     <div class="alr-setting-title">ป้องกันการนำใบหน้าไปสร้าง Deepfake</div>
-                    <div class="alr-setting-desc">บล็อกการดึงภาพใบหน้าไปสังเคราะห์เสียงและวิดีโอ</div>
+                    <div class="alr-setting-desc">บล็อกการดึงภาพใบหน้าไปสังเคราะห์ปลอมตัว</div>
                   </div>
                   <label class="alr-switch">
                     <input type="checkbox" id="set-anti-deepfake">
@@ -2382,12 +2555,10 @@
                   </label>
                 </div>
 
-                <div class="alr-setting-group-label">ความปลอดภัยและการป้องกันการหลอกลวง</div>
-
                 <div class="alr-setting-card">
                   <div class="alr-setting-text">
                     <div class="alr-setting-title">การยืนยันตัวตนแบบสองชั้น (2FA)</div>
-                    <div class="alr-setting-desc">ป้องกันการแฮ็กและสวมรอยเข้าใช้งานบัญชี</div>
+                    <div class="alr-setting-desc">เพิ่มชั้นความปลอดภัยด้วยรหัสผ่าน 2 ชั้น</div>
                   </div>
                   <label class="alr-switch">
                     <input type="checkbox" id="set-2fa">
@@ -2398,16 +2569,25 @@
                 <div class="alr-setting-card">
                   <div class="alr-setting-text">
                     <div class="alr-setting-title">แจ้งเตือนการเข้าสู่ระบบที่ไม่รู้จัก</div>
-                    <div class="alr-setting-desc">เตือนทันทีเมื่อมีการล็อกอินจากอุปกรณ์แปลกปลอม</div>
+                    <div class="alr-setting-desc">เตือนทันทีเมื่อมีการล็อกอินแปลกปลอม</div>
                   </div>
                   <label class="alr-switch">
                     <input type="checkbox" id="set-login-alert">
                     <span class="alr-slider"></span>
                   </label>
                 </div>
-
-                <button type="button" class="alr-save-btn" onclick="submitPrivacySettings()">บันทึกการตั้งค่า</button>
               </div>
+
+              <button type="button" class="alr-save-btn" onclick="submitPrivacySettings()">บันทึกการตั้งค่า</button>
+            </div>
+          </div>
+
+          <!-- Lightbox สำหรับขยายดูรูปโปรไฟล์ตัวละคร หรือภาพโพสต์ณริน -->
+          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox(event)">
+            <div class="alr-lightbox-card" onclick="event.stopPropagation()">
+              <button type="button" class="alr-lightbox-close" onclick="closeAlrLightbox(event)">✕</button>
+              <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview">
+              <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
             </div>
           </div>
         </div>
@@ -2483,7 +2663,7 @@
     let narinSlots = [null, null, null];
     let draggedNarinStepId = null;
 
-    // ตัวแปรสำหรับมินิเกม 3 (AiLoveRescue มือถือตรงกลางจอ)
+    // ตัวแปรสำหรับมินิเกม 3 (AiLoveRescue มือถือแนวนอนกลางจอ)
     let privacyWarningCount = 0;
     let pendingPrivacyFail = false;
     let narinWinTextStep = 0;
@@ -2955,7 +3135,6 @@
           currentState = 'NARIN_PRE_TUTORIAL';
         }
       } else if (currentState === 'RIGHT_NARIN_END_HOLD') {
-        // กดต่อหลังบทสนทนาล่าสุดของณริน -> เด้งไปภาพคั่น 1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1
         hideTextbox();
         showNarin(null);
         document.getElementById('privacy-pre-tutorial-overlay').classList.add('active');
@@ -2991,7 +3170,6 @@
         } else if (narinWinTextStep === 2) {
           narinWinTextStep = 3;
           hideTextbox();
-          // กดแล้วจอสว่างเตรียมไปฉากใหม่ (หยุดค้างไว้ตามที่ระบุ)
           triggerWhiteFlash(() => {
             currentState = 'NARIN_WIN_READY_NEXT';
           }, 600);
@@ -3616,8 +3794,27 @@
     });
 
     // =========================================================
-    // มินิเกม 3: แอป AiLoveRescue กลางจอ & คัตซีนชนะ
+    // มินิเกม 3: แอป AiLoveRescue แนวนอนกลางจอ & คัตซีนชนะ
     // =========================================================
+    function openAlrLightbox(src, caption, isAvatar) {
+      if (currentState !== 'PRIVACY_MINIGAME_ACTIVE') return;
+      const lb = document.getElementById('alr-lightbox');
+      const img = document.getElementById('alr-lightbox-img');
+      const cap = document.getElementById('alr-lightbox-caption');
+      if (!lb || !img || !cap) return;
+
+      img.src = src;
+      img.className = 'alr-lightbox-img' + (isAvatar ? ' avatar-preview' : '');
+      cap.textContent = caption || '';
+      lb.classList.add('active');
+    }
+
+    function closeAlrLightbox(e) {
+      if (e) e.stopPropagation();
+      const lb = document.getElementById('alr-lightbox');
+      if (lb) lb.classList.remove('active');
+    }
+
     function handlePrivacyPreTutorialClick(e) {
       if (e) e.stopPropagation();
       if (isTransitioning || currentState !== 'PRIVACY_PRE_TUTORIAL') return;
@@ -3631,10 +3828,12 @@
       privacyWarningCount = 0;
       pendingPrivacyFail = false;
 
-      // รีเซ็ตค่าเริ่มต้นในหน้าตั้งค่าความเป็นส่วนตัว
+      const lb = document.getElementById('alr-lightbox');
+      if (lb) lb.classList.remove('active');
+
       document.getElementById('set-post-visibility').value = 'public';
       document.getElementById('set-lock-profile').checked = false;
-      document.getElementById('set-ai-training').checked = true; // เปิดอยู่ -> ผู้เล่นต้องปิด
+      document.getElementById('set-ai-training').checked = true;
       document.getElementById('set-anti-deepfake').checked = false;
       document.getElementById('set-2fa').checked = false;
       document.getElementById('set-login-alert').checked = false;
@@ -3649,6 +3848,7 @@
 
     function switchAlrView(viewName) {
       if (currentState !== 'PRIVACY_MINIGAME_ACTIVE') return;
+      closeAlrLightbox();
       document.querySelectorAll('.alr-view').forEach(v => v.classList.remove('active'));
       if (viewName === 'FEED') {
         document.getElementById('alr-view-feed').classList.add('active');
@@ -3686,6 +3886,7 @@
 
     function submitPrivacySettings() {
       if (currentState !== 'PRIVACY_MINIGAME_ACTIVE') return;
+      closeAlrLightbox();
 
       const vis = document.getElementById('set-post-visibility').value;
       const lockProfile = document.getElementById('set-lock-profile').checked;
@@ -3714,8 +3915,6 @@
           currentState = 'NARIN_WIN_CUTSCENE';
         });
       } else {
-        // แถบข้อความเตือนเมื่อตั้งค่า/ความปลอดภัยยังไม่ครบ
-        // ขึ้นได้ 2 ครั้ง หากเกิน 2 ครั้ง (ครั้งที่ 3) จะเด้งไปคัตซีนแพ้ชุดเดียวกับมินิเกมแรก
         privacyWarningCount++;
         if (privacyWarningCount > 2) {
           pendingPrivacyFail = true;
