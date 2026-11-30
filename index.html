@@ -768,7 +768,7 @@
       min-width: 90px;
       height: auto;
       cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, opacity 0.35s ease;
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.65));
       animation: btnSmoothGlow 2.5s infinite ease-in-out;
     }
@@ -778,10 +778,19 @@
       50% { transform: scale(1.08); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 25px rgba(255, 255, 255, 0.95)); }
     }
 
-    .nav-btn:active,
-    .nav-btn:hover {
+    .nav-btn:active:not(.disabled),
+    .nav-btn:hover:not(.disabled) {
       transform: scale(1.18) !important;
       filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 32px rgba(255, 255, 255, 1)) !important;
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.38;
+      pointer-events: none;
+      cursor: not-allowed;
+      filter: grayscale(1) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)) !important;
+      animation: none !important;
+      transform: scale(0.95) !important;
     }
 
     /* ปุ่มพูดคุย */
@@ -1065,7 +1074,6 @@
       pointer-events: auto;
     }
 
-    /* 1. หัวใจ 2 ดวง อยู่บนหัวตัวละครณริน */
     .narin-hearts-panel {
       position: absolute;
       top: 30.5%;
@@ -1085,7 +1093,6 @@
       pointer-events: none;
     }
 
-    /* การ์ดตัวเลือกอยู่ในคอลัมน์กลาง ไม่ล้ำเข้าไปในกรอบมือถือ */
     .narin-cards-pool-wrapper {
       position: absolute;
       top: 54%;
@@ -1159,7 +1166,6 @@
       flex-shrink: 0;
     }
 
-    /* แผงคำตอบจัดเป็น 3 แถว: หัวข้อ / ช่องวาง / ปุ่ม จึงไม่ทับกัน */
     .narin-phone-panel {
       position: absolute;
       top: 20.5%;
@@ -1285,7 +1291,6 @@
       font-size: clamp(10.5px, 1.2vw, 15px);
     }
 
-    /* ปุ่มอยู่ในแถวล่างของแผง ไม่ใช้ position:absolute จึงไม่ทับช่องคำตอบ */
     .narin-submit-btn {
       position: relative;
       top: auto;
@@ -1321,7 +1326,6 @@
       cursor: not-allowed;
     }
 
-    /* จอแนวนอนที่มีความสูงน้อย ลดระยะและขนาดเพื่อกันองค์ประกอบชนกัน */
     @media screen and (orientation: landscape) and (max-height: 520px) {
       .narin-phone-panel {
         top: 18%;
@@ -1340,7 +1344,7 @@
     }
 
     /* =========================================================
-       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวบนแอป AiLoveRescue (ฝั่งณริน)
+       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
        ========================================================= */
     #privacy-minigame-overlay {
       position: absolute;
@@ -1349,10 +1353,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: clamp(8px, 1.6vh, 18px) clamp(16px, 3vw, 44px);
-      background: rgba(5, 8, 18, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      padding: clamp(16px, 3vh, 32px) clamp(20px, 4vw, 60px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.4s ease;
@@ -1363,30 +1364,79 @@
       pointer-events: auto;
     }
 
-    .alr-phone-frame {
+    .alr-landscape-device {
       position: relative;
-      width: min(86vw, 980px);
-      height: min(86vh, 620px);
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: clamp(16px, 2.2vw, 28px);
-      border: 3px solid #cbd5e1;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      width: min(84vw, 1060px);
+      height: min(78vh, 560px);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: clamp(20px, 2.8vw, 36px);
+      padding: clamp(8px, 1.1vw, 14px) clamp(12px, 1.5vw, 20px);
+      border: 2.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: stretch;
+      gap: clamp(8px, 1.1vw, 14px);
+    }
+
+    .alr-device-bezel-left {
+      width: clamp(18px, 2.2vw, 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .alr-camera-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #020617;
+      border: 1.5px solid #475569;
+    }
+
+    .alr-speaker-slot {
+      width: 4px;
+      height: 36px;
+      border-radius: 999px;
+      background: #334155;
+    }
+
+    .alr-device-bezel-right {
+      width: clamp(18px, 2.2vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alr-home-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+    }
+
+    .alr-phone-screen {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #f0f2f5;
+      color: #1c1e21;
+      border-radius: clamp(12px, 1.5vw, 20px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     .alr-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(8px, 1.3vh, 13px) clamp(14px, 2vw, 24px);
-      background: linear-gradient(90deg, #ec4899, #8b5cf6);
-      color: #ffffff;
-      flex-shrink: 0;
-      gap: 10px;
-      flex-wrap: wrap;
+      padding: clamp(7px, 1.1vh, 11px) clamp(12px, 1.8vw, 20px);
+      background: #ffffff;
+      border-bottom: 1px solid #dadde1;
     }
 
     .alr-brand {
@@ -1394,171 +1444,209 @@
       align-items: center;
       gap: 8px;
       font-weight: 900;
-      font-size: clamp(13px, 1.6vw, 20px);
-      letter-spacing: 0.4px;
+      font-size: clamp(13px, 1.55vw, 19px);
+      color: #1877f2;
     }
 
-    .alr-hearts-badge {
+    .alr-brand-logo {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: rgba(15, 23, 42, 0.55);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: clamp(12px, 1.3vw, 15px);
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1877f2, #ec4899);
+      color: #ffffff;
     }
 
     .alr-nav-tabs {
       display: flex;
-      gap: clamp(6px, 1vw, 12px);
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .alr-nav-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #e4e6eb;
+      color: #050505;
+      border: none;
       border-radius: 999px;
-      padding: clamp(4px, 0.7vh, 7px) clamp(10px, 1.3vw, 16px);
+      padding: 6px 14px;
       font-family: inherit;
       font-size: clamp(11px, 1.2vw, 14px);
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.2s ease;
     }
 
-    .alr-nav-btn:hover,
     .alr-nav-btn.active-tab {
-      background: #ffffff;
-      color: #831843;
-      transform: translateY(-1px);
+      background: #e7f3ff;
+      color: #1877f2;
     }
 
     .alr-view {
       display: none;
       flex: 1 1 auto;
-      min-height: 0;
       overflow-y: auto;
-      padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.2vw, 26px);
+      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 24px);
     }
 
     .alr-view.active {
       display: block;
     }
 
-    .alr-profile-banner {
+    .alr-feed-stream, .alr-menu-container, .alr-settings-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .alr-feed-stream {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 12px;
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: clamp(10px, 1.5vh, 16px);
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .alr-profile-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .alr-avatar-badge {
-      width: clamp(42px, 5vw, 56px);
-      height: clamp(42px, 5vw, 56px);
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fbcfe8, #ddd6fe);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(20px, 2.5vw, 28px);
-      cursor: pointer;
-      border: 2px solid #ec4899;
-    }
-
-    .alr-status-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: clamp(11px, 1.2vw, 13.5px);
-      font-weight: 800;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
-    }
-
-    .alr-status-pill.safe {
-      background: #dcfce7;
-      color: #15803d;
-      border-color: #86efac;
     }
 
     .alr-post-card {
       background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: clamp(12px, 1.8vh, 18px);
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 1px solid #e4e6eb;
     }
 
-    .alr-post-meta {
+    .alr-post-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: clamp(11px, 1.15vw, 13.5px);
-      color: #64748b;
+      justify-content: space-between;
       margin-bottom: 8px;
-      font-weight: 700;
     }
 
-    .alr-post-body {
-      font-size: clamp(12.5px, 1.35vw, 16px);
-      line-height: 1.45;
-      color: #1e293b;
-      margin-bottom: 10px;
-    }
-
-    .alr-action-row {
+    .alr-author-group {
       display: flex;
+      align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .alr-mini-btn {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-family: inherit;
-      font-size: clamp(11px, 1.2vw, 13.5px);
-      font-weight: 700;
+    .alr-avatar-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #1877f2;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .alr-mini-btn:hover {
-      background: #fce7f3;
-      border-color: #ec4899;
-      color: #9d174d;
+    .alr-avatar-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
     }
 
-    .alr-settings-grid {
+    .alr-author-name {
+      font-weight: 800;
+      font-size: clamp(12.5px, 1.38vw, 16px);
+    }
+
+    .alr-post-submeta {
+      font-size: clamp(10.5px, 1.1vw, 12.5px);
+      color: #65676b;
+      font-weight: 600;
+    }
+
+    .alr-vis-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f0f2f5;
+      color: #4b4f56;
+    }
+
+    .alr-vis-tag.friends-mode {
+      background: #e7f3ff;
+      color: #1877f2;
+    }
+
+    .alr-post-text {
+      font-size: clamp(12px, 1.3vw, 15px);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .alr-post-photo-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      max-height: 200px;
+      background: #0f172a;
+    }
+
+    .alr-post-photo {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .alr-info-box-2fa {
+      background: #f0f7ff;
+      border-left: 4px solid #1877f2;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: clamp(11px, 1.2vw, 13.5px);
+    }
+
+    .alr-dead-actions {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #e4e6eb;
+      margin-top: 8px;
+      padding-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #65676b;
+    }
+
+    .alr-menu-profile-row {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e4e6eb;
+    }
+
+    .alr-menu-grid, .alr-settings-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+    }
+
+    .alr-menu-tile {
+      background: #ffffff;
+      border: 1px solid #dadde1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: clamp(11.5px, 1.28vw, 15px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .alr-menu-tile:hover {
+      background: #f2f3f5;
     }
 
     .alr-setting-box {
       background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 14px;
+      border: 1px solid #dadde1;
+      border-radius: 12px;
+      padding: 11px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1566,72 +1654,62 @@
     }
 
     .alr-setting-title {
-      font-size: clamp(12px, 1.3vw, 15px);
+      font-size: clamp(11.5px, 1.28vw, 15px);
       font-weight: 800;
-      color: #0f172a;
     }
 
     .alr-setting-desc {
-      font-size: clamp(10.5px, 1.1vw, 13px);
-      color: #475569;
-      line-height: 1.35;
+      font-size: clamp(10.5px, 1.1vw, 12.5px);
+      color: #65676b;
     }
 
     .alr-select {
       padding: 6px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      border: 1px solid #ccd0d5;
       font-family: inherit;
-      font-size: clamp(11.5px, 1.25vw, 14px);
       font-weight: 700;
-      background: #f8fafc;
-      color: #0f172a;
+      background: #f0f2f5;
     }
 
     .alr-switch-label {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: clamp(11.5px, 1.25vw, 14px);
+      font-size: clamp(11px, 1.2vw, 13.5px);
       font-weight: 700;
       cursor: pointer;
-      color: #0f172a;
-    }
-
-    .alr-feedback-banner {
-      display: none;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: clamp(11.5px, 1.25vw, 14.5px);
-      font-weight: 700;
-      margin-bottom: 10px;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1.5px solid #fca5a5;
-    }
-
-    .alr-feedback-banner.visible {
-      display: block;
     }
 
     .alr-submit-btn {
       width: 100%;
-      padding: clamp(9px, 1.3vh, 13px);
+      margin-top: 12px;
+      padding: 10px;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-radius: 10px;
+      background: #1877f2;
       color: #ffffff;
       font-family: inherit;
-      font-size: clamp(13px, 1.4vw, 16.5px);
+      font-size: clamp(12.5px, 1.38vw, 16px);
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35);
-      transition: transform 0.2s ease, filter 0.2s ease;
     }
 
-    .alr-submit-btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.05);
+    .alr-warning-banner {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .alr-warning-banner.active {
+      display: block;
     }
 
     .alr-lightbox {
@@ -1639,12 +1717,12 @@
       position: absolute;
       inset: 0;
       z-index: 98;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.88);
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      gap: 12px;
+      padding: 16px;
+      gap: 10px;
     }
 
     .alr-lightbox.active {
@@ -1652,25 +1730,33 @@
     }
 
     .alr-lightbox-img {
-      max-width: 72%;
-      max-height: 68%;
-      border-radius: 16px;
+      max-width: 78%;
+      max-height: 66%;
+      border-radius: 12px;
       object-fit: contain;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
 
     .alr-lightbox-img.avatar-preview {
       border-radius: 50%;
-      width: 160px;
-      height: 160px;
+      width: 150px;
+      height: 150px;
       object-fit: cover;
+      border: 3px solid #ffffff;
     }
 
     .alr-lightbox-caption {
       color: #ffffff;
-      font-size: clamp(12.5px, 1.4vw, 16px);
       font-weight: 700;
-      text-align: center;
+    }
+
+    .alr-lightbox-close {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* =========================================================
@@ -1855,6 +1941,7 @@
     <div id="scene-privacy-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR');"></div>
     <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
     <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
+    <div id="scene-narin-win-next" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD'); cursor: pointer;"></div>
 
     <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
     <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
@@ -1962,19 +2049,16 @@
          มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
          ========================================================= -->
     <div id="narin-minigame-overlay">
-      <!-- หัวใจ 2 ดวง อยู่บนหัวตัวละครณริน -->
       <div id="narin-hearts-panel" class="narin-hearts-panel">
         <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
         <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
       </div>
 
-      <!-- การ์ดตัวเลือกตรงกลางระหว่างตัวละครณรินกับจอมือถือ -->
       <div class="narin-cards-pool-wrapper">
         <div class="narin-pool-hint">ลากหรือแตะเรียงลำดับ 1 → 3 ในมือถือ</div>
         <div id="narin-cards-pool" class="narin-cards-list"></div>
       </div>
 
-      <!-- พื้นที่ช่องคำตอบในจอมือถือ -->
       <div id="narin-phone-panel" class="narin-phone-panel">
         <div>
           <div class="narin-phone-header">สิ่งที่ณรินต้องทำตามลำดับ</div>
@@ -2007,142 +2091,204 @@
     </div>
 
     <!-- =========================================================
-         มินิเกม 3: ตั้งค่าความเป็นส่วนตัวบนแอป AiLoveRescue
+         มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
          ========================================================= -->
     <div id="privacy-minigame-overlay" onclick="event.stopPropagation()">
-      <div class="alr-phone-frame">
-        <div class="alr-topbar">
-          <div class="alr-brand">
-            <span>🛡️ AiLoveRescue</span>
-            <span class="alr-hearts-badge">
-              <span id="alr-heart-1" class="battle-heart-icon" style="font-size: 16px;">❤️</span>
-              <span id="alr-heart-2" class="battle-heart-icon" style="font-size: 16px;">❤️</span>
-            </span>
+      <div id="alr-landscape-device" class="alr-landscape-device">
+        <div class="alr-device-bezel-left">
+          <div class="alr-camera-dot"></div>
+          <div class="alr-speaker-slot"></div>
+        </div>
+
+        <div class="alr-phone-screen">
+          <div class="alr-topbar">
+            <div class="alr-brand">
+              <span class="alr-brand-logo">🛡️</span>
+              <span>AiLoveRescue</span>
+            </div>
+            <div class="alr-nav-tabs">
+              <button type="button" id="alr-tab-feed" class="alr-nav-btn active-tab" onclick="switchAlrView('FEED')">หน้าหลัก</button>
+              <button type="button" id="alr-tab-menu" class="alr-nav-btn" onclick="switchAlrView('MENU')">☰ เมนู</button>
+            </div>
           </div>
-          <div class="alr-nav-tabs">
-            <button type="button" id="alr-tab-feed" class="alr-nav-btn active-tab" onclick="switchAlrView('FEED')">ฟีดของณริน</button>
-            <button type="button" id="alr-tab-menu" class="alr-nav-btn" onclick="switchAlrView('MENU')">เมนู</button>
-            <button type="button" id="alr-tab-saved" class="alr-nav-btn" onclick="switchAlrView('SAVED')">ที่บันทึกไว้</button>
-            <button type="button" id="alr-tab-settings" class="alr-nav-btn" onclick="switchAlrView('SETTINGS')">ตั้งค่าความเป็นส่วนตัว</button>
+
+          <!-- หน้าฟีด -->
+          <div id="alr-view-feed" class="alr-view active">
+            <div class="alr-feed-stream">
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน" onclick="openAlrLightbox('1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'รูปโปรไฟล์ของ ณริน', true)">
+                    <div>
+                      <div class="alr-author-name">ณริน</div>
+                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-feed-post-vis-text">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <span id="alr-feed-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
+                <div class="alr-post-photo-wrap" onclick="openAlrLightbox('1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ปีนเขาของณริน (1 วันก่อน)', false)">
+                  <img class="alr-post-photo" src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3" alt="ภาพปีนเขาของณริน">
+                </div>
+                <div class="alr-dead-actions">
+                  <span>👍 ถูกใจ</span>
+                  <span>💬 แสดงความคิดเห็น</span>
+                  <span>↗️ แชร์</span>
+                </div>
+              </div>
+
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <div class="alr-avatar-icon" style="background: #dbeafe; color: #1d4ed8;">🔐</div>
+                    <div>
+                      <div class="alr-author-name">ศูนย์ความปลอดภัยดิจิทัล <span>☑️</span></div>
+                      <div class="alr-post-submeta">3 ชั่วโมงก่อน • 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <span class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">รู้หรือไม่? การตั้งรหัสผ่านเพียงอย่างเดียวอาจไม่เพียงพออีกต่อไป! ควรเปิดใช้งาน <strong>การยืนยันตัวตนแบบ 2 ชั้น (2FA)</strong> ควบคู่กับรหัสผ่านที่คาดเดายาก เพื่อป้องกันมิจฉาชีพแอบเข้าบัญชีของคุณ</div>
+                <div class="alr-info-box-2fa">
+                  <strong>🛡️ เคล็ดลับความปลอดภัยบัญชี:</strong><br>
+                  - เปิดใช้รหัส OTP ผ่านแอปยืนยันตัวตน (Authenticator)<br>
+                  - เปิดแจ้งเตือนเมื่อมีการเข้าสู่ระบบจากอุปกรณ์ที่ไม่รู้จัก
+                </div>
+              </div>
+
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X" alt="ปกรณ์" onclick="openAlrLightbox('13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'รูปโปรไฟล์ของ ปกรณ์', true)">
+                    <div>
+                      <div class="alr-author-name">ปกรณ์</div>
+                      <div class="alr-post-submeta">5 ชั่วโมงก่อน • 👥 เพื่อน</div>
+                    </div>
+                  </div>
+                  <span class="alr-vis-tag friends-mode">👥 เพื่อน</span>
+                </div>
+                <div class="alr-post-text">ช่วงนี้มิจฉาชีพปลอมเสียง AI ระบาดหนักมาก ทุกคนอย่าลืมเช็กการตั้งค่าความเป็นส่วนตัวและปิดการอนุญาตให้ระบบภายนอกดูดรูปกับเสียงไปเทรน AI กันด้วยนะ</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- หน้าเมนู -->
+          <div id="alr-view-menu" class="alr-view">
+            <div class="alr-menu-container">
+              <div class="alr-menu-profile-row">
+                <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
+                <div>
+                  <div style="font-weight: 800;">ณริน</div>
+                  <div style="font-size: 12px; color: #64748b;">บัญชีผู้ใช้ AiLoveRescue</div>
+                </div>
+              </div>
+
+              <div class="alr-menu-grid">
+                <button type="button" class="alr-menu-tile"><span>👥</span><span>เพื่อน</span></button>
+                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SAVED')"><span>🔖</span><span>ที่บันทึกไว้</span></button>
+                <button type="button" class="alr-menu-tile"><span>🕰️</span><span>ความทรงจำ</span></button>
+                <button type="button" class="alr-menu-tile"><span>🏘️</span><span>กลุ่ม</span></button>
+                <button type="button" class="alr-menu-tile"><span>🎬</span><span>วิดีโอ</span></button>
+                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SETTINGS')"><span>🔒</span><span>การตั้งค่าความเป็นส่วนตัว</span></button>
+                <button type="button" class="alr-menu-tile"><span>📅</span><span>กิจกรรม</span></button>
+                <button type="button" class="alr-menu-tile"><span>❓</span><span>ความช่วยเหลือ</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- หน้าที่บันทึกไว้ -->
+          <div id="alr-view-saved" class="alr-view">
+            <div class="alr-feed-stream">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-weight: 800;">ที่บันทึกไว้</div>
+                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
+              </div>
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
+                    <div>
+                      <div class="alr-author-name">ณริน</div>
+                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-saved-post-vis-text">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <span id="alr-saved-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- หน้าตั้งค่าความเป็นส่วนตัว -->
+          <div id="alr-view-settings" class="alr-view">
+            <div class="alr-settings-wrap">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div style="font-weight: 800;">การตั้งค่าความเป็นส่วนตัวและความปลอดภัย</div>
+                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
+              </div>
+
+              <div id="alr-warning-banner" class="alr-warning-banner">⚠️ การตั้งค่าความปลอดภัยยังไม่ครบถ้วน กรุณาตรวจสอบทุกข้อให้รัดกุม!</div>
+
+              <div class="alr-settings-grid">
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">1. การมองเห็นโพสต์และรูปภาพในอนาคต</div>
+                    <div class="alr-setting-desc">กำหนดผู้ที่สามารถมองเห็นโพสต์และรูปภาพบนโปรไฟล์ของณริน</div>
+                  </div>
+                  <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
+                    <option value="public" selected>🌐 สาธารณะ (ทุกคน)</option>
+                    <option value="friends">👥 เฉพาะเพื่อน</option>
+                  </select>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">2. ล็อกโปรไฟล์ส่วนตัว</div>
+                    <div class="alr-setting-desc">จำกัดการเข้าถึงรูปโปรไฟล์และรายละเอียดส่วนตัวจากคนแปลกหน้า</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-lock-profile">
+                    <span>เปิดใช้งานการล็อกโปรไฟล์</span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">3. การนำข้อมูลไปฝึกฝนโมเดล AI</div>
+                    <div class="alr-setting-desc">อนุญาตให้ระบบภายนอกนำรูปภาพ ข้อความ และเสียงไปฝึกฝน AI</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-ai-training" checked>
+                    <span>อนุญาตให้นำข้อมูลไปฝึก AI</span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">4. ระบบป้องกัน Deepfake & ยืนยันตัวตน 2 ชั้น</div>
+                    <div class="alr-setting-desc">ป้องกันการนำใบหน้า/เสียงไปปลอมแปลง และป้องกันการแฮ็กบัญชี</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-deepfake-protect">
+                    <span>เปิดใช้งานความปลอดภัย 2 ชั้นและป้องกัน Deepfake</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="alr-submit-btn" onclick="submitAlrSettings()">บันทึกการตั้งค่า</button>
+            </div>
+          </div>
+
+          <!-- Lightbox ขยายรูป -->
+          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox()">
+            <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
+            <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
+            <button type="button" class="alr-lightbox-close" onclick="closeAlrLightbox()">ปิดหน้าต่าง</button>
           </div>
         </div>
 
-        <!-- มุมมองฟีด -->
-        <div id="alr-view-feed" class="alr-view active">
-          <div class="alr-profile-banner">
-            <div class="alr-profile-left">
-              <div class="alr-avatar-badge" onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz', 'โปรไฟล์ของณริน (@narin.rescue)', true)">✨</div>
-              <div>
-                <div style="font-weight: 800; font-size: clamp(13px, 1.45vw, 17px);">ณริน • @narin.rescue</div>
-                <div style="font-size: clamp(11px, 1.15vw, 13.5px); color: #64748b;">ตรวจสอบโพสต์และข้อมูลก่อนปิดจุดรั่วไหลข้อมูล AI</div>
-              </div>
-            </div>
-            <div>
-              <span id="alr-profile-status-pill" class="alr-status-pill">🌐 สาธารณะ</span>
-            </div>
-          </div>
-
-          <div class="alr-post-card">
-            <div class="alr-post-meta">
-              <span>โพสต์ล่าสุดของณริน</span>
-              <span id="alr-feed-post-vis">🌐 สาธารณะ</span>
-            </div>
-            <div class="alr-post-body">
-              “วันนี้ลองอัดคลิปเสียงพูดคุยกับปกรณ์ แล้วอัปโหลดลงโปรไฟล์สาธารณะไว้ด้วย ระวังคนเอาเสียงไปเทรน AI หรือแอบอ้างนะ!”
-            </div>
-            <div class="alr-action-row">
-              <button type="button" class="alr-mini-btn" onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1_2TMWYBRKm2Dq24RxVW-FtSlx7t4kyll', 'หลักฐานและบันทึกข้อมูลสำคัญของณริน', false)">🔍 ดูหลักฐานแนบ</button>
-              <button type="button" class="alr-mini-btn" onclick="switchAlrView('SETTINGS')">⚙️ ไปหน้าตั้งค่าความเป็นส่วนตัว</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- มุมมองเมนู -->
-        <div id="alr-view-menu" class="alr-view">
-          <div class="alr-post-card">
-            <div style="font-weight: 800; margin-bottom: 6px;">ศูนย์รวมเครื่องมือความปลอดภัยของณริน</div>
-            <div class="alr-post-body">เลือกเปิดดูรายการที่บันทึกไว้ หรือเข้าไปตั้งค่าความเป็นส่วนตัวเพื่อป้องกันการนำรูปและเสียงไปใช้โดยไม่ได้รับอนุญาต</div>
-            <div class="alr-action-row">
-              <button type="button" class="alr-mini-btn" onclick="switchAlrView('SAVED')">📌 เปิดที่บันทึกไว้</button>
-              <button type="button" class="alr-mini-btn" onclick="switchAlrView('SETTINGS')">🔒 เปิดตั้งค่าความเป็นส่วนตัว</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- มุมมองที่บันทึกไว้ -->
-        <div id="alr-view-saved" class="alr-view">
-          <div class="alr-post-card">
-            <div class="alr-post-meta">
-              <span>รายการที่บันทึกไว้</span>
-              <span id="alr-saved-post-vis">🌐 สาธารณะ</span>
-            </div>
-            <div class="alr-post-body">เช็กลิสต์ตั้งค่าที่ปลอดภัย: จำกัดโพสต์เป็น “เฉพาะเพื่อน”, เปิดล็อกโปรไฟล์, ปิดการอนุญาตให้ AI นำข้อมูลไปฝึกฝน และเปิดระบบป้องกัน Deepfake</div>
-            <div class="alr-action-row">
-              <button type="button" class="alr-mini-btn" onclick="switchAlrView('SETTINGS')">ไปตั้งค่าเลย</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- มุมมองตั้งค่าความเป็นส่วนตัว -->
-        <div id="alr-view-settings" class="alr-view">
-          <div id="alr-feedback-banner" class="alr-feedback-banner">
-            ⚠️ ยังมีจุดที่เสี่ยงต่อความเป็นส่วนตัวอยู่! ลองตั้งค่าให้ครบ: จำกัดโพสต์เป็น “เฉพาะเพื่อน”, เปิดล็อกโปรไฟล์, ปิดอนุญาตเทรน AI และเปิดป้องกัน Deepfake
-          </div>
-
-          <div class="alr-settings-grid">
-            <div class="alr-setting-box">
-              <div>
-                <div class="alr-setting-title">1. การมองเห็นโพสต์ของณริน</div>
-                <div class="alr-setting-desc">ใครบ้างที่สามารถเห็นโพสต์และคลิปเสียงในฟีดได้</div>
-              </div>
-              <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
-                <option value="public" selected>🌐 สาธารณะ (ทุกคนเห็นได้)</option>
-                <option value="friends">👥 เฉพาะเพื่อน</option>
-              </select>
-            </div>
-
-            <div class="alr-setting-box">
-              <div>
-                <div class="alr-setting-title">2. ล็อกโปรไฟล์บัญชี</div>
-                <div class="alr-setting-desc">ซ่อนรูปโปรไฟล์และข้อมูลส่วนตัวจากคนที่ไม่ใช่เพื่อน</div>
-              </div>
-              <label class="alr-switch-label">
-                <input type="checkbox" id="set-lock-profile">
-                <span>เปิดใช้งานการล็อกโปรไฟล์</span>
-              </label>
-            </div>
-
-            <div class="alr-setting-box">
-              <div>
-                <div class="alr-setting-title">3. อนุญาตให้นำข้อมูลไปฝึกฝน AI</div>
-                <div class="alr-setting-desc">อนุญาตให้ระบบภายนอกเก็บเสียงและใบหน้าไปเทรน AI</div>
-              </div>
-              <label class="alr-switch-label">
-                <input type="checkbox" id="set-ai-training" checked>
-                <span>เปิดอนุญาต (เสี่ยงถูกดูดเสียง/ใบหน้า)</span>
-              </label>
-            </div>
-
-            <div class="alr-setting-box">
-              <div>
-                <div class="alr-setting-title">4. ระบบแจ้งเตือนและป้องกัน Deepfake</div>
-                <div class="alr-setting-desc">บล็อกการนำใบหน้าและเสียงไปสร้างสื่อปลอมแอบอ้าง</div>
-              </div>
-              <label class="alr-switch-label">
-                <input type="checkbox" id="set-deepfake-protect">
-                <span>เปิดใช้งานการป้องกัน Deepfake</span>
-              </label>
-            </div>
-          </div>
-
-          <button type="button" class="alr-submit-btn" onclick="submitAlrSettings()">บันทึกการตั้งค่าความเป็นส่วนตัว</button>
-        </div>
-
-        <!-- Lightbox ดูรูปภาพขยาย -->
-        <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox()">
-          <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
-          <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
-          <button type="button" class="alr-mini-btn" onclick="closeAlrLightbox()">ปิดหน้าต่าง</button>
+        <div class="alr-device-bezel-right">
+          <div class="alr-home-circle"></div>
         </div>
       </div>
     </div>
@@ -2188,11 +2334,11 @@
 
     // ตัวแปรสำหรับมินิเกมแชตจับผิดสาย AI
     let isBattleActive = false;
-    let battleHearts = 2; // ตอบผิดได้แค่ 2 ครั้ง
+    let battleHearts = 2;
     let currentChatRound = 0;
     let roundTimerInterval = null;
     let roundTimeLeft = 12;
-    const MAX_ROUND_TIME = 12; // 12 วินาทีต่อข้อ
+    const MAX_ROUND_TIME = 12;
     let isWaitingNextRound = false;
     let battleFinishTimer = null;
 
@@ -2204,7 +2350,8 @@
 
     // ตัวแปรสำหรับมินิเกมตั้งค่าความเป็นส่วนตัว AiLoveRescue (ณริน)
     let isPrivacyMinigameActive = false;
-    let alrHearts = 2;
+    let alrWarningCount = 0;
+    let narinRightLocked = false; // ล็อกปุ่มขวาเมื่อแพ้ฝั่งณรินแล้ววนกลับมา Scene 6
 
     const gameContainer = document.getElementById('game-container');
     const centerTapHint = document.getElementById('center-tap-hint');
@@ -2243,6 +2390,7 @@
     const scenePrivacyMinigame = document.getElementById('scene-privacy-minigame');
     const sceneNarinWinMale = document.getElementById('scene-narin-win-male');
     const sceneNarinWinFemale = document.getElementById('scene-narin-win-female');
+    const sceneNarinWinNext = document.getElementById('scene-narin-win-next');
 
     // Endings & Battle Scenes
     const sceneEnd1 = document.getElementById('scene-end1');
@@ -2290,12 +2438,12 @@
 
     // Privacy Minigame (AiLoveRescue) UI
     const privacyMinigameOverlay = document.getElementById('privacy-minigame-overlay');
-    const alrHeart1 = document.getElementById('alr-heart-1');
-    const alrHeart2 = document.getElementById('alr-heart-2');
-    const alrProfileStatusPill = document.getElementById('alr-profile-status-pill');
-    const alrFeedPostVis = document.getElementById('alr-feed-post-vis');
-    const alrSavedPostVis = document.getElementById('alr-saved-post-vis');
-    const alrFeedbackBanner = document.getElementById('alr-feedback-banner');
+    const alrLandscapeDevice = document.getElementById('alr-landscape-device');
+    const alrWarningBanner = document.getElementById('alr-warning-banner');
+    const alrFeedPostVisText = document.getElementById('alr-feed-post-vis-text');
+    const alrFeedPostVisBadge = document.getElementById('alr-feed-post-vis-badge');
+    const alrSavedPostVisText = document.getElementById('alr-saved-post-vis-text');
+    const alrSavedPostVisBadge = document.getElementById('alr-saved-post-vis-badge');
     const setPostVisibility = document.getElementById('set-post-visibility');
     const setLockProfile = document.getElementById('set-lock-profile');
     const setAiTraining = document.getElementById('set-ai-training');
@@ -2467,7 +2615,12 @@
       'https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1',
       'https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR',
       'https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5',
-      'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'
+      'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao',
+      'https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H',
+      'https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD',
+      'https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE',
+      'https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3',
+      'https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X'
     ];
 
     imageList.forEach(url => {
@@ -2661,7 +2814,7 @@
     sceneNarinWinMale.addEventListener('click', () => {
       if (isTransitioning) return;
       if (currentStep === 'NARIN_WIN_CUTSCENE_READY') {
-        setTextboxImage('1JFrkUBuNVi3stpA73362NLLVSHwuZakT');
+        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
         textbox.classList.add('active');
         currentStep = 'TXT_NARIN_WIN_1';
         resetIdleTimer();
@@ -2671,10 +2824,22 @@
     sceneNarinWinFemale.addEventListener('click', () => {
       if (isTransitioning) return;
       if (currentStep === 'NARIN_WIN_CUTSCENE_READY') {
-        setTextboxImage('1JFrkUBuNVi3stpA73362NLLVSHwuZakT');
+        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
         textbox.classList.add('active');
         currentStep = 'TXT_NARIN_WIN_1';
         resetIdleTimer();
+      }
+    });
+
+    // แตะฉากถัดไปหลังคัตซีนชนะณริน (1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD) -> ไปฉากจบ End 1
+    sceneNarinWinNext.addEventListener('click', () => {
+      if (isTransitioning) return;
+      if (currentStep === 'NARIN_WIN_NEXT_SCENE') {
+        triggerWhiteFlashTransition(() => {
+          sceneNarinWinNext.classList.remove('active');
+          sceneEnd1.classList.add('active');
+          currentStep = 'SCENE_END1_READY';
+        });
       }
     });
 
@@ -3055,21 +3220,17 @@
         charNarin.classList.remove('active');
         showPrivacyPreTutorial();
       }
-      // ชนะมินิเกม 3 -> ดำเนินข้อความคัตซีนชนะฝั่งณรินแล้วจบที่ End 1
+      // ชนะมินิเกม 3 -> จบแถบข้อความ 1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H แล้วไปฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
       else if (currentStep === 'TXT_NARIN_WIN_1') {
-        setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
-        currentStep = 'TXT_NARIN_WIN_2';
-      }
-      else if (currentStep === 'TXT_NARIN_WIN_2') {
         textbox.classList.remove('active');
         triggerWhiteFlashTransition(() => {
           sceneNarinWinMale.classList.remove('active');
           sceneNarinWinFemale.classList.remove('active');
-          sceneEnd1.classList.add('active');
-          currentStep = 'SCENE_END1_READY';
+          sceneNarinWinNext.classList.add('active');
+          currentStep = 'NARIN_WIN_NEXT_SCENE';
         });
       }
-      // แพ้มินิเกม 2 หรือ 3 -> ดำเนินข้อความ Game Over แล้วกลับ Scene 6
+      // แพ้มินิเกม 2 หรือ 3 -> ดำเนินข้อความ Game Over แล้วกลับ Scene 6 พร้อมล็อกปุ่มขวา
       else if (currentStep === 'TXT_NARIN_GAMEOVER_1') {
         setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
         currentStep = 'TXT_NARIN_GAMEOVER_2';
@@ -3077,12 +3238,14 @@
       else if (currentStep === 'TXT_NARIN_GAMEOVER_2') {
         textbox.classList.remove('active');
         updateKnowledgeBar(-50);
+        narinRightLocked = true; // ล็อกปุ่มขวาไม่ให้กดได้อีก
         triggerWhiteFlashTransition(() => {
           sceneNarinGameover.classList.remove('active');
           scene6.classList.add('active');
 
           btnLeft.style.display = 'block';
           btnRight.style.display = 'block';
+          btnRight.classList.add('disabled');
           btnMiddle.style.display = 'none';
           navButtons.classList.add('active');
 
@@ -3446,7 +3609,7 @@
     }
 
     /* =========================================================
-       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวบนแอป AiLoveRescue (ฝั่งณริน)
+       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
        ========================================================= */
     function showPrivacyPreTutorial() {
       currentStep = 'PRIVACY_PRE_TUTORIAL_STAGE';
@@ -3469,15 +3632,13 @@
       currentStep = 'PRIVACY_MINIGAME_ACTIVE';
       resetIdleTimer();
 
-      alrHearts = 2;
-      alrHeart1.classList.remove('lost');
-      alrHeart2.classList.remove('lost');
-
+      alrWarningCount = 0;
       setPostVisibility.value = 'public';
       setLockProfile.checked = false;
       setAiTraining.checked = true;
       setDeepfakeProtect.checked = false;
-      alrFeedbackBanner.classList.remove('visible');
+      alrWarningBanner.classList.remove('active');
+
       closeAlrLightbox();
       syncAlrVisibilityLabels();
       switchAlrView('FEED');
@@ -3492,30 +3653,26 @@
         SAVED: document.getElementById('alr-view-saved'),
         SETTINGS: document.getElementById('alr-view-settings')
       };
-      const tabs = {
-        FEED: document.getElementById('alr-tab-feed'),
-        MENU: document.getElementById('alr-tab-menu'),
-        SAVED: document.getElementById('alr-tab-saved'),
-        SETTINGS: document.getElementById('alr-tab-settings')
-      };
-
       Object.keys(views).forEach(key => {
         if (views[key]) views[key].classList.toggle('active', key === viewName);
-        if (tabs[key]) tabs[key].classList.toggle('active-tab', key === viewName);
       });
+      document.getElementById('alr-tab-feed').classList.toggle('active-tab', viewName === 'FEED');
+      document.getElementById('alr-tab-menu').classList.toggle('active-tab', viewName !== 'FEED');
     }
 
     function syncAlrVisibilityLabels() {
       const isFriendsOnly = setPostVisibility.value === 'friends';
       const labelText = isFriendsOnly ? '👥 เฉพาะเพื่อน' : '🌐 สาธารณะ';
-      alrFeedPostVis.innerText = labelText;
-      alrSavedPostVis.innerText = labelText;
-      alrProfileStatusPill.innerText = isFriendsOnly ? '🔒 เฉพาะเพื่อน' : '🌐 สาธารณะ';
-      alrProfileStatusPill.classList.toggle('safe', isFriendsOnly);
+      alrFeedPostVisText.innerText = labelText;
+      alrFeedPostVisBadge.innerText = labelText;
+      alrFeedPostVisBadge.classList.toggle('friends-mode', isFriendsOnly);
+      alrSavedPostVisText.innerText = labelText;
+      alrSavedPostVisBadge.innerText = labelText;
+      alrSavedPostVisBadge.classList.toggle('friends-mode', isFriendsOnly);
     }
 
-    function openAlrLightbox(imgUrl, caption, isAvatar) {
-      setImageWithFallback(alrLightboxImg, imgUrl);
+    function openAlrLightbox(imgId, caption, isAvatar) {
+      setImageWithFallback(alrLightboxImg, imgId);
       alrLightboxImg.classList.toggle('avatar-preview', !!isAvatar);
       alrLightboxCaption.innerText = caption || '';
       alrLightbox.classList.add('active');
@@ -3533,26 +3690,18 @@
       const aiTrainingOff = !setAiTraining.checked;
       const deepfakeOn = setDeepfakeProtect.checked;
 
-      const isAllSafe = isFriendsOnly && lockProfileOn && aiTrainingOff && deepfakeOn;
-
-      if (isAllSafe) {
+      if (isFriendsOnly && lockProfileOn && aiTrainingOff && deepfakeOn) {
         finishPrivacyMinigame(true);
       } else {
-        alrHearts--;
-        if (alrHearts === 1) {
-          alrHeart2.classList.add('lost');
-        } else if (alrHearts <= 0) {
-          alrHeart1.classList.add('lost');
-          alrHeart2.classList.add('lost');
-        }
+        alrWarningCount++;
+        alrLandscapeDevice.classList.remove('shake-anim');
+        void alrLandscapeDevice.offsetWidth;
+        alrLandscapeDevice.classList.add('shake-anim');
 
-        const frame = document.querySelector('.alr-phone-frame');
-        frame.classList.remove('shake-anim');
-        void frame.offsetWidth;
-        frame.classList.add('shake-anim');
-        alrFeedbackBanner.classList.add('visible');
+        alrWarningBanner.innerText = `⚠️ การตั้งค่าความปลอดภัยยังไม่ครบถ้วน (เตือนครั้งที่ ${alrWarningCount}/2) กรุณาตรวจสอบทั้ง 4 ข้อให้รัดกุม!`;
+        alrWarningBanner.classList.add('active');
 
-        if (alrHearts <= 0) {
+        if (alrWarningCount >= 2) {
           setTimeout(() => {
             finishPrivacyMinigame(false);
           }, 850);
@@ -3975,6 +4124,7 @@
 
         btnLeft.style.display = 'block';
         btnRight.style.display = 'block';
+        btnRight.classList.toggle('disabled', narinRightLocked);
         btnMiddle.style.display = 'none';
         navButtons.classList.add('active');
 
@@ -4009,7 +4159,7 @@
     // กดปุ่มลูกศรขวา (เข้าสู่เส้นทางณริน)
     function handleRightButtonClick(event) {
       event.stopPropagation();
-      if (isTransitioning || currentStep !== 'SCENE_6_BRANCH') return;
+      if (isTransitioning || currentStep !== 'SCENE_6_BRANCH' || narinRightLocked) return;
       isTransitioning = true;
       resetIdleTimer();
 
@@ -4070,7 +4220,8 @@
       narinSlots = [null, null, null];
       draggedNarinStepId = null;
       isPrivacyMinigameActive = false;
-      alrHearts = 2;
+      alrWarningCount = 0;
+      narinRightLocked = false;
       clearInterval(roundTimerInterval);
       clearTimeout(battleFinishTimer);
       clearTimeout(wrongAppTimer);
@@ -4101,6 +4252,7 @@
       charNarin.classList.remove('active');
       textbox.classList.remove('active');
       navButtons.classList.remove('active');
+      btnRight.classList.remove('disabled');
       btnTalk.classList.remove('interactive');
       btnTalk.classList.remove('visible-disabled');
       genderSelect.classList.remove('active');
@@ -4112,7 +4264,7 @@
         scene0, sceneSp1, sceneSp2, scene1, scene2, scene3, scene4, scene6,
         sceneLeft1, sceneLeft2, sceneRight1, sceneRightCutscene, sceneRightCutscene2,
         sceneNarinMinigame, sceneNarinGameover, scenePrivacyMinigame,
-        sceneNarinWinMale, sceneNarinWinFemale,
+        sceneNarinWinMale, sceneNarinWinFemale, sceneNarinWinNext,
         sceneEnd1, scenePost1, scenePost2, sceneBattle, sceneCutsceneMale, sceneCutsceneFemale
       ];
       allScenes.forEach(sc => {
@@ -4150,6 +4302,7 @@
         scene6.classList.add('active');
         btnLeft.style.display = 'block';
         btnRight.style.display = 'block';
+        btnRight.classList.toggle('disabled', narinRightLocked);
         btnMiddle.style.display = 'none';
         navButtons.classList.add('active');
         currentStep = 'SCENE_6_BRANCH';
@@ -4175,7 +4328,7 @@
         startPrivacyMinigame();
       } else if (target === 'NARIN_WIN') {
         sceneNarinWinMale.classList.add('active');
-        setTextboxImage('1JFrkUBuNVi3stpA73362NLLVSHwuZakT');
+        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
         textbox.classList.add('active');
         currentStep = 'TXT_NARIN_WIN_1';
       } else if (target === 'END1') {
