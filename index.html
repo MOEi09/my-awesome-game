@@ -1866,7 +1866,7 @@
     <!-- เลเยอร์แสงสีขาวสลับฉาก -->
     <div id="white-flash" class="white-flash-layer"></div>
 
-    <!-- ฉากคั่น & แนะนำวิธีเล่นก่อนเข้ามินิเกม -->
+    <!-- ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม -->
     <div id="pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml');" onclick="handlePreTutorialClick(event)"></div>
     <div id="tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns');" onclick="handleTutorialClick(event)"></div>
     <div id="narin-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5');" onclick="handleNarinPreTutorialClick(event)"></div>
@@ -2570,8 +2570,12 @@
       'https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH',
       'https://lh3.googleusercontent.com/d/11Rv9AY3CKlnLmBNFAYVFBQxpMPLJ21rM',
       'https://lh3.googleusercontent.com/d/1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV',
+      'https://lh3.googleusercontent.com/d/1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs',
+      'https://lh3.googleusercontent.com/d/1tzacISla2QDFYP1jSkPXwogIu5fUXCda',
+      'https://lh3.googleusercontent.com/d/1SP0RA40EFXEg8hmPNT3MTfooOpuivDhz',
       'https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1',
       'https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR',
+      'https://lh3.googleusercontent.com/d/1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG',
       'https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5',
       'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao',
       'https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H',
@@ -2763,9 +2767,10 @@
       }
     });
 
+    // จุดที่ 2: ฉากชนะฝั่งณริน — แตะครั้งแรกขึ้นแถบข้อความ 1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG ก่อน
     sceneNarinWinMale.addEventListener('click', () => {
       if (!isTransitioning && currentStep === 'NARIN_WIN_CUTSCENE_READY') {
-        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
+        setTextboxImage('1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG');
         textbox.classList.add('active');
         currentStep = 'TXT_NARIN_WIN_1';
         resetIdleTimer();
@@ -2774,7 +2779,7 @@
 
     sceneNarinWinFemale.addEventListener('click', () => {
       if (!isTransitioning && currentStep === 'NARIN_WIN_CUTSCENE_READY') {
-        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
+        setTextboxImage('1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG');
         textbox.classList.add('active');
         currentStep = 'TXT_NARIN_WIN_1';
         resetIdleTimer();
@@ -2783,11 +2788,8 @@
 
     sceneNarinWinNext.addEventListener('click', () => {
       if (!isTransitioning && currentStep === 'NARIN_WIN_NEXT_SCENE') {
-        triggerWhiteFlashTransition(() => {
-          sceneNarinWinNext.classList.remove('active');
-          sceneEnd1.classList.add('active');
-          currentStep = 'SCENE_END1_READY';
-        });
+        // หยุดค้างที่ฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD ตามที่ระบุ
+        resetIdleTimer();
       }
     });
 
@@ -3005,6 +3007,12 @@
           sceneEnd1.classList.remove('active');
           sceneLeft2.classList.add('active');
           currentStep = 'POST_ENDING_DONE';
+
+          // จุดที่ 4: แสดงปุ่มลูกศรไปทางขวาในฉากจบ End 1 ของปกรณ์
+          btnLeft.style.display = 'none';
+          btnRight.style.display = 'block';
+          btnRight.classList.toggle('disabled', narinRightLocked);
+          navButtons.classList.add('active');
         });
       } else if (currentStep === 'TXT_NEW_BRANCH_2_1') {
         setTextboxImage('1PVTLSehn7PfIuaM9GB1jEflubF3U9z1V');
@@ -3104,11 +3112,27 @@
         textbox.classList.remove('active');
         charNarin.classList.remove('active');
         showNarinPreTutorial();
-      } else if (currentStep === 'RIGHT_NARIN_END_HOLD') {
+      }
+      // จุดที่ 3: หลังจบมินิเกม 2 เรียงลำดับณริน (กรณีชนะ)
+      else if (currentStep === 'RIGHT_NARIN_END_HOLD') {
+        setTextboxImage('1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs');
+        currentStep = 'TXT_NARIN_POST_MG2_2';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_2') {
+        setTextboxImage('1tzacISla2QDFYP1jSkPXwogIu5fUXCda');
+        currentStep = 'TXT_NARIN_POST_MG2_3';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_3') {
+        setTextboxImage('1SP0RA40EFXEg8hmPNT3MTfooOpuivDhz');
+        currentStep = 'TXT_NARIN_POST_MG2_LAST';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_LAST') {
         textbox.classList.remove('active');
         charNarin.classList.remove('active');
         showPrivacyPreTutorial();
-      } else if (currentStep === 'TXT_NARIN_WIN_1') {
+      }
+      // จุดที่ 2: ลำดับแถบข้อความฉากชนะฝั่งณริน
+      else if (currentStep === 'TXT_NARIN_WIN_1') {
+        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
+        currentStep = 'TXT_NARIN_WIN_2';
+      } else if (currentStep === 'TXT_NARIN_WIN_2') {
         textbox.classList.remove('active');
         triggerWhiteFlashTransition(() => {
           sceneNarinWinMale.classList.remove('active');
@@ -3608,6 +3632,7 @@
           } else {
             sceneNarinWinMale.classList.add('active');
           }
+          // จุดที่ 2: เริ่มที่ภาพคัตซีนชนะฝั่งณรินก่อน รอผู้เล่นแตะจอเพื่อขึ้นแถบข้อความแรก
           currentStep = 'NARIN_WIN_CUTSCENE_READY';
         });
       } else {
@@ -4025,23 +4050,35 @@
 
     function handleRightButtonClick(event) {
       event.stopPropagation();
-      if (currentStep !== 'SCENE_6_BRANCH' || narinRightLocked) return;
+      if (narinRightLocked) return;
+      if (currentStep !== 'SCENE_6_BRANCH' && currentStep !== 'POST_ENDING_DONE') return;
       forceResetTransitionState();
       isTransitioning = true;
       resetIdleTimer();
 
+      const isFromPakornEnd1 = currentStep === 'POST_ENDING_DONE';
       navButtons.classList.remove('active');
-      scene6.classList.add('zoom-out-fade');
 
-      setTimeout(() => {
-        scene6.classList.remove('active');
-        scene6.classList.remove('zoom-out-fade');
+      if (isFromPakornEnd1) {
+        sceneLeft2.classList.remove('active');
         sceneRight1.classList.add('active');
-
-        currentStep = 'RIGHT_BRANCH_START';
+        setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
+        textbox.classList.add('active');
+        currentStep = 'TXT_RIGHT_2';
         forceResetTransitionState();
         resetIdleTimer();
-      }, 500);
+      } else {
+        scene6.classList.add('zoom-out-fade');
+        setTimeout(() => {
+          scene6.classList.remove('active');
+          scene6.classList.remove('zoom-out-fade');
+          sceneRight1.classList.add('active');
+
+          currentStep = 'RIGHT_BRANCH_START';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }, 500);
+      }
     }
 
     function handleTalkButtonClick(event) {
@@ -4119,6 +4156,8 @@
       charNarin.classList.remove('active');
       textbox.classList.remove('active');
       navButtons.classList.remove('active');
+      btnLeft.style.display = 'block';
+      btnRight.style.display = 'block';
       btnRight.classList.remove('disabled');
       btnTalk.classList.remove('interactive');
       btnTalk.classList.remove('visible-disabled');
@@ -4186,15 +4225,17 @@
         scenePrivacyMinigame.classList.add('active');
         startPrivacyMinigame();
       } else if (target === 'NARIN_WIN') {
-        sceneNarinWinMale.classList.add('active');
-        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
-        textbox.classList.add('active');
-        currentStep = 'TXT_NARIN_WIN_1';
+        // จุดที่ 2: เริ่มที่ภาพคัตซีนชนะฝั่งณรินก่อน รอผู้เล่นแตะจอเพื่อขึ้นแถบข้อความแรก
+        if (selectedGender === 'female') {
+          sceneNarinWinFemale.classList.add('active');
+        } else {
+          sceneNarinWinMale.classList.add('active');
+        }
+        currentStep = 'NARIN_WIN_CUTSCENE_READY';
       } else if (target === 'END1') {
+        // จุดที่ 1: เริ่มตั้งแต่เข้าคัตซีน End 1 รอผู้เล่นแตะเปิดแถบข้อความแรก
         sceneEnd1.classList.add('active');
-        setTextboxImage('11WdiZgGjjNZL6kZwRsS_038jgamsO77E');
-        textbox.classList.add('active');
-        currentStep = 'TXT_END1_1';
+        currentStep = 'SCENE_END1_READY';
       }
 
       resetIdleTimer();
