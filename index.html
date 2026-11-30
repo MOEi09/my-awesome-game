@@ -707,14 +707,14 @@
       filter: grayscale(0.8) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
     }
 
-    /* แถบข้อความด้านล่าง (z-index: 110 เพื่อให้ขึ้นทับมินิเกมได้) */
+    /* แถบข้อความด้านล่าง */
     .textbox-container {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
       height: 39.8%;
-      z-index: 110;
+      z-index: 80;
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -1344,7 +1344,7 @@
     }
 
     /* =========================================================
-       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
+       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
        ========================================================= */
     #privacy-minigame-overlay {
       position: absolute;
@@ -1942,7 +1942,6 @@
     <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
     <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
     <div id="scene-narin-win-next" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD'); cursor: pointer;"></div>
-    <div id="scene-narin-win-forward" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1KExCSGtcR0vfcP9HzcJcoZo0GQ-PWDbP'); cursor: pointer;"></div>
 
     <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
     <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
@@ -2092,7 +2091,7 @@
     </div>
 
     <!-- =========================================================
-         มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
+         มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
          ========================================================= -->
     <div id="privacy-minigame-overlay" onclick="event.stopPropagation()">
       <div id="alr-landscape-device" class="alr-landscape-device">
@@ -2316,1676 +2315,1450 @@
 
   </div>
 <script>
-    /* =========================================================
-       ฐานข้อมูลรูปภาพและค่าคงที่ของเกม
-       ========================================================= */
-    const IMG_HOME = "https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj";
-    const IMG_BTN_LEFT = "https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6";
-    const IMG_BTN_MIDDLE = "https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E";
-    const IMG_BTN_RIGHT = "https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW";
-    const IMG_BTN_TALK = "https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4";
-    const IMG_WHITE_FLASH = "https://lh3.googleusercontent.com/d/1r3qD668-d073H35o4J1ZSZG4iQ41fX2i";
+    // =========================================================
+    // 1. ตั้งค่า URL รูปภาพ (Google Drive Direct Links)
+    // =========================================================
+    const ASSETS = {
+      homeBtn: 'https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj',
+      preTutorialBg: 'https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml',
+      tutorialBg: 'https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns',
+      narinPreTutorialBg: 'https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5',
+      privacyPreTutorialBg: 'https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1',
+      narinMinigameBg: 'https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8',
+      narinGameoverBg: 'https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH',
+      privacyMinigameBg: 'https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR',
+      narinWinMaleBg: 'https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5',
+      narinWinFemaleBg: 'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao',
+      narinWinNextBg: 'https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD',
 
-    const IMG_PRE_TUTORIAL = "https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml";
-    const IMG_TUTORIAL = "https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns";
-    const IMG_NARIN_PRE_TUTORIAL = "https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5";
-    const IMG_PRIVACY_PRE_TUTORIAL = "https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1";
+      scene0: 'https://lh3.googleusercontent.com/d/1Lk0CVOXS70d9zYJ-lg2F5glhiQ_YOWiT',
+      sceneSp1: 'https://lh3.googleusercontent.com/d/1ePNiGd1_pqhSdf18R4lFP2IgyJVGnR26',
+      sceneSp2: 'https://lh3.googleusercontent.com/d/1l0LxDM6bw6FYo4xN_cWEOzM8UfIOyvS4',
+      btnMale: 'https://lh3.googleusercontent.com/d/1_kb6brYLqRotQ1OS0Z-DHF5_ybcRouY4',
+      btnFemale: 'https://lh3.googleusercontent.com/d/1yT_wmTzzaZWrcXI1vRfB8zlxxqABtdxM',
 
-    const IMG_SCENE_1 = "https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte";
-    const IMG_SCENE_2 = "https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy";
-    const IMG_SCENE_3 = "https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-";
-    const IMG_SCENE_4 = "https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP";
-    const IMG_SCENE_6 = "https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b";
+      scene1: 'https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte',
+      scene2: 'https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy',
+      scene3: 'https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-',
+      scene4: 'https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP',
+      scene6: 'https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b',
 
-    const IMG_SCENE_LEFT1 = "https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt";
-    const IMG_SCENE_LEFT2 = "https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF";
+      sceneLeft1: 'https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt',
+      sceneLeft2: 'https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF',
+      sceneRight1: 'https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa',
+      sceneRightCutscene: 'https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL',
+      sceneRightCutscene2: 'https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG',
 
-    const IMG_SCENE_RIGHT1 = "https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa";
-    const IMG_SCENE_RIGHT_CUTSCENE = "https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL";
-    const IMG_SCENE_RIGHT_CUTSCENE2 = "https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG";
-    const IMG_SCENE_NARIN_MINIGAME = "https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8";
-    const IMG_SCENE_NARIN_GAMEOVER = "https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH";
-    const IMG_SCENE_PRIVACY_MINIGAME = "https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR";
-    const IMG_SCENE_NARIN_WIN_MALE = "https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5";
-    const IMG_SCENE_NARIN_WIN_FEMALE = "https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao";
-    const IMG_SCENE_NARIN_WIN_NEXT = "https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD";
-    const IMG_SCENE_NARIN_WIN_FORWARD = "https://lh3.googleusercontent.com/d/1KExCSGtcR0vfcP9HzcJcoZo0GQ-PWDbP";
+      sceneEnd1: 'https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m',
+      scenePost1: 'https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg',
+      scenePost2: 'https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv',
 
-    const IMG_SCENE_END1 = "https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m";
-    const IMG_SCENE_POST_1 = "https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg";
-    const IMG_SCENE_POST_2 = "https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv";
+      sceneBattle: 'https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np',
+      sceneCutsceneMale: 'https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo',
+      sceneCutsceneFemale: 'https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp',
 
-    const IMG_PHONE_1 = "https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e";
-    const IMG_PHONE_2 = "https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu";
-    const IMG_POPUP_1 = "https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ";
-    const IMG_POPUP_2 = "https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr";
+      phone1: 'https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e',
+      phone2: 'https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu',
+      app1: 'https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh',
+      app2: 'https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0',
+      app3: 'https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt',
+      popup1: 'https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ',
+      popup2: 'https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr',
 
-    const IMG_ITEM_1 = "https://lh3.googleusercontent.com/d/1-9127a7eW15H0vQ9f1vO5o8J0P1o9G2m";
-    const IMG_ITEM_2 = "https://lh3.googleusercontent.com/d/1x5W4k7V8n0r2G3f6L9s8T2v5W1p4X8n";
+      itemReward1: 'https://lh3.googleusercontent.com/d/1p5_bT487-zJ4mG_f1HHEh5N2H2X80d6L',
+      itemReward2: 'https://lh3.googleusercontent.com/d/1nLSLZ6X09i8Q8Q0C5q_pX2B7f3Z9g4K1',
+      itemNarinCard: 'https://lh3.googleusercontent.com/d/1W637J0qY9-G2jB5n8L4kP1mX7r3T0vC9',
 
-    const IMG_SCENE_BATTLE = "https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np";
-    const IMG_CUTSCENE_MALE = "https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo";
-    const IMG_CUTSCENE_FEMALE = "https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp";
+      btnTl1: 'https://lh3.googleusercontent.com/d/16fZtXZW9f00q5ykmcbPzbhVmqQksAzvp',
+      btnTl2: 'https://lh3.googleusercontent.com/d/1GYaP0COPFsX-8I39_BttVQ3DLg7FHAEu',
+      btnNew1: 'https://lh3.googleusercontent.com/d/1itwtKHZx_hACnQQu-oopNlhPWwRcxTq9',
+      btnNew2: 'https://lh3.googleusercontent.com/d/1pyKs58lssQ7SqmrWlAMfEBwkTH7domle',
 
-    const IMG_TB_SP1 = "https://lh3.googleusercontent.com/d/1h8b7G6e5D4c3B2a1F0e9D8c7B6a5F4e";
-    const IMG_TB_1 = "https://lh3.googleusercontent.com/d/1c2b3a4F5e6D7c8B9a0F1e2D3c4B5a6F";
-    const IMG_TB_2 = "https://lh3.googleusercontent.com/d/1a2b3c4D5e6F7a8B9c0D1e2F3a4B5c6D";
-    const IMG_TB_3 = "https://lh3.googleusercontent.com/d/1f1e2d3C4b5A6f7E8d9C0b1A2f3E4d5C";
-    const IMG_TB_4 = "https://lh3.googleusercontent.com/d/1b2a3c4D5e6F7a8B9c0D1e2F3a4B5c6D";
-    const IMG_TB_6 = "https://lh3.googleusercontent.com/d/1d2e3f4A5b6C7d8E9f0A1b2C3d4E5f6A";
+      btnLeft: 'https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6',
+      btnMiddle: 'https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E',
+      btnRight: 'https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW',
+      btnTalk: 'https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4',
 
-    const IMG_TB_LEFT1 = "https://lh3.googleusercontent.com/d/1e1d2c3B4a5F6e7D8c9B0a1F2e3D4c5B";
-    const IMG_TB_LEFT2 = "https://lh3.googleusercontent.com/d/1a1b2c3D4e5F6a7B8c9D0e1F2a3B4c5D";
+      // ตัวละคร ปกรณ์ (ชาย / หญิง)
+      pakornMale1: 'https://lh3.googleusercontent.com/d/1f_z_85i4-a7s8zD1N7k8mL2v3x4c5v6b',
+      pakornMale2: 'https://lh3.googleusercontent.com/d/1p6_x9c8-v7b6n5m4l3k2j1h0g9f8d7s',
+      pakornFemale1: 'https://lh3.googleusercontent.com/d/1a1_s2d3-f4g5h6j7k8l9z0x1c2v3b4n',
+      pakornFemale2: 'https://lh3.googleusercontent.com/d/1q2_w3e4-r5t6y7u8i9o0p1a2s3d4f5g',
 
-    const IMG_TB_RIGHT1 = "https://lh3.googleusercontent.com/d/1c1d2e3F4a5B6c7D8e9F0a1B2c3D4e5F";
-    const IMG_TB_RIGHT_CUT = "https://lh3.googleusercontent.com/d/1f2e3d4C5b6A7f8E9d0C1b2A3f4E5d6C";
-    const IMG_TB_RIGHT_CUT2 = "https://lh3.googleusercontent.com/d/1b1c2d3E4f5A6b7C8d9E0f1A2b3C4d5E";
+      // ตัวละคร ณริน (ชาย / หญิง)
+      narinMale1: 'https://lh3.googleusercontent.com/d/1z9_x8c7-v6b5n4m3l2k1j0h9g8f7d6s',
+      narinMale2: 'https://lh3.googleusercontent.com/d/1m1_n2b3-v4c5x6z7l8k9j0h1g2f3d4s',
+      narinFemale1: 'https://lh3.googleusercontent.com/d/1k1_j2h3-g4f5d6s7a8p9o0i1u2y3t4r',
+      narinFemale2: 'https://lh3.googleusercontent.com/d/1e1_r2t3-y4u5i6o7p8l9k0j1h2g3f4d',
 
-    /* แถบข้อความที่อัปเดตตามคำสั่ง */
-    const IMG_TB_PRIVACY_WRONG = "https://lh3.googleusercontent.com/d/1CQIwQNR-BGVECdVdgQNDyeX_pdVhEIBE";
-    const IMG_TB_PRIVACY_WIN_1 = "https://lh3.googleusercontent.com/d/1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG";
-    const IMG_TB_PRIVACY_WIN_2 = "https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H";
+      // แถบข้อความ (Textbox)
+      txtSp1: 'https://lh3.googleusercontent.com/d/1rH0p-7d5V0H2M9Q6B4N1X8Z3C7V5B2N',
+      txt1_1: 'https://lh3.googleusercontent.com/d/1t4Y7U9I0O2P3L4K5J6H7G8F9D0S1A2Q',
+      txt1_2: 'https://lh3.googleusercontent.com/d/1w5E8R9T0Y1U2I3O4P5A6S7D8F9G0H1J',
+      txt2_1: 'https://lh3.googleusercontent.com/d/1z6X9C0V1B2N3M4L5K6J7H8G9F0D1S2A',
+      txt2_2: 'https://lh3.googleusercontent.com/d/1q7W8E9R0T1Y2U3I4O5P6A7S8D9F0G1H',
+      txt3_1: 'https://lh3.googleusercontent.com/d/1a8S9D0F1G2H3J4K5L6Z7X8C9V0B1N2M',
+      txt4_1: 'https://lh3.googleusercontent.com/d/1p9O0I1U2Y3T4R5E6W7Q8A9S0D1F2G3H',
+      txt4_2: 'https://lh3.googleusercontent.com/d/1l0K9J8H7G6F5D4S3A2P1O0I9U8Y7T6R',
+      txt6_1: 'https://lh3.googleusercontent.com/d/1m1N2B3V4C5X6Z7L8K9J0H1G2F3D4S5A',
 
-    const IMG_TB_NARIN_AFTER_1 = "https://lh3.googleusercontent.com/d/1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV";
-    const IMG_TB_NARIN_AFTER_2 = "https://lh3.googleusercontent.com/d/1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs";
-    const IMG_TB_NARIN_AFTER_3 = "https://lh3.googleusercontent.com/d/1tzacISla2QDFYP1jSkPXwogIu5fUXCda";
-    const IMG_TB_NARIN_AFTER_4 = "https://lh3.googleusercontent.com/d/1SP0RA40EFXEg8hmPNT3MTfooOpuivDhz";
+      txtLeft1_1: 'https://lh3.googleusercontent.com/d/1c2V3B4N5M6L7K8J9H0G1F2D3S4A5Q6W',
+      txtLeft1_2: 'https://lh3.googleusercontent.com/d/1e3R4T5Y6U7I8O9P0A1S2D3F4G5H6J7K',
+      txtLeft2_1: 'https://lh3.googleusercontent.com/d/1r4T5Y6U7I8O9P0A1S2D3F4G5H6J7K8L',
 
-    const IMG_TB_END1 = "https://lh3.googleusercontent.com/d/1d1e2f3A4b5C6d7E8f9A0b1C2d3E4f5A";
-    const IMG_TB_POST1 = "https://lh3.googleusercontent.com/d/1e2f3a4B5c6D7e8F9a0B1c2D3e4F5a6B";
-    const IMG_TB_POST2 = "https://lh3.googleusercontent.com/d/1f3e4d5C6b7A8f9E0d1C2b3A4f5E6d7C";
-    const IMG_TB_GAMEOVER = "https://lh3.googleusercontent.com/d/1a9b8c7D6e5F4a3B2c1D0e9F8a7B6c5D";
-    const IMG_TB_WIN_1 = "https://lh3.googleusercontent.com/d/1b8c7d6E5f4A3b2C1d0E9f8A7b6C5d4E";
-    const IMG_TB_WIN_2 = "https://lh3.googleusercontent.com/d/1c7d6e5F4a3B2c1D0e9F8a7B6c5D4e3F";
+      txtRight1_1: 'https://lh3.googleusercontent.com/d/1t5Y6U7I8O9P0A1S2D3F4G5H6J7K8L9Z',
+      txtRight1_2: 'https://lh3.googleusercontent.com/d/1y6U7I8O9P0A1S2D3F4G5H6J7K8L9Z0X',
+      txtRightCutscene1: 'https://lh3.googleusercontent.com/d/1u7I8O9P0A1S2D3F4G5H6J7K8L9Z0X1C',
+      txtRightCutscene2_1: 'https://lh3.googleusercontent.com/d/1i8O9P0A1S2D3F4G5H6J7K8L9Z0X1C2V',
 
-    const CHAR_PAKORN_IDLE = "https://lh3.googleusercontent.com/d/1p1q2r3S4t5U6v7W8x9Y0z1A2b3C4d5E";
-    const CHAR_PAKORN_TALK = "https://lh3.googleusercontent.com/d/1q2r3s4T5u6V7w8X9y0Z1a2B3c4D5e6F";
-    const CHAR_NARIN_IDLE = "https://lh3.googleusercontent.com/d/1r3s4t5U6v7W8x9Y0z1A2b3C4d5E6f7G";
-    const CHAR_NARIN_TALK = "https://lh3.googleusercontent.com/d/1s4t5u6V7w8X9y0Z1a2B3c4D5e6F7g8H";
+      txtNarinGameover1: 'https://lh3.googleusercontent.com/d/1o9P0A1S2D3F4G5H6J7K8L9Z0X1C2V3B',
+      txtNarinGameover2: 'https://lh3.googleusercontent.com/d/1p0A1S2D3F4G5H6J7K8L9Z0X1C2V3B4N',
+      txtNarinWin1: 'https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H',
 
-    /* =========================================================
-       สถานะของเกม (Game State)
-       ========================================================= */
-    let currentState = "SCENE_0";
-    let selectedGender = null;
-    let knowledgeScore = 0;
+      txtEnd1_1: 'https://lh3.googleusercontent.com/d/1a1S2D3F4G5H6J7K8L9Z0X1C2V3B4N5M',
+      txtPost1_1: 'https://lh3.googleusercontent.com/d/1s2D3F4G5H6J7K8L9Z0X1C2V3B4N5M6Q',
+      txtPost2_1: 'https://lh3.googleusercontent.com/d/1d3F4G5H6J7K8L9Z0X1C2V3B4N5M6Q7W',
 
-    let isScene1Talked = false;
-    let isScene4Talked = false;
-    let isLeft1Talked = false;
-    let isRight1Talked = false;
+      txtBattleWin1: 'https://lh3.googleusercontent.com/d/1f4G5H6J7K8L9Z0X1C2V3B4N5M6Q7W8E',
+      txtBattleLose1: 'https://lh3.googleusercontent.com/d/1g5H6J7K8L9Z0X1C2V3B4N5M6Q7W8E9R',
+      txtCutsceneEnd1: 'https://lh3.googleusercontent.com/d/1h6J7K8L9Z0X1C2V3B4N5M6Q7W8E9R0T'
+    };
 
-    let currentPhoneStage = 1;
-    let isApp1Clicked = false;
-    let isApp2Clicked = false;
-    let isApp3Clicked = false;
-    let activePopupStage = null;
-
-    let activeTextboxCallback = null;
+    // =========================================================
+    // 2. ตัวแปรสถานะของเกม (Game State)
+    // =========================================================
+    let currentState = 'SCENE_0';
+    let selectedGender = null; // 'male' หรือ 'female'
+    let knowledgeScore = 0; // 0 ถึง 100
     let isTransitioning = false;
-    let isTextboxClosing = false;
+    let idleHintTimer = null;
+    let isHudExpanded = false;
 
-    let pregameNextAction = null;
-    let isCountdownRunning = false;
+    let mission1Completed = false;
+    let mission2Completed = false;
+    let mission3Completed = false;
+    let tl1Clicked = false;
+    let tl2Clicked = false;
+    let leftPathVisited = false;
+    let rightPathVisited = false;
+    let narinRightBranchLocked = false; // ล็อกปุ่มขวาใน SCENE_6 หลังแพ้ฉากจบณริน TXT_NARIN_GAMEOVER_2
 
-    let narinAfterSequenceIndex = 0;
-    let privacyWinSequenceStep = 0;
+    let battleLives = 2;
+    let battleRound = 0;
+    let battleTimer = null;
+    let battleTimeLeft = 12;
+    let currentBattleQuestions = [];
 
-    /* ตัวแปรสำหรับมินิเกมตั้งค่าความเป็นส่วนตัว (แก้ได้ 2 ครั้ง กดส่งครั้งที่ 3 ผิด = แพ้) */
-    let privacyWrongSubmitCount = 0;
-    let isPrivacyWrongBannerOpen = false;
+    let narinLives = 2;
+    let narinSlotState = [null, null, null];
+    let draggedCardId = null;
 
-    /* ตัวแปรสำหรับมินิเกม 1 */
-    let battleRoundIndex = 0;
-    let battleHearts = 2;
-    let battleTimerInterval = null;
-    let battleTimeRemaining = 12;
-    let isBattleAnswering = false;
-    let chatBubbleCounter = 0;
+    let pendingItemSrc = null;
+    let pendingItemCallback = null;
+    let pendingBlackScreenAction = null;
 
-    /* ตัวแปรสำหรับมินิเกม 2 */
-    let narinHearts = 2;
-    let narinSlotsState = [null, null, null];
-    let draggedNarinCardId = null;
-
-    const NARIN_CARDS_DATA = [
-      { id: "card_1", text: "1. ตั้งสติและตรวจสอบข้อมูลให้แน่ใจก่อน" },
-      { id: "card_2", text: "2. ปฏิเสธการให้ข้อมูลส่วนตัวหรือโอนเงิน" },
-      { id: "card_3", text: "3. ติดต่อคนใกล้ตัวหรือหน่วยงานที่เชื่อถือได้" }
-    ];
-    const NARIN_CORRECT_ORDER = ["card_1", "card_2", "card_3"];
-
+    // =========================================================
+    // 3. ข้อมูลด่านมินิเกม 1 (จับผิดสายปลอมเสียง AI)
+    // =========================================================
     const BATTLE_ROUNDS = [
       {
-        caller: "พี่ณริน: ตอนนี้พี่อยู่บนเขาแถวบ้านนะ รีบโอนเงินด่วน 5,000 บาทมาบัญชีนี้เลย!",
+        callerMsg: 'ฮัลโหล... นี่แม่เองนะลูก ตอนนี้แม่รถเสียอยู่แถวต่างจังหวัด ด่วนเลย โอนเงิน 5,000 บาทมาให้แม่หน่อย!',
         choices: [
-          { text: "โอนเงินให้ทันทีเลย เพราะเสียงเหมือนพี่ณรินมาก", correct: false, reply: "เดี๋ยวโอนให้เลยครับ!", wrongReply: "โอนให้แล้วนะ!", aiReply: "ดีมาก งั้นโอนเพิ่มอีกหมื่นนะ!" },
-          { text: "เอ๊ะ... ทำไมเสียงแปลกๆ และเร่งให้โอนเงิน? ขอเช็กก่อนนะ", correct: true, reply: "เดี๋ยวก่อนนะ ทำไมพี่พูดแปลกๆ ปกติพี่ไม่เคยเร่งโอนเงินแบบนี้", aiReply: "ม...ไม่มีอะไรหรอก รีบโอนมาเถอะ!" }
+          { text: 'เช็กก่อนว่าแม่รับสายวิดีโอคอลได้ไหม หรือถามคำถามส่วนตัวที่รู้กันแค่สองคน', correct: true, reply: 'เดี๋ยวนะ... ทำไมเสียงฟังแปลกๆ ขอวิดีโอคอลดูหน่อยได้ไหม?' },
+          { text: 'เสียงเหมือนแม่เป๊ะเลย รีบโอนเงินไปก่อนเดี๋ยวแม่เดือดร้อน', correct: false, reply: 'โอนเร็วๆ สิลูก แม่รีบมาก!' }
         ]
       },
       {
-        caller: "พี่ณริน: โทรศัพท์พี่แบตจะหมดแล้ว ห้ามโทรกลับมานะ คุยทางนี้เท่านั้น!",
+        callerMsg: 'ไม่ว่างวิดีโอคอลเลยลูก แบตจะหมดแล้ว แค่โอนเข้าบัญชีนี้ก่อนนะ',
         choices: [
-          { text: "ลองโทรกลับไปที่เบอร์หลักหรือแชตส่วนตัวเพื่อยืนยันตัวตน", correct: true, reply: "ไม่ล่ะ เดี๋ยวพี่ลองวางแล้วโทรเข้าเบอร์พี่เองดีกว่า", aiReply: "อย่าเพิ่งวางสิ! *สายตัด*" },
-          { text: "โอเค ไม่โทรกลับก็ได้ เชื่อตามนั้นเลย", correct: false, reply: "งั้นไม่โทรกลับนะ", wrongReply: "ได้เลยครับ", aiReply: "งั้นส่งเลข OTP มาให้พี่ด้วยนะ!" }
+          { text: 'ยืนยันขอโทรกลับเบอร์แม่โดยตรง หรือติดต่อคนใกล้ตัวที่อยู่กับแม่ก่อน', correct: true, reply: 'อ้าว... จะวางสายทำไมล่ะ? อย่าเพิ่งวางนะ!' },
+          { text: 'งั้นไม่เป็นไรครับ เดี๋ยวผมโอนให้เลยครับแม่', correct: false, reply: 'ดีมากลูก รีบๆ ส่งสลิปมานะ' }
         ]
       },
       {
-        caller: "พี่ณริน: มีคนจะแฮ็กเฟซพี่ ถ้าไม่อยากเสียบัญชี รีบส่งรหัส OTP 6 หลักมาให้หน่อย",
+        callerMsg: 'นี่เป็นความลับนะลูก อย่าบอกใครเด็ดขาด เดี๋ยวเรื่องใหญ่',
         choices: [
-          { text: "ส่งรหัส OTP ให้ไปเลย จะได้ช่วยพี่ณริน", correct: false, reply: "รหัสคือ 482910 นะครับ", wrongReply: "นี่ครับรหัส OTP", aiReply: "ขอบคุณมากนะ ฮ่าๆ" },
-          { text: "รหัส OTP เป็นความลับห้ามบอกใครเด็ดขาด แม้แต่คนสนิท!", correct: true, reply: "รหัส OTP ห้ามบอกใครนะ พี่ณรินตัวจริงไม่ขอรหัสแบบนี้แน่", aiReply: "อ๋อ... งั้นแค่นี้ก่อนนะ..." }
+          { text: 'ยิ่งเร่งรีบและห้ามบอกใคร ยิ่งเข้าข่ายมิจฉาชีพปลอมเสียง AI — ไม่โอนเด็ดขาด!', correct: true, reply: 'เอ่อ... งั้นพรุ่งนี้ค่อยคุยกันใหม่นะ...' },
+          { text: 'ได้ครับ ผมจะเก็บเป็นความลับไม่บอกใครเลย', correct: false, reply: 'ห้ามบอกใครจริงๆ นะ!' }
         ]
       },
       {
-        caller: "พี่ณริน: ที่บ้านไม่มีใครอยู่เลยนะ ตอนนี้พี่อยู่คนเดียวจริงๆ...",
+        callerMsg: 'เอ๊ะ ทำไมเธอรู้ทันล่ะ? เสียงฉันก็เหมือนต้นฉบับแล้วนะ...',
         choices: [
-          { text: "ไม่ควรบอกข้อมูลที่อยู่หรือความเคลื่อนไหวของคนในบ้านให้ใคร", correct: true, reply: "ทำไมต้องถามเรื่องคนในบ้านด้วยล่ะ? ไม่บอกหรอกนะ!", aiReply: "เอ๊ะ... รู้ทันได้ไงเนี่ย?" },
-          { text: "ใช่ครับ ที่บ้านไม่มีใครอยู่เลยตอนนี้", correct: false, reply: "ตอนนี้ไม่มีใครอยู่บ้านเลยครับ", wrongReply: "อยู่คนเดียวครับ", aiReply: "งั้นเดี๋ยวไปหานะ..." }
+          { text: 'AI เลียนแบบน้ำเสียงได้ แต่เลียนแบบความรอบคอบและการตรวจสอบข้อเท็จจริงไม่ได้!', correct: true, reply: 'ชิ... รู้ทันอีกแล้วนะ!' },
+          { text: 'ก็เพราะเธอพูดไม่ชัดไงล่ะ', correct: false, reply: 'ไม่จริงหรอก เสียงฉันเหมือนเป๊ะ!' }
         ]
       },
       {
-        caller: "พี่ณริน: อย่าบอกเรื่องนี้กับใครนะ เก็บเป็นความลับของเราสองคน",
+        callerMsg: 'ครั้งหน้าฉันจะเปลี่ยนเสียงใหม่มาหลอกเธออีกแน่!',
         choices: [
-          { text: "เก็บเป็นความลับตามที่บอก", correct: false, reply: "ครับ จะไม่บอกใครเลย", wrongReply: "โอเค ไม่บอกใครครับ", aiReply: "ยอดเยี่ยมเลย..." },
-          { text: "ผิดปกติสุดๆ! รีบวางสายและแจ้งผู้ใหญ่หรือตำรวจทันที", correct: true, reply: "นี่มันมิจฉาชีพปลอมเสียง AI แน่ๆ! วางสายแล้วแจ้งผู้ใหญ่เลย!", aiReply: "แย่แล้ว รีบหนีก่อน!" }
+          { text: 'ไม่หลงกลหรอก! ตั้งรหัสผ่านลับกับครอบครัวและไม่โอนเงินจากสายแปลกหน้า', correct: true, reply: 'ฮึ่ม... ฝากไว้ก่อนเถอะ!' },
+          { text: 'โอเค งั้นรอดูนะว่าจะเนียนแค่ไหน', correct: false, reply: 'เตรียมตัวโดนหลอกได้เลย!' }
         ]
       }
     ];
 
-    /* =========================================================
-       ตัวจับเวลาค้างเกิน 4 วินาทีแสดงข้อความ ( แตะ ) ลางๆ กลางจอ
-       ========================================================= */
-    let idleHintTimer = null;
-    const centerTapHintEl = document.getElementById("center-tap-hint");
+    // =========================================================
+    // 4. ข้อมูลมินิเกม 2 (ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ)
+    // =========================================================
+    const NARIN_STEPS = [
+      { id: 'step1', text: '1. ตั้งสติและหยุดแชร์ข้อมูลส่วนตัวหรือที่อยู่เพิ่มเติมลงโซเชียล' },
+      { id: 'step2', text: '2. ตรวจสอบและเปลี่ยนรหัสผ่าน พร้อมเปิดการยืนยันตัวตน 2 ชั้น (2FA)' },
+      { id: 'step3', text: '3. แจ้งเตือนคนใกล้ตัวและติดต่อหน่วยงาน/ผู้ปกครองเพื่อขอความช่วยเหลือ' }
+    ];
 
-    function shouldShowIdleHint() {
-      if (isTransitioning || isTextboxClosing || isCountdownRunning) return false;
-      if (document.getElementById("pre-tutorial-overlay").classList.contains("active")) return false;
-      if (document.getElementById("tutorial-overlay").classList.contains("active")) return false;
-      if (document.getElementById("narin-pre-tutorial-overlay").classList.contains("active")) return false;
-      if (document.getElementById("privacy-pre-tutorial-overlay").classList.contains("active")) return false;
-      if (document.getElementById("pregame-black-screen").classList.contains("active")) return false;
-      if (document.getElementById("battle-overlay").classList.contains("active")) return false;
-      if (document.getElementById("narin-minigame-overlay").classList.contains("active")) return false;
-      if (document.getElementById("privacy-minigame-overlay").classList.contains("active")) return false;
-      if (document.getElementById("item-receive-overlay").classList.contains("active")) return false;
-      if (document.getElementById("tl-choices").classList.contains("active")) return false;
-      if (document.getElementById("new-branch-choices").classList.contains("active")) return false;
-      if (document.getElementById("gender-select").classList.contains("active")) return false;
-      if (document.getElementById("phone-screen-1").classList.contains("active")) return false;
-      if (document.getElementById("phone-screen-2").classList.contains("active")) return false;
-      if (document.getElementById("popup-screen-1").classList.contains("active")) return false;
-      if (document.getElementById("popup-screen-2").classList.contains("active")) return false;
-
-      if (document.getElementById("textbox").classList.contains("active")) return true;
-      if (["SCENE_0", "SCENE_SP1", "SCENE_1", "SCENE_2", "SCENE_3", "SCENE_4", "SCENE_6", "SCENE_LEFT1", "SCENE_LEFT2", "SCENE_RIGHT1", "SCENE_RIGHT_CUTSCENE", "SCENE_RIGHT_CUTSCENE2", "SCENE_NARIN_WIN_MALE", "SCENE_NARIN_WIN_FEMALE", "SCENE_NARIN_WIN_NEXT", "SCENE_NARIN_WIN_FORWARD", "SCENE_NARIN_GAMEOVER", "SCENE_END1", "SCENE_POST_1", "SCENE_POST_2", "SCENE_CUTSCENE_MALE", "SCENE_CUTSCENE_FEMALE"].includes(currentState)) {
-        return true;
-      }
-      return false;
-    }
-
-    function resetIdleHintTimer() {
-      if (centerTapHintEl) centerTapHintEl.classList.remove("active");
+    // =========================================================
+    // 5. ฟังก์ชันช่วยจัดการ UI, HUD, ฉาก และตัวละคร
+    // =========================================================
+    function resetIdleTimer() {
+      const hintEl = document.getElementById('center-tap-hint');
+      if (hintEl) hintEl.classList.remove('active');
       if (idleHintTimer) {
         clearTimeout(idleHintTimer);
         idleHintTimer = null;
       }
-      idleHintTimer = setTimeout(() => {
-        if (shouldShowIdleHint() && centerTapHintEl) {
-          centerTapHintEl.classList.add("active");
-        }
-      }, 4000);
-    }
-
-    document.addEventListener("pointerdown", resetIdleHintTimer, { passive: true });
-    document.addEventListener("keydown", resetIdleHintTimer, { passive: true });
-
-    /* =========================================================
-       แถบ HUD วัดความรู้สไตล์ iPhone (ซ่อนด้านบน + ดึงลงมาดูได้)
-       ========================================================= */
-    const hudHeaderEl = document.getElementById("hud-header");
-    let hudAutoHideTimer = null;
-
-    function showHudTemporarily(duration = 2600, glowType = null) {
-      if (!hudHeaderEl) return;
-      hudHeaderEl.classList.remove("glow-up", "glow-down");
-      if (glowType === "up") hudHeaderEl.classList.add("glow-up");
-      if (glowType === "down") hudHeaderEl.classList.add("glow-down");
-
-      hudHeaderEl.classList.add("expanded");
-      if (hudAutoHideTimer) clearTimeout(hudAutoHideTimer);
-      hudAutoHideTimer = setTimeout(() => {
-        hudHeaderEl.classList.remove("expanded", "glow-up", "glow-down");
-      }, duration);
+      const canShowHintStates = [
+        'SCENE_0', 'SCENE_SP1', 'SCENE_1', 'SCENE_2', 'SCENE_3', 'SCENE_4',
+        'SCENE_6', 'SCENE_LEFT1', 'SCENE_LEFT2', 'SCENE_RIGHT1',
+        'SCENE_RIGHT_CUTSCENE', 'SCENE_RIGHT_CUTSCENE2', 'SCENE_NARIN_GAMEOVER',
+        'SCENE_NARIN_WIN_MALE', 'SCENE_NARIN_WIN_FEMALE', 'SCENE_NARIN_WIN_NEXT',
+        'SCENE_END1', 'SCENE_POST1', 'SCENE_POST2', 'SCENE_CUTSCENE_MALE', 'SCENE_CUTSCENE_FEMALE',
+        'POPUP_1', 'POPUP_2'
+      ];
+      if (canShowHintStates.includes(currentState) && !isTransitioning && !pendingItemSrc) {
+        idleHintTimer = setTimeout(() => {
+          if (hintEl && canShowHintStates.includes(currentState) && !isTransitioning && !pendingItemSrc) {
+            hintEl.classList.add('active');
+          }
+        }, 4000);
+      }
     }
 
     function toggleHudDropdown(e) {
       if (e) e.stopPropagation();
-      resetIdleHintTimer();
-      if (!hudHeaderEl) return;
-      const willExpand = !hudHeaderEl.classList.contains("expanded");
-      if (willExpand) {
-        hudHeaderEl.classList.add("expanded");
-        if (hudAutoHideTimer) clearTimeout(hudAutoHideTimer);
-        hudAutoHideTimer = setTimeout(() => {
-          hudHeaderEl.classList.remove("expanded", "glow-up", "glow-down");
-        }, 4000);
-      } else {
-        hudHeaderEl.classList.remove("expanded", "glow-up", "glow-down");
-        document.getElementById("info-btn-wrapper").classList.remove("show-tip");
-        if (hudAutoHideTimer) clearTimeout(hudAutoHideTimer);
-      }
-    }
-
-    function updateKnowledgeScore(delta) {
-      knowledgeScore = Math.max(0, Math.min(100, knowledgeScore + delta));
-      const bar = document.getElementById("knowledge-bar");
-      if (bar) {
-        bar.style.width = knowledgeScore + "%";
-      }
-      if (delta > 0) {
-        showHudTemporarily(2800, "up");
-      } else if (delta < 0) {
-        showHudTemporarily(2800, "down");
+      const hud = document.getElementById('hud-header');
+      isHudExpanded = !isHudExpanded;
+      hud.classList.toggle('expanded', isHudExpanded);
+      if (!isHudExpanded) {
+        const tipWrap = document.getElementById('info-btn-wrapper');
+        if (tipWrap) tipWrap.classList.remove('show-tip');
       }
     }
 
     function toggleTooltip(e) {
-      e.stopPropagation();
-      const wrapper = document.getElementById("info-btn-wrapper");
-      wrapper.classList.toggle("show-tip");
-      if (wrapper.classList.contains("show-tip")) {
-        hudHeaderEl.classList.add("expanded");
-        if (hudAutoHideTimer) clearTimeout(hudAutoHideTimer);
-        hudAutoHideTimer = setTimeout(() => {
-          wrapper.classList.remove("show-tip");
-          hudHeaderEl.classList.remove("expanded");
-        }, 3500);
+      if (e) e.stopPropagation();
+      const tipWrap = document.getElementById('info-btn-wrapper');
+      tipWrap.classList.toggle('show-tip');
+      setTimeout(() => {
+        tipWrap.classList.remove('show-tip');
+      }, 3000);
+    }
+
+    function updateKnowledgeBar(delta) {
+      const prevScore = knowledgeScore;
+      knowledgeScore = Math.max(0, Math.min(100, knowledgeScore + delta));
+      const fill = document.getElementById('knowledge-bar');
+      if (fill) fill.style.width = knowledgeScore + '%';
+
+      const hud = document.getElementById('hud-header');
+      if (hud && knowledgeScore !== prevScore) {
+        hud.classList.add('expanded');
+        isHudExpanded = true;
+        hud.classList.remove('glow-up', 'glow-down');
+        void hud.offsetWidth;
+        hud.classList.add(knowledgeScore >= prevScore ? 'glow-up' : 'glow-down');
+        setTimeout(() => {
+          hud.classList.remove('glow-up', 'glow-down');
+        }, 1400);
       }
     }
 
-    document.addEventListener("click", () => {
-      const wrapper = document.getElementById("info-btn-wrapper");
-      if (wrapper) wrapper.classList.remove("show-tip");
-    });
-
-    /* =========================================================
-       ฟังก์ชันเปลี่ยนฉาก และควบคุม UI
-       ========================================================= */
     function hideAllScenes() {
-      document.querySelectorAll(".scene-bg").forEach(el => {
-        el.classList.remove("active", "zoom-out-fade");
+      document.querySelectorAll('.scene-bg').forEach(el => {
+        el.classList.remove('active', 'zoom-out-fade', 'instant-change');
       });
     }
 
-    function showScene(sceneId, instant = false) {
-      hideAllScenes();
-      const target = document.getElementById(sceneId);
-      if (target) {
-        if (instant) target.classList.add("instant-change");
-        void target.offsetWidth;
-        target.classList.add("active");
-        if (instant) {
-          setTimeout(() => target.classList.remove("instant-change"), 50);
-        }
-      }
-      updateHomeButtonVisibility();
-      resetIdleHintTimer();
+    function hideAllOverlays() {
+      document.getElementById('gender-select').classList.remove('active');
+      document.getElementById('phone-screen-1').classList.remove('active');
+      document.getElementById('phone-screen-2').classList.remove('active');
+      document.getElementById('popup-screen-1').classList.remove('active');
+      document.getElementById('popup-screen-2').classList.remove('active');
+      document.getElementById('tl-choices').classList.remove('active');
+      document.getElementById('new-branch-choices').classList.remove('active');
+      document.getElementById('textbox').classList.remove('active');
+      document.getElementById('nav-buttons').classList.remove('active');
+      document.getElementById('btn-talk').classList.remove('interactive', 'visible-disabled');
+      document.getElementById('battle-overlay').classList.remove('active');
+      document.getElementById('narin-minigame-overlay').classList.remove('active');
+      document.getElementById('privacy-minigame-overlay').classList.remove('active');
+      document.getElementById('pre-tutorial-overlay').classList.remove('active');
+      document.getElementById('tutorial-overlay').classList.remove('active');
+      document.getElementById('narin-pre-tutorial-overlay').classList.remove('active');
+      document.getElementById('privacy-pre-tutorial-overlay').classList.remove('active');
+      document.getElementById('pregame-black-screen').classList.remove('active');
+      hideCharacterPakorn();
+      hideCharacterNarin();
     }
 
     function updateHomeButtonVisibility() {
-      const homeBtn = document.getElementById("btn-home");
-      const isBattleActive = document.getElementById("battle-overlay").classList.contains("active");
-      const isNarinGameActive = document.getElementById("narin-minigame-overlay").classList.contains("active");
-      const isPrivacyGameActive = document.getElementById("privacy-minigame-overlay").classList.contains("active");
-      const isPregameBlackActive = document.getElementById("pregame-black-screen").classList.contains("active");
-      const isPreTutActive = document.getElementById("pre-tutorial-overlay").classList.contains("active");
-      const isTutActive = document.getElementById("tutorial-overlay").classList.contains("active");
-      const isNarinPreTutActive = document.getElementById("narin-pre-tutorial-overlay").classList.contains("active");
-      const isPrivacyPreTutActive = document.getElementById("privacy-pre-tutorial-overlay").classList.contains("active");
-
-      if (
-        currentState === "SCENE_0" ||
-        isBattleActive ||
-        isNarinGameActive ||
-        isPrivacyGameActive ||
-        isPregameBlackActive ||
-        isPreTutActive ||
-        isTutActive ||
-        isNarinPreTutActive ||
-        isPrivacyPreTutActive
-      ) {
-        homeBtn.classList.remove("active");
+      const homeBtn = document.getElementById('btn-home');
+      if (!homeBtn) return;
+      if (currentState === 'SCENE_0') {
+        homeBtn.classList.remove('active');
       } else {
-        homeBtn.classList.add("active");
+        homeBtn.classList.add('active');
       }
     }
 
-    function showTextbox(imgSrc, callback = null) {
-      if (isTextboxClosing) return;
-      const tb = document.getElementById("textbox");
-      const tbImg = document.getElementById("textbox-img");
-      tbImg.src = imgSrc;
-      activeTextboxCallback = callback;
-      tb.classList.add("active");
-      resetIdleHintTimer();
+    function showTextbox(src) {
+      const tb = document.getElementById('textbox');
+      const img = document.getElementById('textbox-img');
+      if (src) img.src = src;
+      tb.classList.add('active');
     }
 
-    function hideTextbox(onComplete = null) {
-      const tb = document.getElementById("textbox");
-      if (!tb.classList.contains("active")) {
-        if (onComplete) onComplete();
-        return;
-      }
-      isTextboxClosing = true;
-      tb.classList.remove("active");
-      setTimeout(() => {
-        isTextboxClosing = false;
-        if (onComplete) onComplete();
-      }, 450);
+    function hideTextbox() {
+      document.getElementById('textbox').classList.remove('active');
     }
 
-    function handleTextboxClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      if (isTextboxClosing) return;
-      const cb = activeTextboxCallback;
-      activeTextboxCallback = null;
-      hideTextbox(() => {
-        if (cb) cb();
-      });
-    }
-
-    function setCharacter(type, imgSrc, isActive) {
-      const el = document.getElementById(type === "pakorn" ? "char-pakorn" : "char-narin");
-      if (isActive && imgSrc) {
-        el.src = imgSrc;
-        el.classList.add("active");
+    function showCharacterPakorn(poseNum) {
+      const charImg = document.getElementById('char-pakorn');
+      if (!charImg) return;
+      if (selectedGender === 'female') {
+        charImg.src = poseNum === 2 ? ASSETS.pakornFemale2 : ASSETS.pakornFemale1;
       } else {
-        el.classList.remove("active");
+        charImg.src = poseNum === 2 ? ASSETS.pakornMale2 : ASSETS.pakornMale1;
       }
+      charImg.classList.add('active');
     }
 
-    function hideAllCharacters() {
-      setCharacter("pakorn", "", false);
-      setCharacter("narin", "", false);
+    function hideCharacterPakorn() {
+      const charImg = document.getElementById('char-pakorn');
+      if (charImg) charImg.classList.remove('active');
     }
 
-    function showItemShowcase(imgSrc, callback) {
-      const overlay = document.getElementById("item-receive-overlay");
-      const imgEl = document.getElementById("item-showcase-img");
-      imgEl.src = imgSrc;
-      overlay.dataset.nextAction = "pending";
-      overlay._cb = callback;
-      overlay.classList.add("active");
-      resetIdleHintTimer();
+    function showCharacterNarin(poseNum) {
+      const charImg = document.getElementById('char-narin');
+      if (!charImg) return;
+      if (selectedGender === 'female') {
+        charImg.src = poseNum === 2 ? ASSETS.narinFemale2 : ASSETS.narinFemale1;
+      } else {
+        charImg.src = poseNum === 2 ? ASSETS.narinMale2 : ASSETS.narinMale1;
+      }
+      charImg.classList.add('active');
+    }
+
+    function hideCharacterNarin() {
+      const charImg = document.getElementById('char-narin');
+      if (charImg) charImg.classList.remove('active');
+    }
+
+    function showItemReward(imgSrc, callback) {
+      pendingItemSrc = imgSrc;
+      pendingItemCallback = callback;
+      const overlay = document.getElementById('item-receive-overlay');
+      const showcase = document.getElementById('item-showcase-img');
+      showcase.src = imgSrc;
+      overlay.classList.add('active');
+      resetIdleTimer();
     }
 
     function handleItemReceiveClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      const overlay = document.getElementById("item-receive-overlay");
-      if (!overlay.classList.contains("active")) return;
-      const cb = overlay._cb;
-      overlay._cb = null;
-      overlay.classList.remove("active");
+      if (e) e.stopPropagation();
+      if (!pendingItemSrc) return;
+      const overlay = document.getElementById('item-receive-overlay');
+      overlay.classList.remove('active');
+      const cb = pendingItemCallback;
+      pendingItemSrc = null;
+      pendingItemCallback = null;
       setTimeout(() => {
-        if (cb) cb();
+        if (typeof cb === 'function') cb();
+      }, 350);
+    }
+
+    function triggerWhiteFlash(midCallback, afterCallback) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      const flash = document.getElementById('white-flash');
+      flash.classList.add('active');
+      setTimeout(() => {
+        if (typeof midCallback === 'function') midCallback();
+        setTimeout(() => {
+          flash.classList.remove('active');
+          setTimeout(() => {
+            isTransitioning = false;
+            if (typeof afterCallback === 'function') afterCallback();
+            resetIdleTimer();
+          }, 450);
+        }, 250);
       }, 450);
     }
 
-    function triggerWhiteFlash(midCallback, endCallback) {
-      if (isTransitioning) return;
-      isTransitioning = true;
-      if (centerTapHintEl) centerTapHintEl.classList.remove("active");
-
-      const flash = document.getElementById("white-flash");
-      flash.style.backgroundImage = `url('${IMG_WHITE_FLASH}')`;
-      flash.style.backgroundSize = "100% 100%";
-      flash.classList.add("active");
-
-      setTimeout(() => {
-        if (midCallback) midCallback();
-        setTimeout(() => {
-          flash.classList.remove("active");
-          setTimeout(() => {
-            isTransitioning = false;
-            if (endCallback) endCallback();
-            resetIdleHintTimer();
-          }, 500);
-        }, 450);
-      }, 500);
-    }
-
-    /* =========================================================
-       ปุ่ม Home กลับไปหน้าเริ่มต้น (Scene 0)
-       ========================================================= */
     function handleHomeButtonClick(e) {
-      e.stopPropagation();
-      resetGameToHome();
+      if (e) e.stopPropagation();
+      if (isTransitioning) return;
+      if (battleTimer) {
+        clearInterval(battleTimer);
+        battleTimer = null;
+      }
+      pendingItemSrc = null;
+      pendingItemCallback = null;
+      pendingBlackScreenAction = null;
+      document.getElementById('item-receive-overlay').classList.remove('active');
+
+      triggerWhiteFlash(() => {
+        hideAllOverlays();
+        hideAllScenes();
+        currentState = 'SCENE_0';
+        document.getElementById('scene-0').classList.add('active');
+        updateHomeButtonVisibility();
+      });
     }
 
-    function resetGameToHome() {
-      clearBattleTimer();
-      isCountdownRunning = false;
-      isTransitioning = false;
-      isTextboxClosing = false;
-      activeTextboxCallback = null;
-      pregameNextAction = null;
-      narinAfterSequenceIndex = 0;
-      privacyWinSequenceStep = 0;
-      privacyWrongSubmitCount = 0;
-      isPrivacyWrongBannerOpen = false;
+    // =========================================================
+    // 6. การเปลี่ยนฉากและดำเนินเนื้อเรื่องหลัก
+    // =========================================================
+    function goToScene(stateName, sceneElementId, textboxSrc = null, charPakornPose = null, charNarinPose = null) {
+      currentState = stateName;
+      hideAllOverlays();
+      hideAllScenes();
 
-      currentState = "SCENE_0";
-      selectedGender = null;
-      knowledgeScore = 0;
-      document.getElementById("knowledge-bar").style.width = "0%";
-      if (hudHeaderEl) hudHeaderEl.classList.remove("expanded", "glow-up", "glow-down");
+      const sceneEl = document.getElementById(sceneElementId);
+      if (sceneEl) {
+        sceneEl.classList.add('active');
+      }
 
-      isScene1Talked = false;
-      isScene4Talked = false;
-      isLeft1Talked = false;
-      isRight1Talked = false;
+      if (charPakornPose) showCharacterPakorn(charPakornPose);
+      if (charNarinPose) showCharacterNarin(charNarinPose);
+      if (textboxSrc) showTextbox(textboxSrc);
 
-      currentPhoneStage = 1;
-      isApp1Clicked = false;
-      isApp2Clicked = false;
-      isApp3Clicked = false;
-      activePopupStage = null;
-
-      document.getElementById("textbox").classList.remove("active");
-      document.getElementById("nav-buttons").classList.remove("active");
-      document.getElementById("btn-talk").classList.remove("interactive", "visible-disabled");
-      document.getElementById("gender-select").classList.remove("active");
-      document.getElementById("phone-screen-1").classList.remove("active");
-      document.getElementById("phone-screen-2").classList.remove("active");
-      document.getElementById("popup-screen-1").classList.remove("active");
-      document.getElementById("popup-screen-2").classList.remove("active");
-      document.getElementById("item-receive-overlay").classList.remove("active");
-      document.getElementById("tl-choices").classList.remove("active");
-      document.getElementById("new-branch-choices").classList.remove("active");
-      document.getElementById("battle-overlay").classList.remove("active");
-      document.getElementById("narin-minigame-overlay").classList.remove("active");
-      document.getElementById("privacy-minigame-overlay").classList.remove("active");
-      document.getElementById("pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("tutorial-overlay").classList.remove("active");
-      document.getElementById("narin-pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("privacy-pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("pregame-black-screen").classList.remove("active");
-      hideAllCharacters();
-
-      showScene("scene-0");
+      updateHomeButtonVisibility();
+      resetIdleTimer();
     }
 
-    /* =========================================================
-       ฉากคั่น และจอดำนับถอยหลัง 3 2 1 ก่อนเข้ามินิเกม
-       ========================================================= */
-    function openPregameWarningScreen(nextActionFn) {
-      pregameNextAction = nextActionFn;
-      isCountdownRunning = false;
+    function selectGender(gender) {
+      if (isTransitioning) return;
+      selectedGender = gender;
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_1', 'scene-1', ASSETS.txt1_1);
+      });
+    }
 
-      const blackScreen = document.getElementById("pregame-black-screen");
-      const warningBox = document.getElementById("warning-content-box");
-      const tapBlink = document.getElementById("tap-to-start-blink");
-      const countEl = document.getElementById("countdown-num");
+    function refreshScene6NavButtons() {
+      const btnLeft = document.getElementById('btn-left');
+      const btnMiddle = document.getElementById('btn-middle');
+      const btnRight = document.getElementById('btn-right');
+      const talkBtn = document.getElementById('btn-talk');
 
-      warningBox.style.display = "flex";
-      tapBlink.style.display = "block";
-      countEl.style.display = "none";
-      countEl.textContent = "3";
+      if (btnLeft) btnLeft.classList.remove('disabled');
+      if (btnMiddle) btnMiddle.classList.remove('disabled');
 
-      blackScreen.classList.add("active");
+      // หากแพ้ฉากจบฝั่งณริน (TXT_NARIN_GAMEOVER_2) ให้ปุ่มขวาใน SCENE_6 ถูกล็อกและกดไม่ได้
+      if (btnRight) {
+        btnRight.classList.toggle('disabled', narinRightBranchLocked);
+      }
+
+      if (talkBtn) {
+        talkBtn.classList.remove('interactive', 'visible-disabled');
+        if (leftPathVisited && rightPathVisited) {
+          talkBtn.classList.add('interactive');
+        } else {
+          talkBtn.classList.add('visible-disabled');
+        }
+      }
+    }
+
+    function openScene6Branch() {
+      currentState = 'SCENE_6_BRANCH';
+      hideAllOverlays();
+      hideAllScenes();
+      document.getElementById('scene-6').classList.add('active');
+      document.getElementById('nav-buttons').classList.add('active');
+      refreshScene6NavButtons();
+      updateHomeButtonVisibility();
+      resetIdleTimer();
+    }
+
+    function handleLeftButtonClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning) return;
+      leftPathVisited = true;
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_LEFT1_1', 'scene-left1', ASSETS.txtLeft1_1);
+      });
+    }
+
+    function handleMiddleButtonClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning) return;
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_END1', 'scene-end1', ASSETS.txtEnd1_1);
+      });
+    }
+
+    function handleRightButtonClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || narinRightBranchLocked) return;
+      rightPathVisited = true;
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_RIGHT1_1', 'scene-right1', ASSETS.txtRight1_1);
+      });
+    }
+
+    function handleTalkButtonClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || !(leftPathVisited && rightPathVisited)) return;
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_POST1', 'scene-post-1', ASSETS.txtPost1_1);
+      });
+    }
+
+    // =========================================================
+    // 7. จอมือถือและ Pop-up ภารกิจ 1 & 2 (ฝั่งปกรณ์)
+    // =========================================================
+    function openPhoneScreen(phoneNum) {
+      currentState = phoneNum === 1 ? 'PHONE_1' : 'PHONE_2';
+      hideAllOverlays();
+      hideAllScenes();
+      document.getElementById('scene-6').classList.add('active');
+      document.getElementById(phoneNum === 1 ? 'phone-screen-1' : 'phone-screen-2').classList.add('active');
+      updateHomeButtonVisibility();
+      resetIdleTimer();
+    }
+
+    function handleAppClick(phoneNum, appIndex) {
+      if (isTransitioning) return;
+      if (phoneNum === 1) {
+        if (appIndex === 1) {
+          currentState = 'POPUP_1';
+          document.getElementById('popup-screen-1').classList.add('active');
+          resetIdleTimer();
+        } else {
+          updateKnowledgeBar(-5);
+        }
+      } else if (phoneNum === 2) {
+        if (appIndex === 2) {
+          currentState = 'POPUP_2';
+          document.getElementById('popup-screen-2').classList.add('active');
+          resetIdleTimer();
+        } else {
+          updateKnowledgeBar(-5);
+        }
+      }
+    }
+
+    function handlePopupClick(popupNum) {
+      if (isTransitioning) return;
+      if (popupNum === 1) {
+        document.getElementById('popup-screen-1').classList.remove('active');
+        document.getElementById('phone-screen-1').classList.remove('active');
+        currentState = 'TL_CHOICE_1';
+        document.getElementById('tl-choices').classList.add('active');
+      } else if (popupNum === 2) {
+        document.getElementById('popup-screen-2').classList.remove('active');
+        document.getElementById('phone-screen-2').classList.remove('active');
+        currentState = 'TL_CHOICE_2';
+        document.getElementById('tl-choices').classList.add('active');
+      }
+    }
+
+    function handleChoiceTL(choiceNum) {
+      if (isTransitioning) return;
+      if (currentState === 'TL_CHOICE_1') {
+        if (choiceNum === 1) {
+          tl1Clicked = true;
+          updateKnowledgeBar(15);
+          document.getElementById('tl-choices').classList.remove('active');
+          showItemReward(ASSETS.itemReward1, () => {
+            if (tl1Clicked && tl2Clicked) {
+              mission1Completed = true;
+              triggerWhiteFlash(() => {
+                goToScene('SCENE_LEFT2_1', 'scene-left2', ASSETS.txtLeft2_1);
+              });
+            } else {
+              openPhoneScreen(1);
+            }
+          });
+        } else {
+          updateKnowledgeBar(-10);
+        }
+      } else if (currentState === 'TL_CHOICE_2') {
+        if (choiceNum === 2) {
+          tl2Clicked = true;
+          updateKnowledgeBar(15);
+          document.getElementById('tl-choices').classList.remove('active');
+          showItemReward(ASSETS.itemReward2, () => {
+            if (tl1Clicked && tl2Clicked) {
+              mission2Completed = true;
+              triggerWhiteFlash(() => {
+                goToScene('SCENE_LEFT2_1', 'scene-left2', ASSETS.txtLeft2_1);
+              });
+            } else {
+              openPhoneScreen(2);
+            }
+          });
+        } else {
+          updateKnowledgeBar(-10);
+        }
+      }
+    }
+
+    function handleNewBranchChoice(choiceNum) {
+      if (isTransitioning) return;
+      document.getElementById('new-branch-choices').classList.remove('active');
+      if (choiceNum === 1) {
+        updateKnowledgeBar(-10);
+        triggerWhiteFlash(() => {
+          goToScene('SCENE_BATTLE_LOSE', 'scene-battle', ASSETS.txtBattleLose1);
+        });
+      } else if (choiceNum === 2) {
+        updateKnowledgeBar(10);
+        triggerWhiteFlash(() => {
+          currentState = 'PRE_TUTORIAL';
+          hideAllOverlays();
+          hideAllScenes();
+          document.getElementById('pre-tutorial-overlay').classList.add('active');
+          updateHomeButtonVisibility();
+          resetIdleTimer();
+        });
+      }
+    }
+
+    // =========================================================
+    // 8. จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม!
+    // =========================================================
+    function showPregameWarning(onCountdownDone) {
+      pendingBlackScreenAction = onCountdownDone;
+      currentState = 'PREGAME_BLACK_WARNING';
+      hideAllOverlays();
+      hideAllScenes();
+      const blackScreen = document.getElementById('pregame-black-screen');
+      const warnBox = document.getElementById('warning-content-box');
+      const tapHint = document.getElementById('tap-to-start-blink');
+      const countEl = document.getElementById('countdown-num');
+
+      warnBox.style.display = 'flex';
+      tapHint.style.display = 'block';
+      countEl.style.display = 'none';
+      blackScreen.classList.add('active');
       updateHomeButtonVisibility();
     }
 
     function handlePregameBlackClick(e) {
-      e.stopPropagation();
-      if (isCountdownRunning) return;
-      isCountdownRunning = true;
+      if (e) e.stopPropagation();
+      if (currentState !== 'PREGAME_BLACK_WARNING') return;
+      currentState = 'PREGAME_BLACK_COUNTDOWN';
+      document.getElementById('warning-content-box').style.display = 'none';
+      document.getElementById('tap-to-start-blink').style.display = 'none';
+      const countEl = document.getElementById('countdown-num');
+      countEl.style.display = 'block';
 
-      const warningBox = document.getElementById("warning-content-box");
-      const tapBlink = document.getElementById("tap-to-start-blink");
-      const countEl = document.getElementById("countdown-num");
-
-      warningBox.style.display = "none";
-      tapBlink.style.display = "none";
-      countEl.style.display = "block";
-
-      const steps = ["3", "2", "1", "เริ่ม!"];
+      const sequence = ['3', '2', '1', 'เริ่ม!'];
       let idx = 0;
-
-      const showStep = () => {
-        countEl.style.animation = "none";
-        void countEl.offsetWidth;
-        countEl.textContent = steps[idx];
-        countEl.style.animation = "countdownPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
-      };
-
-      showStep();
+      countEl.textContent = sequence[idx];
+      countEl.style.animation = 'none';
+      void countEl.offsetWidth;
+      countEl.style.animation = 'countdownPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
 
       const stepInterval = setInterval(() => {
         idx++;
-        if (idx < steps.length) {
-          showStep();
+        if (idx < sequence.length) {
+          countEl.textContent = sequence[idx];
+          countEl.style.animation = 'none';
+          void countEl.offsetWidth;
+          countEl.style.animation = 'countdownPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
         } else {
           clearInterval(stepInterval);
+          const cb = pendingBlackScreenAction;
+          pendingBlackScreenAction = null;
+          document.getElementById('pregame-black-screen').classList.remove('active');
           setTimeout(() => {
-            const blackScreen = document.getElementById("pregame-black-screen");
-            blackScreen.classList.remove("active");
-            isCountdownRunning = false;
-            updateHomeButtonVisibility();
-            const fn = pregameNextAction;
-            pregameNextAction = null;
-            if (fn) fn();
-          }, 550);
+            if (typeof cb === 'function') cb();
+          }, 350);
         }
       }, 850);
     }
 
-    /* =========================================================
-       ลำดับเนื้อเรื่องหลัก (Scene 0 -> SP1 -> SP2 -> 1 -> 2 -> 3 -> 4 -> 6)
-       ========================================================= */
-    document.getElementById("scene-0").addEventListener("click", () => {
-      if (currentState !== "SCENE_0" || isTransitioning) return;
-      currentState = "SCENE_SP1";
-      showScene("scene-sp1");
-      setTimeout(() => {
-        if (currentState === "SCENE_SP1") {
-          showTextbox(IMG_TB_SP1, () => {
-            currentState = "SCENE_SP2";
-            showScene("scene-sp2");
-            setTimeout(() => {
-              if (currentState === "SCENE_SP2") {
-                document.getElementById("gender-select").classList.add("active");
-              }
-            }, 500);
-          });
-        }
-      }, 450);
-    });
-
-    function selectGender(gender) {
-      if (currentState !== "SCENE_SP2") return;
-      selectedGender = gender;
-      document.getElementById("gender-select").classList.remove("active");
-      currentState = "SCENE_1";
-      showScene("scene-1");
-      setTimeout(() => {
-        if (currentState === "SCENE_1") {
-          showTextbox(IMG_TB_1, () => {
-            const talkBtn = document.getElementById("btn-talk");
-            talkBtn.src = IMG_BTN_TALK;
-            talkBtn.classList.remove("visible-disabled");
-            talkBtn.classList.add("interactive");
-          });
-        }
-      }, 500);
-    }
-
-    function handleTalkButtonClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      const talkBtn = document.getElementById("btn-talk");
-      if (!talkBtn.classList.contains("interactive")) return;
-
-      talkBtn.classList.remove("interactive");
-      talkBtn.classList.add("visible-disabled");
-
-      if (currentState === "SCENE_1" && !isScene1Talked) {
-        isScene1Talked = true;
-        setCharacter("pakorn", CHAR_PAKORN_TALK, true);
-        showTextbox(IMG_TB_2, () => {
-          setCharacter("pakorn", "", false);
-          talkBtn.classList.remove("visible-disabled");
-          currentState = "SCENE_2";
-          showScene("scene-2");
-          setTimeout(() => {
-            if (currentState === "SCENE_2") {
-              showTextbox(IMG_TB_3, () => {
-                currentState = "SCENE_3";
-                showScene("scene-3");
-                setTimeout(() => {
-                  if (currentState === "SCENE_3") {
-                    startPhoneMission(1);
-                  }
-                }, 450);
-              });
-            }
-          }, 500);
-        });
-      } else if (currentState === "SCENE_4" && !isScene4Talked) {
-        isScene4Talked = true;
-        setCharacter("pakorn", CHAR_PAKORN_TALK, true);
-        showTextbox(IMG_TB_4, () => {
-          setCharacter("pakorn", "", false);
-          talkBtn.classList.remove("visible-disabled");
-          goToScene6();
-        });
-      }
-    }
-
-    /* =========================================================
-       ระบบจอมือถือ และ Pop-up ภารกิจ 1 & 2
-       ========================================================= */
-    function startPhoneMission(stage) {
-      currentPhoneStage = stage;
-      isApp1Clicked = false;
-      isApp2Clicked = false;
-      isApp3Clicked = false;
-      activePopupStage = null;
-
-      const phoneEl = document.getElementById(stage === 1 ? "phone-screen-1" : "phone-screen-2");
-      phoneEl.classList.add("active");
-      resetIdleHintTimer();
-    }
-
-    function handleAppClick(stage, appIndex) {
-      resetIdleHintTimer();
-      if (currentPhoneStage !== stage) return;
-      if (appIndex === 1) isApp1Clicked = true;
-      if (appIndex === 2) isApp2Clicked = true;
-      if (appIndex === 3) isApp3Clicked = true;
-
-      if (isApp1Clicked && isApp2Clicked && isApp3Clicked) {
-        activePopupStage = stage;
-        const popupEl = document.getElementById(stage === 1 ? "popup-screen-1" : "popup-screen-2");
-        popupEl.classList.add("active");
-      }
-    }
-
-    function handlePopupClick(stage) {
-      resetIdleHintTimer();
-      if (activePopupStage !== stage) return;
-      const popupEl = document.getElementById(stage === 1 ? "popup-screen-1" : "popup-screen-2");
-      const phoneEl = document.getElementById(stage === 1 ? "phone-screen-1" : "phone-screen-2");
-
-      popupEl.classList.remove("active");
-      setTimeout(() => {
-        phoneEl.classList.remove("active");
-        activePopupStage = null;
-
-        if (stage === 1) {
-          showItemShowcase(IMG_ITEM_1, () => {
-            updateKnowledgeScore(20);
-            currentState = "SCENE_4";
-            showScene("scene-4");
-            setTimeout(() => {
-              const talkBtn = document.getElementById("btn-talk");
-              talkBtn.src = IMG_BTN_TALK;
-              talkBtn.classList.remove("visible-disabled");
-              talkBtn.classList.add("interactive");
-            }, 450);
-          });
-        } else if (stage === 2) {
-          showItemShowcase(IMG_ITEM_2, () => {
-            updateKnowledgeScore(20);
-            currentState = "NEW_BRANCH_CHOICE";
-            document.getElementById("new-branch-choices").classList.add("active");
-          });
-        }
-      }, 450);
-    }
-
-    /* =========================================================
-       ฉากทางแยก 3 ทิศ (Scene 6)
-       ========================================================= */
-    function goToScene6() {
-      currentState = "SCENE_6";
-      showScene("scene-6");
-      setTimeout(() => {
-        if (currentState === "SCENE_6") {
-          showTextbox(IMG_TB_6, () => {
-            showNavButtonsForScene6();
-          });
-        }
-      }, 500);
-    }
-
-    function showNavButtonsForScene6() {
-      const nav = document.getElementById("nav-buttons");
-      const btnLeft = document.getElementById("btn-left");
-      const btnMiddle = document.getElementById("btn-middle");
-      const btnRight = document.getElementById("btn-right");
-
-      btnLeft.src = IMG_BTN_LEFT;
-      btnMiddle.src = IMG_BTN_MIDDLE;
-      btnRight.src = IMG_BTN_RIGHT;
-
-      btnLeft.classList.remove("disabled");
-      btnRight.classList.remove("disabled");
-
-      if (isLeft1Talked) {
-        btnMiddle.classList.remove("disabled");
-      } else {
-        btnMiddle.classList.add("disabled");
-      }
-
-      nav.classList.add("active");
-    }
-
-    function handleLeftButtonClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      const btnLeft = document.getElementById("btn-left");
-      if (btnLeft.classList.contains("disabled")) return;
-
-      if (currentState === "SCENE_6") {
-        document.getElementById("nav-buttons").classList.remove("active");
-        currentState = "SCENE_LEFT1";
-        showScene("scene-left1");
-        setTimeout(() => {
-          if (currentState === "SCENE_LEFT1") {
-            setCharacter("pakorn", CHAR_PAKORN_IDLE, true);
-            showTextbox(IMG_TB_LEFT1, () => {
-              setCharacter("pakorn", "", false);
-              isLeft1Talked = true;
-              goToScene6();
-            });
-          }
-        }, 500);
-      }
-    }
-
-    function handleMiddleButtonClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      const btnMiddle = document.getElementById("btn-middle");
-      if (btnMiddle.classList.contains("disabled")) return;
-
-      /* จุดที่เพิ่ม: ในฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD กดปุ่มเดินหน้าตรงกลาง -> ไปฉาก 1KExCSGtcR0vfcP9HzcJcoZo0GQ-PWDbP */
-      if (currentState === "SCENE_NARIN_WIN_NEXT") {
-        document.getElementById("nav-buttons").classList.remove("active");
-        currentState = "SCENE_NARIN_WIN_FORWARD";
-        showScene("scene-narin-win-forward");
-        return;
-      }
-
-      if (currentState === "SCENE_6" && isLeft1Talked) {
-        document.getElementById("nav-buttons").classList.remove("active");
-        currentState = "SCENE_LEFT2";
-        showScene("scene-left2");
-        setTimeout(() => {
-          if (currentState === "SCENE_LEFT2") {
-            showTextbox(IMG_TB_LEFT2, () => {
-              currentState = "PRE_TUTORIAL";
-              document.getElementById("pre-tutorial-overlay").style.backgroundImage = `url('${IMG_PRE_TUTORIAL}')`;
-              document.getElementById("pre-tutorial-overlay").classList.add("active");
-              updateHomeButtonVisibility();
-            });
-          }
-        }, 500);
-      }
-    }
-
-    function handleRightButtonClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      const btnRight = document.getElementById("btn-right");
-      if (btnRight.classList.contains("disabled")) return;
-
-      if (currentState === "SCENE_6") {
-        document.getElementById("nav-buttons").classList.remove("active");
-        currentState = "SCENE_RIGHT1";
-        showScene("scene-right1");
-        setTimeout(() => {
-          if (currentState === "SCENE_RIGHT1") {
-            setCharacter("narin", CHAR_NARIN_IDLE, true);
-            showTextbox(IMG_TB_RIGHT1, () => {
-              setCharacter("narin", "", false);
-              isRight1Talked = true;
-              currentState = "SCENE_RIGHT_CUTSCENE";
-              showScene("scene-right-cutscene");
-              setTimeout(() => {
-                if (currentState === "SCENE_RIGHT_CUTSCENE") {
-                  showTextbox(IMG_TB_RIGHT_CUT, () => {
-                    currentState = "SCENE_RIGHT_CUTSCENE2";
-                    showScene("scene-right-cutscene2");
-                    setTimeout(() => {
-                      if (currentState === "SCENE_RIGHT_CUTSCENE2") {
-                        showTextbox(IMG_TB_RIGHT_CUT2, () => {
-                          currentState = "NARIN_PRE_TUTORIAL";
-                          document.getElementById("narin-pre-tutorial-overlay").style.backgroundImage = `url('${IMG_NARIN_PRE_TUTORIAL}')`;
-                          document.getElementById("narin-pre-tutorial-overlay").classList.add("active");
-                          updateHomeButtonVisibility();
-                        });
-                      }
-                    }, 450);
-                  });
-                }
-              }, 450);
-            });
-          }
-        }, 500);
-      }
-    }
-
-    /* =========================================================
-       ฉากคั่นก่อนเข้ามินิเกม (ฝั่งปกรณ์)
-       ========================================================= */
-    function handlePreTutorialClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      if (currentState !== "PRE_TUTORIAL") return;
-      document.getElementById("pre-tutorial-overlay").classList.remove("active");
-      currentState = "TUTORIAL";
-      document.getElementById("tutorial-overlay").style.backgroundImage = `url('${IMG_TUTORIAL}')`;
-      document.getElementById("tutorial-overlay").classList.add("active");
-      updateHomeButtonVisibility();
-    }
-
-    function handleTutorialClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      if (currentState !== "TUTORIAL") return;
-      document.getElementById("tutorial-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      openPregameWarningScreen(() => {
-        startBattleMinigame();
-      });
-    }
-
-    /* =========================================================
-       มินิเกม 1: จับผิดสายปลอมเสียง AI
-       ========================================================= */
-    function clearBattleTimer() {
-      if (battleTimerInterval) {
-        clearInterval(battleTimerInterval);
-        battleTimerInterval = null;
-      }
-    }
-
+    // =========================================================
+    // 9. มินิเกม 1: จับผิดสายปลอมเสียง AI
+    // =========================================================
     function startBattleMinigame() {
-      currentState = "BATTLE_MINIGAME";
-      battleRoundIndex = 0;
-      battleHearts = 2;
-      chatBubbleCounter = 0;
-      isBattleAnswering = false;
+      currentState = 'BATTLE_MINIGAME';
+      battleLives = 2;
+      battleRound = 0;
+      currentBattleQuestions = [...BATTLE_ROUNDS];
 
-      document.getElementById("chat-feed-area").innerHTML = "";
+      hideAllOverlays();
+      hideAllScenes();
+      document.getElementById('scene-battle').classList.add('active');
+      document.getElementById('battle-overlay').classList.add('active');
+      document.getElementById('chat-feed-area').innerHTML = '';
+
       updateBattleHeartsUI();
-
-      showScene("scene-battle");
-      const overlay = document.getElementById("battle-overlay");
-      overlay.classList.add("active");
       updateHomeButtonVisibility();
-
-      loadBattleRound(0);
+      loadBattleRound();
     }
 
     function updateBattleHeartsUI() {
-      const h1 = document.getElementById("battle-heart-1");
-      const h2 = document.getElementById("battle-heart-2");
-      if (battleHearts >= 1) h1.classList.remove("lost");
-      else h1.classList.add("lost");
-
-      if (battleHearts >= 2) h2.classList.remove("lost");
-      else h2.classList.add("lost");
+      const h1 = document.getElementById('battle-heart-1');
+      const h2 = document.getElementById('battle-heart-2');
+      if (h1) h1.classList.toggle('lost', battleLives < 1);
+      if (h2) h2.classList.toggle('lost', battleLives < 2);
     }
 
     function appendChatBubble(senderType, senderLabel, text) {
-      const feed = document.getElementById("chat-feed-area");
-      const bubbles = feed.querySelectorAll(".chat-bubble");
-      if (bubbles.length >= 3) {
-        bubbles[0].classList.add("fading-old");
-      }
-      if (bubbles.length >= 5) {
-        bubbles[0].remove();
-      }
+      const feed = document.getElementById('chat-feed-area');
+      if (!feed) return;
 
-      const bubble = document.createElement("div");
+      const existing = feed.querySelectorAll('.chat-bubble');
+      existing.forEach((b, i) => {
+        if (existing.length - i >= 3) {
+          b.classList.add('fading-old');
+        }
+      });
+
+      const bubble = document.createElement('div');
       bubble.className = `chat-bubble ${senderType}`;
       bubble.innerHTML = `<span class="chat-sender-tag">${senderLabel}</span>${text}`;
       feed.appendChild(bubble);
+
+      while (feed.children.length > 5) {
+        feed.removeChild(feed.firstChild);
+      }
       feed.scrollTop = feed.scrollHeight;
     }
 
-    function loadBattleRound(roundIdx) {
-      clearBattleTimer();
-      if (roundIdx >= BATTLE_ROUNDS.length) {
-        onBattleWin();
+    function loadBattleRound() {
+      if (battleTimer) {
+        clearInterval(battleTimer);
+        battleTimer = null;
+      }
+
+      if (battleRound >= currentBattleQuestions.length) {
+        updateKnowledgeBar(25);
+        triggerWhiteFlash(() => {
+          goToScene('SCENE_BATTLE_WIN', 'scene-battle', ASSETS.txtBattleWin1);
+        });
         return;
       }
 
-      battleRoundIndex = roundIdx;
-      isBattleAnswering = false;
-      const roundData = BATTLE_ROUNDS[roundIdx];
+      const q = currentBattleQuestions[battleRound];
+      document.getElementById('battle-round-num').textContent = battleRound + 1;
+      appendChatBubble('caller', '📞 สายปริศนา', q.callerMsg);
 
-      document.getElementById("battle-round-num").textContent = (roundIdx + 1).toString();
-      appendChatBubble("caller", "สายเรียกเข้า (เสียงคล้ายณริน)", roundData.caller);
-
-      const btn0 = document.getElementById("chat-choice-0");
-      const btn1 = document.getElementById("chat-choice-1");
-      btn0.textContent = roundData.choices[0].text;
-      btn1.textContent = roundData.choices[1].text;
+      const btn0 = document.getElementById('chat-choice-0');
+      const btn1 = document.getElementById('chat-choice-1');
       btn0.disabled = false;
       btn1.disabled = false;
+      btn0.textContent = q.choices[0].text;
+      btn1.textContent = q.choices[1].text;
 
-      battleTimeRemaining = 12;
-      updateBattleTimerUI();
+      battleTimeLeft = 12;
+      document.getElementById('battle-timer-sec').textContent = battleTimeLeft;
+      document.getElementById('battle-timer-fill').style.width = '100%';
 
-      battleTimerInterval = setInterval(() => {
-        if (isBattleAnswering) return;
-        battleTimeRemaining -= 0.1;
-        if (battleTimeRemaining <= 0) {
-          battleTimeRemaining = 0;
-          updateBattleTimerUI();
-          clearBattleTimer();
-          handleBattleWrongAnswer("หมดเวลา! มิจฉาชีพฉวยโอกาสหลอกสำเร็จ", "...");
-        } else {
-          updateBattleTimerUI();
+      battleTimer = setInterval(() => {
+        battleTimeLeft--;
+        const secEl = document.getElementById('battle-timer-sec');
+        const fillEl = document.getElementById('battle-timer-fill');
+        if (secEl) secEl.textContent = Math.max(0, battleTimeLeft);
+        if (fillEl) fillEl.style.width = Math.max(0, (battleTimeLeft / 12) * 100) + '%';
+
+        if (battleTimeLeft <= 0) {
+          clearInterval(battleTimer);
+          battleTimer = null;
+          handleBattleWrong('หมดเวลาคิด! มิจฉาชีพชิงลงมือก่อน');
         }
-      }, 100);
-    }
-
-    function updateBattleTimerUI() {
-      const secEl = document.getElementById("battle-timer-sec");
-      const fillEl = document.getElementById("battle-timer-fill");
-      const ceilSec = Math.ceil(battleTimeRemaining);
-      secEl.textContent = ceilSec.toString();
-      const pct = Math.max(0, (battleTimeRemaining / 12) * 100);
-      fillEl.style.width = pct + "%";
+      }, 1000);
     }
 
     function handleChatChoice(choiceIdx) {
-      if (isBattleAnswering || currentState !== "BATTLE_MINIGAME") return;
-      isBattleAnswering = true;
-      clearBattleTimer();
+      if (currentState !== 'BATTLE_MINIGAME') return;
+      if (battleTimer) {
+        clearInterval(battleTimer);
+        battleTimer = null;
+      }
 
-      document.getElementById("chat-choice-0").disabled = true;
-      document.getElementById("chat-choice-1").disabled = true;
+      const btn0 = document.getElementById('chat-choice-0');
+      const btn1 = document.getElementById('chat-choice-1');
+      btn0.disabled = true;
+      btn1.disabled = true;
 
-      const roundData = BATTLE_ROUNDS[battleRoundIndex];
-      const chosen = roundData.choices[choiceIdx];
-
-      appendChatBubble("player", "คุณ", chosen.reply);
+      const q = currentBattleQuestions[battleRound];
+      const chosen = q.choices[choiceIdx];
+      const playerName = selectedGender === 'female' ? 'คุณ (ผู้หญิง)' : 'คุณ (ผู้ชาย)';
+      appendChatBubble('player', playerName, chosen.text);
 
       if (chosen.correct) {
         setTimeout(() => {
-          appendChatBubble("caller", "สายเรียกเข้า", chosen.aiReply);
-          setTimeout(() => {
-            loadBattleRound(battleRoundIndex + 1);
-          }, 1100);
-        }, 550);
+          appendChatBubble('caller', '📞 สายปริศนา', chosen.reply);
+          battleRound++;
+          setTimeout(loadBattleRound, 950);
+        }, 450);
       } else {
-        handleBattleWrongAnswer(chosen.wrongReply, chosen.aiReply);
+        handleBattleWrong(chosen.reply);
       }
     }
 
-    function handleBattleWrongAnswer(playerWrongText, callerReplyText) {
-      battleHearts--;
+    function handleBattleWrong(callerReply) {
+      battleLives--;
       updateBattleHeartsUI();
-      updateKnowledgeScore(-10);
+      updateKnowledgeBar(-10);
 
-      const panel = document.getElementById("battle-hearts-panel");
-      panel.classList.remove("shake-anim");
-      void panel.offsetWidth;
-      panel.classList.add("shake-anim");
+      const panel = document.getElementById('battle-hearts-panel');
+      if (panel) {
+        panel.classList.remove('shake-anim');
+        void panel.offsetWidth;
+        panel.classList.add('shake-anim');
+      }
 
-      setTimeout(() => {
-        appendChatBubble("caller", "สายเรียกเข้า", callerReplyText);
+      if (callerReply) {
+        appendChatBubble('caller', '📞 สายปริศนา', callerReply);
+      }
+
+      if (battleLives <= 0) {
         setTimeout(() => {
-          if (battleHearts <= 0) {
-            onBattleLose();
-          } else {
-            loadBattleRound(battleRoundIndex + 1);
-          }
-        }, 1100);
-      }, 550);
-    }
-
-    function onBattleWin() {
-      clearBattleTimer();
-      document.getElementById("battle-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      updateKnowledgeScore(35);
-
-      currentState = "BATTLE_WIN_CUTSCENE";
-      const cutSceneId = selectedGender === "female" ? "scene-cutscene-female" : "scene-cutscene-male";
-      showScene(cutSceneId);
-    }
-
-    function onBattleLose() {
-      clearBattleTimer();
-      document.getElementById("battle-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-
-      currentState = "BATTLE_GAMEOVER";
-      showScene("scene-narin-gameover");
-      setTimeout(() => {
-        if (currentState === "BATTLE_GAMEOVER") {
-          showTextbox(IMG_TB_GAMEOVER, () => {
-            resetGameToHome();
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_BATTLE_LOSE', 'scene-battle', ASSETS.txtBattleLose1);
           });
-        }
-      }, 450);
-    }
-
-    document.getElementById("scene-cutscene-male").addEventListener("click", () => {
-      if (currentState !== "BATTLE_WIN_CUTSCENE" || isTransitioning) return;
-      currentState = "WIN_STORY_1";
-      showTextbox(IMG_TB_WIN_1, () => {
-        currentState = "WIN_STORY_2";
-        showTextbox(IMG_TB_WIN_2, () => {
-          currentState = "POST_1";
-          showScene("scene-post-1");
-          setTimeout(() => {
-            if (currentState === "POST_1") {
-              showTextbox(IMG_TB_POST1, () => {
-                currentState = "POST_2";
-                showScene("scene-post-2");
-                setTimeout(() => {
-                  if (currentState === "POST_2") {
-                    showTextbox(IMG_TB_POST2, () => {
-                      startPhoneMission(2);
-                    });
-                  }
-                }, 450);
-              });
-            }
-          }, 450);
-        });
-      });
-    });
-
-    document.getElementById("scene-cutscene-female").addEventListener("click", () => {
-      if (currentState !== "BATTLE_WIN_CUTSCENE" || isTransitioning) return;
-      currentState = "WIN_STORY_1";
-      showTextbox(IMG_TB_WIN_1, () => {
-        currentState = "WIN_STORY_2";
-        showTextbox(IMG_TB_WIN_2, () => {
-          currentState = "POST_1";
-          showScene("scene-post-1");
-          setTimeout(() => {
-            if (currentState === "POST_1") {
-              showTextbox(IMG_TB_POST1, () => {
-                currentState = "POST_2";
-                showScene("scene-post-2");
-                setTimeout(() => {
-                  if (currentState === "POST_2") {
-                    showTextbox(IMG_TB_POST2, () => {
-                      startPhoneMission(2);
-                    });
-                  }
-                }, 450);
-              });
-            }
-          }, 450);
-        });
-      });
-    });
-
-    /* =========================================================
-       ตัวเลือกใหม่ 2 ทาง (ยอมจำนน / ต่อสู้)
-       ========================================================= */
-    function handleNewBranchChoice(choiceNum) {
-      if (currentState !== "NEW_BRANCH_CHOICE") return;
-      document.getElementById("new-branch-choices").classList.remove("active");
-
-      if (choiceNum === 1) {
-        currentState = "BRANCH_SURRENDER";
-        showScene("scene-narin-gameover");
-        setTimeout(() => {
-          if (currentState === "BRANCH_SURRENDER") {
-            showTextbox(IMG_TB_GAMEOVER, () => {
-              resetGameToHome();
-            });
-          }
-        }, 450);
-      } else if (choiceNum === 2) {
-        currentState = "TL_CHOICE";
-        document.getElementById("tl-choices").classList.add("active");
+        }, 800);
+      } else {
+        setTimeout(loadBattleRound, 1000);
       }
     }
 
-    function handleChoiceTL(tlNum) {
-      if (currentState !== "TL_CHOICE") return;
-      document.getElementById("tl-choices").classList.remove("active");
-
-      if (tlNum === 1) {
-        currentState = "END_1";
-        showScene("scene-end1");
-        setTimeout(() => {
-          if (currentState === "END_1") {
-            showTextbox(IMG_TB_END1, () => {
-              resetGameToHome();
-            });
-          }
-        }, 450);
-      } else if (tlNum === 2) {
-        openPregameWarningScreen(() => {
-          startBattleMinigame();
-        });
-      }
-    }
-
-    /* =========================================================
-       มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
-       ========================================================= */
-    function handleNarinPreTutorialClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      if (currentState !== "NARIN_PRE_TUTORIAL") return;
-      document.getElementById("narin-pre-tutorial-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      openPregameWarningScreen(() => {
-        startNarinMinigame();
-      });
-    }
-
+    // =========================================================
+    // 10. มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
+    // =========================================================
     function startNarinMinigame() {
-      currentState = "NARIN_MINIGAME";
-      narinHearts = 2;
-      narinSlotsState = [null, null, null];
-      draggedNarinCardId = null;
+      currentState = 'NARIN_MINIGAME';
+      narinLives = 2;
+      narinSlotState = [null, null, null];
+      draggedCardId = null;
+
+      hideAllOverlays();
+      hideAllScenes();
+      document.getElementById('scene-narin-minigame').classList.add('active');
+      document.getElementById('narin-minigame-overlay').classList.add('active');
+      document.getElementById('narin-phone-feedback').classList.remove('visible');
 
       updateNarinHeartsUI();
-      hideNarinFeedback();
       renderNarinMinigameBoard();
-
-      showScene("scene-narin-minigame");
-      document.getElementById("narin-minigame-overlay").classList.add("active");
       updateHomeButtonVisibility();
     }
 
     function updateNarinHeartsUI() {
-      const h1 = document.getElementById("narin-heart-1");
-      const h2 = document.getElementById("narin-heart-2");
-      if (narinHearts >= 1) h1.classList.remove("lost");
-      else h1.classList.add("lost");
-
-      if (narinHearts >= 2) h2.classList.remove("lost");
-      else h2.classList.add("lost");
-    }
-
-    function showNarinFeedback(msg) {
-      const fb = document.getElementById("narin-phone-feedback");
-      fb.textContent = msg;
-      fb.classList.add("visible");
-    }
-
-    function hideNarinFeedback() {
-      const fb = document.getElementById("narin-phone-feedback");
-      fb.classList.remove("visible");
-    }
-
-    function getShuffledNarinCards() {
-      const placedIds = narinSlotsState.filter(Boolean);
-      const remaining = NARIN_CARDS_DATA.filter(c => !placedIds.includes(c.id));
-      const fixedOrder = ["card_3", "card_1", "card_2"];
-      remaining.sort((a, b) => fixedOrder.indexOf(a.id) - fixedOrder.indexOf(b.id));
-      return remaining;
+      const h1 = document.getElementById('narin-heart-1');
+      const h2 = document.getElementById('narin-heart-2');
+      if (h1) h1.classList.toggle('lost', narinLives < 1);
+      if (h2) h2.classList.toggle('lost', narinLives < 2);
     }
 
     function renderNarinMinigameBoard() {
-      const poolEl = document.getElementById("narin-cards-pool");
-      poolEl.innerHTML = "";
+      const poolEl = document.getElementById('narin-cards-pool');
+      poolEl.innerHTML = '';
 
-      const remainingCards = getShuffledNarinCards();
-      remainingCards.forEach(card => {
-        const cardEl = document.createElement("div");
-        cardEl.className = "narin-drag-card";
-        cardEl.draggable = true;
-        cardEl.dataset.cardId = card.id;
-        cardEl.innerHTML = `<span class="card-grip-icon">☰</span><span>${card.text}</span>`;
+      const placedIds = narinSlotState.filter(Boolean);
+      const shuffled = [...NARIN_STEPS].sort((a, b) => a.id.localeCompare(b.id));
 
-        cardEl.addEventListener("dragstart", (e) => {
-          draggedNarinCardId = card.id;
-          cardEl.classList.add("dragging");
-          e.dataTransfer.setData("text/plain", card.id);
+      shuffled.forEach(step => {
+        if (placedIds.includes(step.id)) return;
+        const card = document.createElement('div');
+        card.className = 'narin-drag-card';
+        card.draggable = true;
+        card.dataset.cardId = step.id;
+        card.innerHTML = `<span class="card-grip-icon">☰</span><span>${step.text}</span>`;
+
+        card.addEventListener('dragstart', (e) => {
+          draggedCardId = step.id;
+          card.classList.add('dragging');
+          if (e.dataTransfer) e.dataTransfer.setData('text/plain', step.id);
         });
 
-        cardEl.addEventListener("dragend", () => {
-          cardEl.classList.remove("dragging");
-          draggedNarinCardId = null;
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging');
+          draggedCardId = null;
         });
 
-        cardEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          resetIdleHintTimer();
-          const emptySlotIdx = narinSlotsState.findIndex(item => item === null);
-          if (emptySlotIdx !== -1) {
-            narinSlotsState[emptySlotIdx] = card.id;
-            hideNarinFeedback();
+        card.addEventListener('click', () => {
+          const emptyIdx = narinSlotState.findIndex(v => v === null);
+          if (emptyIdx !== -1) {
+            narinSlotState[emptyIdx] = step.id;
             renderNarinMinigameBoard();
           }
         });
 
-        poolEl.appendChild(cardEl);
+        poolEl.appendChild(card);
       });
 
       for (let i = 0; i < 3; i++) {
         const slotEl = document.querySelector(`.narin-drop-slot[data-slot="${i}"]`);
         const holderEl = document.getElementById(`narin-slot-holder-${i}`);
-        const cardId = narinSlotsState[i];
+        const cardId = narinSlotState[i];
 
         slotEl.ondragover = (e) => {
           e.preventDefault();
-          slotEl.classList.add("drag-over");
+          slotEl.classList.add('drag-over');
         };
         slotEl.ondragleave = () => {
-          slotEl.classList.remove("drag-over");
+          slotEl.classList.remove('drag-over');
         };
         slotEl.ondrop = (e) => {
           e.preventDefault();
-          slotEl.classList.remove("drag-over");
-          const cid = draggedNarinCardId || e.dataTransfer.getData("text/plain");
-          if (!cid) return;
-
-          const existingIdx = narinSlotsState.indexOf(cid);
-          if (existingIdx !== -1) {
-            narinSlotsState[existingIdx] = narinSlotsState[i];
-          }
-          narinSlotsState[i] = cid;
-          hideNarinFeedback();
+          slotEl.classList.remove('drag-over');
+          const id = draggedCardId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+          if (!id) return;
+          const prevIdx = narinSlotState.indexOf(id);
+          if (prevIdx !== -1) narinSlotState[prevIdx] = null;
+          narinSlotState[i] = id;
+          draggedCardId = null;
           renderNarinMinigameBoard();
         };
 
         if (cardId) {
-          const cardObj = NARIN_CARDS_DATA.find(c => c.id === cardId);
-          slotEl.classList.add("filled");
-          holderEl.innerHTML = `
-            <div class="narin-drag-card in-slot" data-card-id="${cardObj.id}">
-              <span class="card-grip-icon">☰</span>
-              <span>${cardObj.text}</span>
-            </div>
-          `;
+          const stepObj = NARIN_STEPS.find(s => s.id === cardId);
+          slotEl.classList.add('filled');
+          holderEl.innerHTML = `<div class="narin-drag-card in-slot"><span class="card-grip-icon">✓</span><span>${stepObj.text}</span></div>`;
         } else {
-          slotEl.classList.remove("filled");
+          slotEl.classList.remove('filled');
           holderEl.innerHTML = `<span class="slot-placeholder-text">วางขั้นตอนที่ ${i + 1} ที่นี่</span>`;
         }
       }
 
-      const submitBtn = document.getElementById("narin-submit-btn");
-      submitBtn.disabled = !narinSlotsState.every(item => item !== null);
+      const submitBtn = document.getElementById('narin-submit-btn');
+      submitBtn.disabled = narinSlotState.some(v => v === null);
     }
 
     function handleNarinSlotClick(slotIdx) {
-      resetIdleHintTimer();
-      if (currentState !== "NARIN_MINIGAME") return;
-      if (narinSlotsState[slotIdx] !== null) {
-        narinSlotsState[slotIdx] = null;
-        hideNarinFeedback();
+      if (narinSlotState[slotIdx] !== null) {
+        narinSlotState[slotIdx] = null;
         renderNarinMinigameBoard();
       }
     }
 
     function submitNarinOrder() {
-      resetIdleHintTimer();
-      if (currentState !== "NARIN_MINIGAME") return;
-      if (!narinSlotsState.every(item => item !== null)) return;
+      if (currentState !== 'NARIN_MINIGAME') return;
+      if (narinSlotState.some(v => v === null)) return;
 
-      const isCorrect = narinSlotsState.every((cid, idx) => cid === NARIN_CORRECT_ORDER[idx]);
+      const isCorrect =
+        narinSlotState[0] === 'step1' &&
+        narinSlotState[1] === 'step2' &&
+        narinSlotState[2] === 'step3';
+
+      const feedbackEl = document.getElementById('narin-phone-feedback');
 
       if (isCorrect) {
-        onNarinMinigameWin();
+        feedbackEl.classList.remove('visible');
+        updateKnowledgeBar(20);
+        triggerWhiteFlash(() => {
+          currentState = 'PRIVACY_PRE_TUTORIAL';
+          hideAllOverlays();
+          hideAllScenes();
+          document.getElementById('privacy-pre-tutorial-overlay').classList.add('active');
+          updateHomeButtonVisibility();
+          resetIdleTimer();
+        });
       } else {
-        narinHearts--;
+        narinLives--;
         updateNarinHeartsUI();
-        updateKnowledgeScore(-10);
+        updateKnowledgeBar(-10);
 
-        const panel = document.getElementById("narin-hearts-panel");
-        panel.classList.remove("shake-anim");
-        void panel.offsetWidth;
-        panel.classList.add("shake-anim");
+        const panel = document.getElementById('narin-hearts-panel');
+        if (panel) {
+          panel.classList.remove('shake-anim');
+          void panel.offsetWidth;
+          panel.classList.add('shake-anim');
+        }
 
-        if (narinHearts <= 0) {
-          onNarinMinigameLose();
+        feedbackEl.classList.add('visible');
+
+        if (narinLives <= 0) {
+          setTimeout(() => {
+            triggerWhiteFlash(() => {
+              goToScene('SCENE_NARIN_GAMEOVER_1', 'scene-narin-gameover', ASSETS.txtNarinGameover1);
+            });
+          }, 700);
         } else {
-          showNarinFeedback("ลำดับยังไม่ถูกต้อง! ลองแตะที่ช่องเพื่อนำออกแล้วเรียงใหม่");
-          narinSlotsState = [null, null, null];
+          narinSlotState = [null, null, null];
           renderNarinMinigameBoard();
         }
       }
     }
 
-    /* จุดที่แก้ไข: หลังจบมินิเกมแรกของณริน เรียงลำดับแถบข้อความ 4 ภาพ แล้วเข้าฉาก 1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1 และเริ่มมินิเกมมือถือ */
-    function onNarinMinigameWin() {
-      document.getElementById("narin-minigame-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      updateKnowledgeScore(30);
-
-      currentState = "NARIN_AFTER_MINIGAME_SEQUENCE";
-      narinAfterSequenceIndex = 0;
-      playNarinAfterSequenceStep();
-    }
-
-    function playNarinAfterSequenceStep() {
-      const sequenceImages = [
-        IMG_TB_NARIN_AFTER_1,
-        IMG_TB_NARIN_AFTER_2,
-        IMG_TB_NARIN_AFTER_3,
-        IMG_TB_NARIN_AFTER_4
-      ];
-
-      if (narinAfterSequenceIndex < sequenceImages.length) {
-        const imgUrl = sequenceImages[narinAfterSequenceIndex];
-        narinAfterSequenceIndex++;
-        showTextbox(imgUrl, () => {
-          playNarinAfterSequenceStep();
-        });
-      } else {
-        currentState = "PRIVACY_PRE_TUTORIAL";
-        const preOverlay = document.getElementById("privacy-pre-tutorial-overlay");
-        preOverlay.style.backgroundImage = `url('${IMG_PRIVACY_PRE_TUTORIAL}')`;
-        preOverlay.classList.add("active");
-        updateHomeButtonVisibility();
-      }
-    }
-
-    function handlePrivacyPreTutorialClick(e) {
-      e.stopPropagation();
-      resetIdleHintTimer();
-      if (currentState !== "PRIVACY_PRE_TUTORIAL") return;
-      document.getElementById("privacy-pre-tutorial-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      startPrivacyMinigame();
-    }
-
-    function onNarinMinigameLose() {
-      document.getElementById("narin-minigame-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-
-      currentState = "NARIN_GAMEOVER";
-      showScene("scene-narin-gameover");
-      setTimeout(() => {
-        if (currentState === "NARIN_GAMEOVER") {
-          showTextbox(IMG_TB_GAMEOVER, () => {
-            resetGameToHome();
-          });
-        }
-      }, 450);
-    }
-
-    /* =========================================================
-       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
-       ========================================================= */
+    // =========================================================
+    // 11. มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (เวอร์ชันใหม่)
+    // =========================================================
     function startPrivacyMinigame() {
-      currentState = "PRIVACY_MINIGAME";
-      privacyWrongSubmitCount = 0;
-      isPrivacyWrongBannerOpen = false;
-      document.getElementById("textbox").classList.remove("active");
-      activeTextboxCallback = null;
+      currentState = 'PRIVACY_MINIGAME';
+      hideAllOverlays();
+      hideAllScenes();
+      document.getElementById('scene-privacy-minigame').classList.add('active');
+      document.getElementById('privacy-minigame-overlay').classList.add('active');
 
-      document.getElementById("set-post-visibility").value = "public";
-      document.getElementById("set-lock-profile").checked = false;
-      document.getElementById("set-ai-training").checked = true;
-      document.getElementById("set-deepfake-protect").checked = false;
-      document.getElementById("alr-warning-banner").classList.remove("active");
+      document.getElementById('set-post-visibility').value = 'public';
+      document.getElementById('set-lock-profile').checked = false;
+      document.getElementById('set-ai-training').checked = true;
+      document.getElementById('set-deepfake-protect').checked = false;
+      document.getElementById('alr-warning-banner').classList.remove('active');
+
       syncAlrVisibilityLabels();
-      switchAlrView("FEED");
-
-      showScene("scene-privacy-minigame");
-      document.getElementById("privacy-minigame-overlay").classList.add("active");
+      switchAlrView('FEED');
       updateHomeButtonVisibility();
     }
 
     function switchAlrView(viewName) {
-      resetIdleHintTimer();
-      document.querySelectorAll(".alr-view").forEach(v => v.classList.remove("active"));
-      const targetView = document.getElementById(`alr-view-${viewName.toLowerCase()}`);
-      if (targetView) targetView.classList.add("active");
+      const views = {
+        FEED: document.getElementById('alr-view-feed'),
+        MENU: document.getElementById('alr-view-menu'),
+        SAVED: document.getElementById('alr-view-saved'),
+        SETTINGS: document.getElementById('alr-view-settings')
+      };
+      Object.values(views).forEach(v => v && v.classList.remove('active'));
+      if (views[viewName]) views[viewName].classList.add('active');
 
-      const feedTab = document.getElementById("alr-tab-feed");
-      const menuTab = document.getElementById("alr-tab-menu");
-      feedTab.classList.remove("active-tab");
-      menuTab.classList.remove("active-tab");
-      if (viewName === "FEED") feedTab.classList.add("active-tab");
-      else menuTab.classList.add("active-tab");
+      const tabFeed = document.getElementById('alr-tab-feed');
+      const tabMenu = document.getElementById('alr-tab-menu');
+      if (tabFeed && tabMenu) {
+        tabFeed.classList.toggle('active-tab', viewName === 'FEED');
+        tabMenu.classList.toggle('active-tab', viewName !== 'FEED');
+      }
     }
 
     function syncAlrVisibilityLabels() {
-      const val = document.getElementById("set-post-visibility").value;
-      const isFriends = val === "friends";
-      const labelText = isFriends ? "👥 เฉพาะเพื่อน" : "🌐 สาธารณะ";
+      const val = document.getElementById('set-post-visibility').value;
+      const isFriends = val === 'friends';
+      const label = isFriends ? '👥 เฉพาะเพื่อน' : '🌐 สาธารณะ';
 
-      ["alr-feed-post-vis-text", "alr-saved-post-vis-text"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = labelText;
-      });
+      const feedText = document.getElementById('alr-feed-post-vis-text');
+      const feedBadge = document.getElementById('alr-feed-post-vis-badge');
+      const savedText = document.getElementById('alr-saved-post-vis-text');
+      const savedBadge = document.getElementById('alr-saved-post-vis-badge');
 
-      ["alr-feed-post-vis-badge", "alr-saved-post-vis-badge"].forEach(id => {
-        const badge = document.getElementById(id);
-        if (badge) {
-          badge.textContent = labelText;
-          badge.classList.toggle("friends-mode", isFriends);
-        }
-      });
+      if (feedText) feedText.textContent = label;
+      if (savedText) savedText.textContent = label;
+      if (feedBadge) {
+        feedBadge.textContent = label;
+        feedBadge.classList.toggle('friends-mode', isFriends);
+      }
+      if (savedBadge) {
+        savedBadge.textContent = label;
+        savedBadge.classList.toggle('friends-mode', isFriends);
+      }
     }
 
     function openAlrLightbox(driveId, caption, isAvatar) {
-      resetIdleHintTimer();
-      const lb = document.getElementById("alr-lightbox");
-      const img = document.getElementById("alr-lightbox-img");
-      const cap = document.getElementById("alr-lightbox-caption");
-
+      const lb = document.getElementById('alr-lightbox');
+      const img = document.getElementById('alr-lightbox-img');
+      const cap = document.getElementById('alr-lightbox-caption');
+      if (!lb || !img || !cap) return;
       img.src = `https://lh3.googleusercontent.com/d/${driveId}`;
-      img.classList.toggle("avatar-preview", !!isAvatar);
-      cap.textContent = caption || "";
-      lb.classList.add("active");
+      img.classList.toggle('avatar-preview', !!isAvatar);
+      cap.textContent = caption || '';
+      lb.classList.add('active');
     }
 
     function closeAlrLightbox() {
-      resetIdleHintTimer();
-      document.getElementById("alr-lightbox").classList.remove("active");
+      const lb = document.getElementById('alr-lightbox');
+      if (lb) lb.classList.remove('active');
     }
 
-    /* จุดที่แก้ไข: กดบันทึกคำตอบ -> ถ้าผิดขึ้นแถบข้อความ 1CQIwQNR-BGVECdVdgQNDyeX_pdVhEIBE / แก้ได้ 2 ครั้ง กดส่งครั้งที่ 3 ยังผิด = แพ้ */
     function submitAlrSettings() {
-      resetIdleHintTimer();
-      if (currentState !== "PRIVACY_MINIGAME" || isPrivacyWrongBannerOpen) return;
+      if (currentState !== 'PRIVACY_MINIGAME') return;
 
-      const vis = document.getElementById("set-post-visibility").value;
-      const locked = document.getElementById("set-lock-profile").checked;
-      const aiAllowed = document.getElementById("set-ai-training").checked;
-      const deepfakeProtected = document.getElementById("set-deepfake-protect").checked;
+      const postVis = document.getElementById('set-post-visibility').value;
+      const lockProfile = document.getElementById('set-lock-profile').checked;
+      const aiTrainingAllowed = document.getElementById('set-ai-training').checked;
+      const deepfakeProtect = document.getElementById('set-deepfake-protect').checked;
 
-      const isAllSecure = (vis === "friends") && locked && (!aiAllowed) && deepfakeProtected;
+      const isAllSafe =
+        postVis === 'friends' &&
+        lockProfile === true &&
+        aiTrainingAllowed === false &&
+        deepfakeProtect === true;
 
-      if (isAllSecure) {
-        onPrivacyMinigameWin();
-        return;
-      }
+      const banner = document.getElementById('alr-warning-banner');
 
-      privacyWrongSubmitCount++;
-      updateKnowledgeScore(-10);
-      document.getElementById("alr-warning-banner").classList.add("active");
-
-      const devBox = document.getElementById("alr-landscape-device");
-      devBox.classList.remove("shake-anim");
-      void devBox.offsetWidth;
-      devBox.classList.add("shake-anim");
-
-      isPrivacyWrongBannerOpen = true;
-      showTextbox(IMG_TB_PRIVACY_WRONG, () => {
-        isPrivacyWrongBannerOpen = false;
-        if (privacyWrongSubmitCount >= 3) {
-          onPrivacyMinigameLose();
+      if (isAllSafe) {
+        if (banner) banner.classList.remove('active');
+        mission3Completed = true;
+        updateKnowledgeBar(20);
+        triggerWhiteFlash(() => {
+          if (selectedGender === 'female') {
+            goToScene('SCENE_NARIN_WIN_FEMALE', 'scene-narin-win-female', ASSETS.txtNarinWin1);
+          } else {
+            goToScene('SCENE_NARIN_WIN_MALE', 'scene-narin-win-male', ASSETS.txtNarinWin1);
+          }
+        });
+      } else {
+        updateKnowledgeBar(-5);
+        if (banner) {
+          banner.classList.remove('active');
+          void banner.offsetWidth;
+          banner.classList.add('active');
         }
+      }
+    }
+
+    // =========================================================
+    // 12. การคลิกฉากคั่น และแถบข้อความ (Textbox)
+    // =========================================================
+    function handlePreTutorialClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || currentState !== 'PRE_TUTORIAL') return;
+      triggerWhiteFlash(() => {
+        currentState = 'TUTORIAL';
+        hideAllOverlays();
+        hideAllScenes();
+        document.getElementById('tutorial-overlay').classList.add('active');
+        updateHomeButtonVisibility();
+        resetIdleTimer();
       });
     }
 
-    /* จุดที่แก้ไข: ชนะมินิเกมตั้งค่าความเป็นส่วนตัว -> ขึ้นคัตซีนชนะ -> แตะขึ้น 1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG -> 1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H -> 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD พร้อมปุ่มเดินหน้าตรงกลาง */
-    function onPrivacyMinigameWin() {
-      document.getElementById("privacy-minigame-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
-      updateKnowledgeScore(35);
-
-      currentState = "PRIVACY_WIN_CUTSCENE";
-      privacyWinSequenceStep = 0;
-
-      const winSceneId = selectedGender === "female" ? "scene-narin-win-female" : "scene-narin-win-male";
-      showScene(winSceneId);
+    function handleTutorialClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || currentState !== 'TUTORIAL') return;
+      showPregameWarning(() => {
+        startBattleMinigame();
+      });
     }
 
-    function handlePrivacyWinCutsceneClick() {
-      if (currentState !== "PRIVACY_WIN_CUTSCENE" || isTransitioning) return;
+    function handleNarinPreTutorialClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || currentState !== 'NARIN_PRE_TUTORIAL') return;
+      showPregameWarning(() => {
+        startNarinMinigame();
+      });
+    }
 
-      if (privacyWinSequenceStep === 0) {
-        privacyWinSequenceStep = 1;
-        showTextbox(IMG_TB_PRIVACY_WIN_1, () => {
-          privacyWinSequenceStep = 2;
-          showTextbox(IMG_TB_PRIVACY_WIN_2, () => {
-            privacyWinSequenceStep = 3;
-            currentState = "SCENE_NARIN_WIN_NEXT";
-            showScene("scene-narin-win-next");
-            showMiddleButtonOnly();
+    function handlePrivacyPreTutorialClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning || currentState !== 'PRIVACY_PRE_TUTORIAL') return;
+      triggerWhiteFlash(() => {
+        startPrivacyMinigame();
+      });
+    }
+
+    function handleTextboxClick(e) {
+      if (e) e.stopPropagation();
+      if (isTransitioning) return;
+      resetIdleTimer();
+
+      switch (currentState) {
+        case 'SCENE_SP1':
+          triggerWhiteFlash(() => {
+            currentState = 'SCENE_SP2';
+            hideAllOverlays();
+            hideAllScenes();
+            document.getElementById('scene-sp2').classList.add('active');
+            document.getElementById('gender-select').classList.add('active');
+            updateHomeButtonVisibility();
           });
-        });
+          break;
+
+        case 'SCENE_1_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_1_2', 'scene-1', ASSETS.txt1_2);
+          });
+          break;
+
+        case 'SCENE_1_2':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_2_1', 'scene-2', ASSETS.txt2_1);
+          });
+          break;
+
+        case 'SCENE_2_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_2_2', 'scene-2', ASSETS.txt2_2);
+          });
+          break;
+
+        case 'SCENE_2_2':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_3_1', 'scene-3', ASSETS.txt3_1);
+          });
+          break;
+
+        case 'SCENE_3_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_4_1', 'scene-4', ASSETS.txt4_1);
+          });
+          break;
+
+        case 'SCENE_4_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_4_2', 'scene-4', ASSETS.txt4_2);
+          });
+          break;
+
+        case 'SCENE_4_2':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_6_1', 'scene-6', ASSETS.txt6_1);
+          });
+          break;
+
+        case 'SCENE_6_1':
+          triggerWhiteFlash(() => {
+            openScene6Branch();
+          });
+          break;
+
+        case 'SCENE_LEFT1_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_LEFT1_2', 'scene-left1', ASSETS.txtLeft1_2);
+          });
+          break;
+
+        case 'SCENE_LEFT1_2':
+          triggerWhiteFlash(() => {
+            openPhoneScreen(1);
+          });
+          break;
+
+        case 'SCENE_LEFT2_1':
+          triggerWhiteFlash(() => {
+            currentState = 'NEW_BRANCH_CHOICE';
+            hideAllOverlays();
+            hideAllScenes();
+            document.getElementById('scene-left2').classList.add('active');
+            document.getElementById('new-branch-choices').classList.add('active');
+            updateHomeButtonVisibility();
+          });
+          break;
+
+        case 'SCENE_BATTLE_LOSE':
+          triggerWhiteFlash(() => {
+            openScene6Branch();
+          });
+          break;
+
+        case 'SCENE_BATTLE_WIN':
+          triggerWhiteFlash(() => {
+            if (selectedGender === 'female') {
+              goToScene('SCENE_CUTSCENE_FEMALE', 'scene-cutscene-female', ASSETS.txtCutsceneEnd1);
+            } else {
+              goToScene('SCENE_CUTSCENE_MALE', 'scene-cutscene-male', ASSETS.txtCutsceneEnd1);
+            }
+          });
+          break;
+
+        case 'SCENE_CUTSCENE_MALE':
+        case 'SCENE_CUTSCENE_FEMALE':
+          triggerWhiteFlash(() => {
+            openScene6Branch();
+          });
+          break;
+
+        case 'SCENE_RIGHT1_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_RIGHT1_2', 'scene-right1', ASSETS.txtRight1_2);
+          });
+          break;
+
+        case 'SCENE_RIGHT1_2':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_RIGHT_CUTSCENE', 'scene-right-cutscene', ASSETS.txtRightCutscene1);
+          });
+          break;
+
+        case 'SCENE_RIGHT_CUTSCENE':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_RIGHT_CUTSCENE2', 'scene-right-cutscene2', ASSETS.txtRightCutscene2_1);
+          });
+          break;
+
+        case 'SCENE_RIGHT_CUTSCENE2':
+          triggerWhiteFlash(() => {
+            currentState = 'NARIN_PRE_TUTORIAL';
+            hideAllOverlays();
+            hideAllScenes();
+            document.getElementById('narin-pre-tutorial-overlay').classList.add('active');
+            updateHomeButtonVisibility();
+            resetIdleTimer();
+          });
+          break;
+
+        case 'SCENE_NARIN_GAMEOVER_1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_NARIN_GAMEOVER_2', 'scene-narin-gameover', ASSETS.txtNarinGameover2);
+          });
+          break;
+
+        case 'SCENE_NARIN_GAMEOVER_2':
+          narinRightBranchLocked = true;
+          triggerWhiteFlash(() => {
+            openScene6Branch();
+          });
+          break;
+
+        // หลังเข้าฉากคัตซีนชาย/หญิงของณรินตอนชนะ และจบแถบข้อความ 1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H
+        // กดต่อแล้วไปที่ฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
+        case 'SCENE_NARIN_WIN_MALE':
+        case 'SCENE_NARIN_WIN_FEMALE':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_NARIN_WIN_NEXT', 'scene-narin-win-next');
+          });
+          break;
+
+        case 'SCENE_NARIN_WIN_NEXT':
+          triggerWhiteFlash(() => {
+            openScene6Branch();
+          });
+          break;
+
+        case 'SCENE_POST1':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_POST2', 'scene-post-2', ASSETS.txtPost2_1);
+          });
+          break;
+
+        case 'SCENE_POST2':
+          triggerWhiteFlash(() => {
+            goToScene('SCENE_END1', 'scene-end1', ASSETS.txtEnd1_1);
+          });
+          break;
+
+        case 'SCENE_END1':
+          triggerWhiteFlash(() => {
+            hideAllOverlays();
+            hideAllScenes();
+            currentState = 'SCENE_0';
+            document.getElementById('scene-0').classList.add('active');
+            updateHomeButtonVisibility();
+            resetIdleTimer();
+          });
+          break;
       }
     }
 
-    function showMiddleButtonOnly() {
-      const nav = document.getElementById("nav-buttons");
-      const btnLeft = document.getElementById("btn-left");
-      const btnMiddle = document.getElementById("btn-middle");
-      const btnRight = document.getElementById("btn-right");
-
-      btnLeft.classList.add("disabled");
-      btnRight.classList.add("disabled");
-      btnLeft.style.opacity = "0";
-      btnRight.style.opacity = "0";
-
-      btnMiddle.src = IMG_BTN_MIDDLE;
-      btnMiddle.style.opacity = "1";
-      btnMiddle.classList.remove("disabled");
-
-      nav.classList.add("active");
-    }
-
-    document.getElementById("scene-narin-win-male").addEventListener("click", (e) => {
+    // =========================================================
+    // 13. การคลิกบนฉากพื้นหลังโดยตรง
+    // =========================================================
+    document.getElementById('scene-0').addEventListener('click', (e) => {
       e.stopPropagation();
-      resetIdleHintTimer();
-      handlePrivacyWinCutsceneClick();
+      if (isTransitioning || currentState !== 'SCENE_0') return;
+      resetIdleTimer();
+      triggerWhiteFlash(() => {
+        goToScene('SCENE_SP1', 'scene-sp1', ASSETS.txtSp1);
+      });
     });
 
-    document.getElementById("scene-narin-win-female").addEventListener("click", (e) => {
+    document.getElementById('scene-narin-win-male').addEventListener('click', (e) => {
       e.stopPropagation();
-      resetIdleHintTimer();
-      handlePrivacyWinCutsceneClick();
+      if (isTransitioning || currentState !== 'SCENE_NARIN_WIN_MALE') return;
+      handleTextboxClick(e);
     });
 
-    function onPrivacyMinigameLose() {
-      document.getElementById("privacy-minigame-overlay").classList.remove("active");
-      updateHomeButtonVisibility();
+    document.getElementById('scene-narin-win-female').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || currentState !== 'SCENE_NARIN_WIN_FEMALE') return;
+      handleTextboxClick(e);
+    });
 
-      currentState = "PRIVACY_GAMEOVER";
-      showScene("scene-narin-gameover");
-      setTimeout(() => {
-        if (currentState === "PRIVACY_GAMEOVER") {
-          showTextbox(IMG_TB_GAMEOVER, () => {
-            resetGameToHome();
-          });
-        }
-      }, 450);
-    }
+    document.getElementById('scene-narin-win-next').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || currentState !== 'SCENE_NARIN_WIN_NEXT') return;
+      handleTextboxClick(e);
+    });
 
-    /* =========================================================
-       DEBUG SHORTCUT MENU (ปุ่มทางลัดมุมล่างซ้าย)
-       ========================================================= */
+    document.getElementById('scene-cutscene-male').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || currentState !== 'SCENE_CUTSCENE_MALE') return;
+      handleTextboxClick(e);
+    });
+
+    document.getElementById('scene-cutscene-female').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || currentState !== 'SCENE_CUTSCENE_FEMALE') return;
+      handleTextboxClick(e);
+    });
+
+    document.getElementById('game-container').addEventListener('click', () => {
+      resetIdleTimer();
+    });
+
+    // =========================================================
+    // 14. เมนูทางลัดสำหรับทดสอบ (Debug Shortcut Menu)
+    // =========================================================
     function toggleDebugMenu(e) {
       if (e) e.stopPropagation();
-      const panel = document.getElementById("debug-menu-panel");
-      if (panel) panel.classList.toggle("open");
+      const panel = document.getElementById('debug-menu-panel');
+      if (panel) panel.classList.toggle('open');
     }
 
-    document.addEventListener("click", () => {
-      const panel = document.getElementById("debug-menu-panel");
-      if (panel) panel.classList.remove("open");
-    });
-
     function debugJumpTo(target) {
-      const panel = document.getElementById("debug-menu-panel");
-      if (panel) panel.classList.remove("open");
+      const panel = document.getElementById('debug-menu-panel');
+      if (panel) panel.classList.remove('open');
 
-      clearBattleTimer();
-      isCountdownRunning = false;
+      if (battleTimer) {
+        clearInterval(battleTimer);
+        battleTimer = null;
+      }
       isTransitioning = false;
-      isTextboxClosing = false;
-      activeTextboxCallback = null;
-      pregameNextAction = null;
-      isPrivacyWrongBannerOpen = false;
+      pendingItemSrc = null;
+      pendingItemCallback = null;
+      pendingBlackScreenAction = null;
+      document.getElementById('item-receive-overlay').classList.remove('active');
 
-      document.getElementById("textbox").classList.remove("active");
-      document.getElementById("nav-buttons").classList.remove("active");
-      document.getElementById("btn-left").style.opacity = "";
-      document.getElementById("btn-right").style.opacity = "";
-      document.getElementById("btn-talk").classList.remove("interactive", "visible-disabled");
-      document.getElementById("gender-select").classList.remove("active");
-      document.getElementById("phone-screen-1").classList.remove("active");
-      document.getElementById("phone-screen-2").classList.remove("active");
-      document.getElementById("popup-screen-1").classList.remove("active");
-      document.getElementById("popup-screen-2").classList.remove("active");
-      document.getElementById("item-receive-overlay").classList.remove("active");
-      document.getElementById("tl-choices").classList.remove("active");
-      document.getElementById("new-branch-choices").classList.remove("active");
-      document.getElementById("battle-overlay").classList.remove("active");
-      document.getElementById("narin-minigame-overlay").classList.remove("active");
-      document.getElementById("privacy-minigame-overlay").classList.remove("active");
-      document.getElementById("pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("tutorial-overlay").classList.remove("active");
-      document.getElementById("narin-pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("privacy-pre-tutorial-overlay").classList.remove("active");
-      document.getElementById("pregame-black-screen").classList.remove("active");
-      hideAllCharacters();
-
-      if (!selectedGender) selectedGender = "male";
+      if (!selectedGender) selectedGender = 'male';
 
       switch (target) {
-        case "HOME":
-          resetGameToHome();
+        case 'HOME':
+          hideAllOverlays();
+          hideAllScenes();
+          currentState = 'SCENE_0';
+          document.getElementById('scene-0').classList.add('active');
+          updateHomeButtonVisibility();
           break;
-        case "GENDER":
-          currentState = "SCENE_SP2";
-          showScene("scene-sp2");
-          document.getElementById("gender-select").classList.add("active");
+        case 'GENDER':
+          hideAllOverlays();
+          hideAllScenes();
+          currentState = 'SCENE_SP2';
+          document.getElementById('scene-sp2').classList.add('active');
+          document.getElementById('gender-select').classList.add('active');
+          updateHomeButtonVisibility();
           break;
-        case "SCENE6":
-          isLeft1Talked = true;
-          goToScene6();
+        case 'SCENE6':
+          leftPathVisited = true;
+          rightPathVisited = true;
+          openScene6Branch();
           break;
-        case "PAKORN":
-          currentState = "SCENE_LEFT1";
-          showScene("scene-left1");
-          setCharacter("pakorn", CHAR_PAKORN_IDLE, true);
-          showTextbox(IMG_TB_LEFT1, () => {
-            setCharacter("pakorn", "", false);
-            isLeft1Talked = true;
-            goToScene6();
-          });
+        case 'PAKORN':
+          leftPathVisited = true;
+          goToScene('SCENE_LEFT1_1', 'scene-left1', ASSETS.txtLeft1_1);
           break;
-        case "MINIGAME1":
+        case 'MINIGAME1':
           startBattleMinigame();
           break;
-        case "NARIN":
-          currentState = "SCENE_RIGHT1";
-          showScene("scene-right1");
-          setCharacter("narin", CHAR_NARIN_IDLE, true);
-          showTextbox(IMG_TB_RIGHT1, () => {
-            setCharacter("narin", "", false);
-          });
+        case 'NARIN':
+          rightPathVisited = true;
+          goToScene('SCENE_RIGHT1_1', 'scene-right1', ASSETS.txtRight1_1);
           break;
-        case "MINIGAME2":
+        case 'MINIGAME2':
           startNarinMinigame();
           break;
-        case "MINIGAME3":
+        case 'MINIGAME3':
           startPrivacyMinigame();
           break;
-        case "NARIN_WIN":
-          onPrivacyMinigameWin();
+        case 'NARIN_WIN':
+          if (selectedGender === 'female') {
+            goToScene('SCENE_NARIN_WIN_FEMALE', 'scene-narin-win-female', ASSETS.txtNarinWin1);
+          } else {
+            goToScene('SCENE_NARIN_WIN_MALE', 'scene-narin-win-male', ASSETS.txtNarinWin1);
+          }
           break;
-        case "END1":
-          currentState = "END_1";
-          showScene("scene-end1");
-          showTextbox(IMG_TB_END1, () => {
-            resetGameToHome();
-          });
+        case 'END1':
+          goToScene('SCENE_END1', 'scene-end1', ASSETS.txtEnd1_1);
           break;
       }
     }
 
-    resetIdleHintTimer();
+    // เริ่มต้นเกมที่หน้าแรก
+    updateHomeButtonVisibility();
+    resetIdleTimer();
   </script>
 </body>
 </html>
