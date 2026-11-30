@@ -1,3 +1,2634 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Visual Novel Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: #07070a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    /* หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอนเมื่อเปิดในแนวตั้ง */
+    #rotate-warning {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(10, 10, 18, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .rotate-icon {
+      font-size: 56px;
+      animation: rotatePhoneAnim 2s infinite ease-in-out;
+    }
+
+    @keyframes rotatePhoneAnim {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    #rotate-warning p {
+      font-size: 18px;
+      line-height: 1.5;
+      color: #f3f4f6;
+      max-width: 300px;
+    }
+
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      #rotate-warning {
+        display: flex;
+      }
+    }
+
+    /* กรอบหน้าจอเกมสัดส่วน 16:9 (1920x1080) */
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw; /* 16:9 Aspect Ratio */
+      max-height: 100vh;
+      max-height: 100dvh;
+      max-width: 177.78vh;
+      max-width: 177.78dvh;
+      background-color: #000;
+      overflow: hidden;
+      box-shadow: 0 0 45px rgba(0, 0, 0, 0.95);
+    }
+
+    /* =========================================================
+       แถบ HUD วัดความรู้สไตล์ iPhone (ซ่อนด้านบน + ติ่งลูกศรมินิมอล)
+       ========================================================= */
+    .hud-header {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -100%);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.2vw, 12px);
+      background: rgba(18, 18, 28, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: clamp(6px, 1.1vh, 9px) clamp(14px, 2.2vw, 22px);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .hud-header.expanded {
+      transform: translate(-50%, clamp(8px, 1.8vh, 16px));
+    }
+
+    .hud-header.glow-up {
+      border-color: rgba(74, 222, 128, 0.75);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.35);
+    }
+
+    .hud-header.glow-down {
+      border-color: rgba(248, 113, 113, 0.8);
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+    }
+
+    .hud-pull-tab {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(34px, 4.2vw, 44px);
+      height: clamp(14px, 2vh, 18px);
+      background: rgba(18, 18, 28, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: none;
+      border-radius: 0 0 11px 11px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: background 0.25s ease, color 0.25s ease, width 0.25s ease;
+    }
+
+    .hud-pull-tab:hover,
+    .hud-pull-tab:active {
+      background: rgba(35, 35, 52, 0.92);
+      color: #ffffff;
+    }
+
+    .hud-pull-tab svg {
+      width: clamp(12px, 1.4vw, 15px);
+      height: clamp(12px, 1.4vw, 15px);
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-header.expanded .hud-pull-tab svg {
+      transform: rotate(180deg);
+    }
+
+    .hud-icon {
+      font-size: clamp(15px, 2vw, 20px);
+      color: #ffd700;
+      display: flex;
+      align-items: center;
+      filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+    }
+
+    .progress-bar-container {
+      width: clamp(120px, 22vw, 220px);
+      height: clamp(7px, 1.3vh, 11px);
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #ec4899, #3b82f6);
+      border-radius: 10px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .info-btn-wrapper {
+      position: relative;
+    }
+
+    .info-btn {
+      width: clamp(19px, 2.2vw, 23px);
+      height: clamp(19px, 2.2vw, 23px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: bold;
+      font-size: clamp(11px, 1.3vw, 13px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .info-btn:hover,
+    .info-btn-wrapper.show-tip .info-btn {
+      background: #ec4899;
+      transform: scale(1.15);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.8);
+    }
+
+    .tooltip {
+      position: absolute;
+      top: clamp(28px, 4vh, 34px);
+      right: -10px;
+      background: rgba(15, 15, 25, 0.96);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: clamp(11px, 1.4vw, 13px);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      z-index: 130;
+    }
+
+    .info-btn-wrapper:hover .tooltip,
+    .info-btn-wrapper.show-tip .tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* ปุ่ม Home ด้านบนซ้าย */
+    .home-btn {
+      position: absolute;
+      top: clamp(8px, 2vh, 18px);
+      left: clamp(12px, 2vw, 24px);
+      width: clamp(34px, 4.5vw, 48px);
+      height: clamp(34px, 4.5vw, 48px);
+      z-index: 100;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    .home-btn.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .home-btn:active,
+    .home-btn:hover {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.8));
+    }
+
+    /* ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อผู้เล่นค้างเกิน 4 วินาที */
+    .center-tap-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      z-index: 95;
+      font-size: clamp(18px, 2.6vw, 26px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 4px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 22px rgba(236, 72, 153, 0.7);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+    }
+
+    .center-tap-hint.active {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      animation: tapSoftPulse 2.4s infinite ease-in-out;
+    }
+
+    @keyframes tapSoftPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.97); opacity: 0.65; }
+      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.95; }
+    }
+
+    /* เลเยอร์แสงสีขาวสลับฉาก (White Flash Layer) */
+    .white-flash-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .white-flash-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม */
+    .tutorial-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 160;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.5s ease;
+    }
+
+    .tutorial-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! */
+    .pregame-black-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 165;
+      background-color: #050508;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .pregame-black-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .warning-content-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.8vh, 28px);
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .warning-hearts-row {
+      display: flex;
+      gap: clamp(14px, 2.5vw, 28px);
+      font-size: clamp(44px, 7.5vw, 88px);
+      filter: drop-shadow(0 0 18px rgba(255, 30, 30, 0.9));
+      animation: heartBeatSlow 1.6s infinite ease-in-out;
+    }
+
+    @keyframes heartBeatSlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .white-red-glow-text {
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow:
+        0 0 10px rgba(255, 30, 30, 1),
+        0 0 24px rgba(255, 0, 0, 0.95),
+        0 0 48px rgba(220, 38, 38, 0.85);
+    }
+
+    .warning-title-text {
+      font-size: clamp(24px, 4.6vw, 56px);
+      letter-spacing: 1px;
+    }
+
+    .tap-to-start-blink {
+      position: absolute;
+      bottom: 9%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(14px, 2.1vw, 24px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 2px;
+      animation: faintBlink 1.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes faintBlink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.85; }
+    }
+
+    .countdown-number {
+      font-size: clamp(72px, 14vw, 175px);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 30, 30, 1),
+        0 0 34px rgba(255, 0, 0, 0.95),
+        0 0 65px rgba(220, 38, 38, 0.85);
+      display: none;
+      animation: countdownPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes countdownPop {
+      0% { transform: scale(1.55); opacity: 0; }
+      35% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .scene-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      will-change: opacity, transform;
+      z-index: 10;
+    }
+
+    .scene-bg.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scene-bg.zoom-out-fade {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+
+    .scene-bg.instant-change {
+      transition: none !important;
+    }
+
+    /* เลือกเพศ */
+    .gender-select-container {
+      position: absolute;
+      bottom: 6%;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gender-select-container.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gender-select-wrapper {
+      width: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .gender-btn {
+      width: 44%;
+      max-width: 250px;
+      min-width: 110px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+    }
+
+    .gender-btn:active,
+    .gender-btn:hover {
+      transform: scale(1.1);
+      filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.75));
+    }
+
+    /* ตัวละคร ปกรณ์ (960x1080 ชิดขวา) */
+    .character-pakorn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .character-pakorn.active {
+      opacity: 1;
+    }
+
+    /* ตัวละคร ณริน (960x1080 ชิดขวา) */
+    .character-narin {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .character-narin.active {
+      opacity: 1;
+    }
+
+    /* เลเยอร์แสดงภาพไอเทมกลางจอพร้อมแสงฟุ้งนวลด้านหลัง */
+    .item-receive-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, rgba(255, 250, 235, 0.38) 0%, rgba(255, 245, 220, 0.14) 36%, rgba(0, 0, 0, 0.42) 100%);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .item-receive-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .item-glow-aura {
+      position: absolute;
+      width: clamp(300px, 46vw, 680px);
+      height: clamp(300px, 46vw, 680px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(253, 224, 71, 0.35) 38%, rgba(255, 255, 255, 0) 72%);
+      filter: blur(18px);
+      pointer-events: none;
+      animation: itemGlowPulse 2.8s infinite ease-in-out;
+    }
+
+    @keyframes itemGlowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.08); opacity: 0.98; }
+    }
+
+    .item-showcase-img {
+      position: relative;
+      z-index: 2;
+      max-width: 58%;
+      max-height: 75%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.9)) drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+      transform: scale(0.92);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item-receive-overlay.active .item-showcase-img {
+      transform: scale(1);
+    }
+
+    /* จอมือถือทับฉาก */
+    .phone-screen-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .phone-screen-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ตารางแอปบนมือถือ */
+    .app-icons-grid {
+      position: absolute;
+      top: 38%;
+      left: 5.2%;
+      width: 29.5%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(6px, 1.2vw, 14px) clamp(6px, 1vw, 12px);
+      justify-items: center;
+      align-items: center;
+    }
+
+    .app-icon {
+      width: 72%;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .app-icon:active,
+    .app-icon:hover {
+      transform: scale(1.15);
+      filter: drop-shadow(0 6px 18px rgba(255, 255, 255, 0.95));
+    }
+
+    /* จอน้อย Pop-up */
+    .popup-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(12%);
+      pointer-events: none;
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .popup-screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .choice-group-container {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2.2vh, 24px);
+      width: 94%;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .choice-group-container.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .choice-btn-item {
+      width: 100%;
+      max-width: 1750px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, opacity 0.3s ease;
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.65));
+    }
+
+    .choice-btn-item:active,
+    .choice-btn-item:hover {
+      transform: scale(1.03);
+      filter: drop-shadow(0 10px 25px rgba(236, 72, 153, 0.8));
+    }
+
+    .choice-btn-item.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+      filter: grayscale(0.8) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    /* แถบข้อความด้านล่าง */
+    .textbox-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 39.8%;
+      z-index: 110;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .textbox-container.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .textbox-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    /* ปุ่มนำทางซ้าย-กลาง-ขวา */
+    .nav-buttons-container {
+      position: absolute;
+      bottom: 5%;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .nav-buttons-container.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-btn-slot {
+      width: 33.33%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .nav-btn {
+      max-width: 220px;
+      width: 65%;
+      min-width: 90px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.65));
+      animation: btnSmoothGlow 2.5s infinite ease-in-out;
+    }
+
+    @keyframes btnSmoothGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(236, 72, 153, 0.55)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 25px rgba(255, 255, 255, 0.95)); }
+    }
+
+    .nav-btn:active,
+    .nav-btn:hover {
+      transform: scale(1.18) !important;
+      filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 32px rgba(255, 255, 255, 1)) !important;
+    }
+
+    /* ปุ่มพูดคุย */
+    .talk-btn {
+      position: absolute;
+      top: 30.83%;
+      left: 61.00%;
+      width: 15%;
+      max-width: 220px;
+      min-width: 85px;
+      height: auto;
+      z-index: 45;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.6));
+    }
+
+    .talk-btn.visible-disabled {
+      opacity: 0.7;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) grayscale(0.5);
+    }
+
+    .talk-btn.interactive {
+      opacity: 1;
+      pointer-events: auto;
+      animation: talkPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes talkPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 20px rgba(236, 72, 153, 0.7)) drop-shadow(0 0 15px rgba(255, 255, 255, 0.8)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 25px rgba(255, 255, 255, 1)); }
+    }
+
+    /* =========================================================
+       มินิเกม 1: จับผิดสายปลอมเสียง AI (อิงตำแหน่งภาพ 1920x1080)
+       ========================================================= */
+    #battle-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #battle-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .chat-feed-area {
+      position: absolute;
+      top: 11%;
+      left: 38.2%;
+      width: 31.5%;
+      height: 67%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: clamp(8px, 1.3vh, 13px);
+      padding: 4px 6px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .chat-bubble {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #111827;
+      padding: clamp(8px, 1.25vh, 12px) clamp(12px, 1.5vw, 18px);
+      border-radius: clamp(14px, 2vw, 22px);
+      font-size: clamp(11.5px, 1.35vw, 18.5px);
+      font-weight: 700;
+      line-height: 1.32;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      max-width: 92%;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: bubblePopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bubblePopIn {
+      0% { opacity: 0; transform: translateY(20px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-bubble.caller {
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 2px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .chat-bubble.caller::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      left: -10px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 12px solid #f1f5f9;
+    }
+
+    .chat-bubble.player {
+      align-self: flex-end;
+      background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+      border-bottom-right-radius: 4px;
+      border: 2px solid rgba(236, 72, 153, 0.45);
+      color: #831843;
+    }
+
+    .chat-bubble.player::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      right: -10px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 12px solid #fce7f3;
+    }
+
+    .chat-bubble.fading-old {
+      opacity: 0.35;
+      transform: scale(0.94);
+    }
+
+    .chat-sender-tag {
+      display: block;
+      font-size: clamp(9px, 0.92vw, 12.5px);
+      font-weight: 800;
+      margin-bottom: 2px;
+      opacity: 0.78;
+    }
+
+    .chat-bubble.caller .chat-sender-tag {
+      color: #dc2626;
+    }
+
+    .chat-bubble.player .chat-sender-tag {
+      color: #db2777;
+    }
+
+    .battle-hearts-panel {
+      position: absolute;
+      top: 45.5%;
+      right: 9.8%;
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.2vw, 14px);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: clamp(4px, 0.8vh, 8px) clamp(12px, 1.6vw, 18px);
+      border-radius: 25px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 95;
+    }
+
+    .battle-heart-icon {
+      font-size: clamp(18px, 2.5vw, 30px);
+      transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85));
+    }
+
+    .battle-heart-icon.lost {
+      opacity: 0.25;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake-anim {
+      animation: shakeError 0.45s ease;
+    }
+
+    .chat-choices-panel {
+      position: absolute;
+      top: 8.5%;
+      right: 3.5%;
+      width: 24.5%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.1vh, 11px);
+      z-index: 95;
+    }
+
+    .turn-timer-wrapper {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 12px;
+      padding: clamp(4px, 0.7vh, 7px) clamp(8px, 1vw, 12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .turn-timer-header {
+      display: flex;
+      justify-content: space-between;
+      color: #fff;
+      font-size: clamp(10px, 1.15vw, 15px);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .turn-timer-track {
+      width: 100%;
+      height: clamp(6px, 0.9vh, 8px);
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .turn-timer-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      border-radius: 8px;
+      transition: width 0.1s linear;
+    }
+
+    .chat-choice-btn {
+      width: 100%;
+      min-height: clamp(42px, 9.5vh, 92px);
+      background: rgba(241, 245, 249, 0.96);
+      color: #0f172a;
+      border: 2.5px solid #cbd5e1;
+      border-radius: clamp(12px, 1.6vw, 18px);
+      padding: clamp(7px, 1vh, 12px) clamp(10px, 1.3vw, 15px);
+      font-family: inherit;
+      font-size: clamp(11px, 1.25vw, 16.5px);
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-choice-btn:hover,
+    .chat-choice-btn:active {
+      transform: scale(1.03);
+      background: #ffffff;
+      border-color: #ec4899;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.45);
+    }
+
+    .chat-choice-btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
+       ========================================================= */
+    #narin-minigame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #narin-minigame-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .narin-hearts-panel {
+      position: absolute;
+      top: 30.5%;
+      left: 13.7%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.2vw, 14px);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: clamp(4px, 0.8vh, 8px) clamp(12px, 1.6vw, 18px);
+      border-radius: 25px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 95;
+      pointer-events: none;
+    }
+
+    .narin-cards-pool-wrapper {
+      position: absolute;
+      top: 54%;
+      left: 43.2%;
+      transform: translate(-50%, -50%);
+      width: 28.5%;
+      max-height: 70%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(9px, 1.5vh, 16px);
+      z-index: 95;
+    }
+
+    .narin-pool-hint {
+      text-align: center;
+      font-size: clamp(11px, 1.25vw, 15.5px);
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: clamp(5px, 0.9vh, 8px) 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .narin-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(9px, 1.5vh, 16px);
+      min-height: 0;
+    }
+
+    .narin-drag-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 2.5px solid #cbd5e1;
+      border-radius: clamp(12px, 1.5vw, 18px);
+      padding: clamp(9px, 1.3vh, 16px) clamp(12px, 1.4vw, 18px);
+      font-size: clamp(11.5px, 1.32vw, 17px);
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: grab;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .narin-drag-card:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: #ec4899;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.4);
+    }
+
+    .narin-drag-card:active {
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .narin-drag-card.dragging {
+      opacity: 0.5;
+    }
+
+    .card-grip-icon {
+      font-size: clamp(13px, 1.45vw, 18px);
+      color: #ec4899;
+      flex-shrink: 0;
+    }
+
+    .narin-phone-panel {
+      position: absolute;
+      top: 21%;
+      left: 77.6%;
+      right: auto;
+      transform: translateX(-50%);
+      width: 24.5%;
+      height: 75%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-content: stretch;
+      gap: clamp(6px, 1vh, 11px);
+      padding: clamp(6px, 1vh, 12px) clamp(8px, 1.1vw, 14px);
+      z-index: 95;
+      min-height: 0;
+    }
+
+    .narin-phone-header {
+      text-align: center;
+      font-size: clamp(12px, 1.4vw, 18px);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      padding-bottom: 5px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .narin-phone-feedback {
+      text-align: center;
+      font-size: clamp(10px, 1.15vw, 14.5px);
+      font-weight: 700;
+      color: #fca5a5;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      min-height: 0;
+      margin-top: 3px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .narin-phone-feedback.visible {
+      opacity: 1;
+    }
+
+    .narin-slots-container {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(7px, 1.2vh, 14px);
+      margin: 0;
+      overflow: visible;
+    }
+
+    .narin-drop-slot {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 112px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px dashed rgba(100, 116, 139, 0.65);
+      border-radius: 15px;
+      padding: 6px 10px 6px 38px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .narin-drop-slot.drag-over {
+      background: rgba(253, 242, 248, 0.96);
+      border: 2px solid #ec4899;
+      transform: scale(1.01);
+    }
+
+    .narin-drop-slot.filled {
+      border-style: solid;
+      border-color: #ec4899;
+      background: rgba(255, 255, 255, 0.96);
+      padding-left: 8px;
+    }
+
+    .slot-step-badge {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(19px, 2.1vw, 26px);
+      height: clamp(19px, 2.1vw, 26px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: #ffffff;
+      font-size: clamp(10.5px, 1.25vw, 15px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(244, 63, 94, 0.45);
+      pointer-events: none;
+    }
+
+    .narin-drop-slot.filled .slot-step-badge {
+      display: none;
+    }
+
+    .slot-card-holder {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .slot-placeholder-text {
+      font-size: clamp(10.5px, 1.18vw, 14.5px);
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .narin-drag-card.in-slot {
+      width: 100%;
+      min-width: 0;
+      background: #ffffff;
+      border-color: #f472b6;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      padding: clamp(5px, 0.9vh, 10px) clamp(7px, 1vw, 12px);
+      font-size: clamp(10px, 1.12vw, 14px);
+    }
+
+    .narin-submit-btn {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 100%;
+      flex: 0 0 auto;
+      padding: clamp(8px, 1.2vh, 13px);
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(12.5px, 1.38vw, 17px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+      transition: transform 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .narin-submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .narin-submit-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .narin-submit-btn:disabled {
+      opacity: 0.45;
+      background: #475569;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @media screen and (orientation: landscape) and (max-height: 520px) {
+      .narin-phone-panel {
+        top: 19%;
+        left: 77.6%;
+        right: auto;
+        transform: translateX(-50%);
+        width: 24.5%;
+        height: 77%;
+        gap: 5px;
+        padding: 5px 8px;
+      }
+      .narin-phone-header { font-size: clamp(10px, 1.3vw, 14.5px); padding-bottom: 3px; }
+      .narin-phone-feedback { font-size: 10px; margin-top: 2px; }
+      .narin-slots-container { gap: 5px; }
+      .narin-drop-slot { padding-top: 4px; padding-bottom: 4px; }
+      .narin-submit-btn { padding: 6px 8px; font-size: clamp(11px, 1.2vw, 14px); }
+      .narin-cards-pool-wrapper { max-height: 74%; gap: 6px; }
+      .narin-cards-list { gap: 6px; }
+      .narin-drag-card { padding: 6px 9px; }
+    }
+
+    /* =========================================================
+       มินิเกม 3: AiLoveRescue ตั้งค่าความเป็นส่วนตัว & AI แนวนอน
+       ========================================================= */
+    #privacy-minigame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #privacy-minigame-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .alr-phone-frame {
+      position: relative;
+      width: min(88%, 1020px);
+      max-width: 92%;
+      max-height: 88%;
+      aspect-ratio: 19.2 / 9;
+      background: #0f172a;
+      border-radius: clamp(20px, 2.4vw, 32px);
+      padding: clamp(6px, 0.9vh, 10px);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.85),
+        0 0 0 2.5px #334155,
+        inset 0 0 8px rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .alr-phone-camera-dot {
+      position: absolute;
+      left: clamp(10px, 1.3vw, 15px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(8px, 1vw, 12px);
+      height: clamp(8px, 1vw, 12px);
+      background: #050811;
+      border: 1.5px solid #1e293b;
+      border-radius: 50%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .alr-phone-screen {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #f1f5f9;
+      border-radius: clamp(15px, 2vw, 24px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #0f172a;
+    }
+
+    .alr-status-bar {
+      height: clamp(20px, 3vh, 28px);
+      background: #ffffff;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(9.5px, 1.05vw, 12px);
+      font-weight: 800;
+      color: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .alr-app-header {
+      background: #ffffff;
+      padding: clamp(6px, 1vh, 10px) 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .alr-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alr-brand-logo {
+      width: clamp(22px, 2.3vw, 28px);
+      height: clamp(22px, 2.3vw, 28px);
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ec4899, #6366f1);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(11px, 1.2vw, 14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(236, 72, 153, 0.35);
+    }
+
+    .alr-brand-title {
+      font-size: clamp(13px, 1.5vw, 18px);
+      font-weight: 900;
+      background: linear-gradient(90deg, #db2777, #4f46e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.2px;
+    }
+
+    .alr-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .alr-icon-btn {
+      width: clamp(26px, 2.6vw, 32px);
+      height: clamp(26px, 2.6vw, 32px);
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: clamp(13px, 1.4vw, 16px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .alr-icon-btn:hover,
+    .alr-icon-btn:active {
+      background: #e2e8f0;
+      transform: scale(1.06);
+    }
+
+    .alr-views-container {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .alr-view {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: 10px 14px 16px;
+      gap: 10px;
+    }
+
+    .alr-view.active {
+      display: flex;
+    }
+
+    .alr-view::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .alr-view::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 4px;
+    }
+
+    /* Profile Card in Feed */
+    .alr-profile-banner {
+      background: #ffffff;
+      padding: clamp(8px, 1.2vh, 12px) 14px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .alr-user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .alr-avatar {
+      width: clamp(36px, 3.6vw, 44px);
+      height: clamp(36px, 3.6vw, 44px);
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ec4899;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .alr-avatar:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
+    }
+
+    .alr-avatar-sm {
+      width: clamp(30px, 3vw, 36px);
+      height: clamp(30px, 3vw, 36px);
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .alr-avatar-sm:hover {
+      transform: scale(1.07);
+    }
+
+    .alr-user-meta {
+      min-width: 0;
+    }
+
+    .alr-user-name {
+      font-size: clamp(12px, 1.3vw, 15.5px);
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .alr-user-sub {
+      font-size: clamp(10px, 1.05vw, 12.5px);
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .alr-status-pill {
+      font-size: clamp(9.5px, 1.05vw, 12px);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      flex-shrink: 0;
+    }
+
+    .alr-status-pill.safe {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Feed Vertical Single-Column like normal Facebook */
+    .alr-feed-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Post Card (Body & footer non-clickable; avatar & Narin's mountain photo clickable) */
+    .alr-post-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: clamp(10px, 1.3vh, 14px) 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .alr-post-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alr-post-author {
+      font-size: clamp(11.5px, 1.25vw, 15px);
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .alr-post-time {
+      font-size: clamp(9.5px, 1.02vw, 12px);
+      color: #64748b;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .alr-post-body {
+      font-size: clamp(11px, 1.2vw, 14.5px);
+      line-height: 1.45;
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    .alr-post-photo {
+      width: 100%;
+      max-height: clamp(160px, 34vh, 270px);
+      object-fit: contain;
+      background: #0f172a;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid #e2e8f0;
+    }
+
+    .alr-post-photo.zoomable {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .alr-post-photo.zoomable:hover {
+      transform: scale(1.015);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .alr-post-footer {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
+      font-size: clamp(9.5px, 1.02vw, 12px);
+      color: #64748b;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Hamburger Menu View */
+    .alr-subpage-bar {
+      background: #ffffff;
+      padding: clamp(7px, 1vh, 10px) 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .alr-back-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: clamp(11px, 1.2vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .alr-back-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .alr-subpage-title {
+      font-size: clamp(12px, 1.35vw, 16px);
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .alr-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .alr-menu-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: clamp(8px, 1.2vh, 12px) 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, background 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .alr-menu-item:hover,
+    .alr-menu-item:active {
+      background: #f8fafc;
+      transform: scale(0.98);
+    }
+
+    .alr-menu-item-icon {
+      font-size: clamp(15px, 1.7vw, 20px);
+    }
+
+    .alr-menu-item-label {
+      font-size: clamp(10.5px, 1.18vw, 13.8px);
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    /* Privacy Settings Grid for Landscape */
+    .alr-settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .alr-setting-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: clamp(8px, 1.1vh, 11px) 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .alr-setting-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alr-setting-title {
+      font-size: clamp(10.5px, 1.18vw, 13.5px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .alr-setting-desc {
+      font-size: clamp(9px, 1vw, 11.5px);
+      color: #64748b;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .alr-select {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: clamp(9.5px, 1.08vw, 12.5px);
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .alr-switch {
+      position: relative;
+      display: inline-block;
+      width: clamp(36px, 3.6vw, 44px);
+      height: clamp(20px, 2.2vh, 24px);
+      flex-shrink: 0;
+    }
+
+    .alr-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .alr-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .alr-slider::before {
+      position: absolute;
+      content: "";
+      height: calc(100% - 4px);
+      aspect-ratio: 1 / 1;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .alr-switch input:checked + .alr-slider {
+      background: linear-gradient(135deg, #ec4899, #6366f1);
+    }
+
+    .alr-switch input:checked + .alr-slider::before {
+      transform: translateX(calc(100% + 2px));
+    }
+
+    .alr-save-btn {
+      width: 100%;
+      padding: clamp(8px, 1.2vh, 12px);
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #db2777, #4f46e5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(11.5px, 1.28vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .alr-save-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .alr-save-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Lightbox สำหรับขยายดูรูปโปรไฟล์ตัวละคร หรือภาพโพสต์ณริน */
+    .alr-lightbox {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      gap: 10px;
+    }
+
+    .alr-lightbox.active {
+      display: flex;
+    }
+
+    .alr-lightbox-card {
+      position: relative;
+      max-width: min(82%, 640px);
+      max-height: 84%;
+      background: #1e293b;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+    }
+
+    .alr-lightbox-img {
+      max-width: 100%;
+      max-height: clamp(150px, 46vh, 320px);
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .alr-lightbox-img.avatar-preview {
+      width: clamp(120px, 22vh, 190px);
+      height: clamp(120px, 22vh, 190px);
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ec4899;
+    }
+
+    .alr-lightbox-caption {
+      color: #f8fafc;
+      font-size: clamp(11px, 1.25vw, 14.5px);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .alr-lightbox-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       DEBUG SHORTCUT MENU (ปุ่มทางลัดมุมล่างซ้าย - ลบออกได้เมื่อตรวจงานเสร็จ)
+       ========================================================= */
+    #debug-shortcut-wrapper {
+      position: absolute;
+      bottom: clamp(8px, 1.8vh, 16px);
+      left: clamp(8px, 1.5vw, 16px);
+      z-index: 9990;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .debug-toggle-btn {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1.5px solid rgba(236, 72, 153, 0.7);
+      border-radius: 999px;
+      padding: clamp(5px, 0.9vh, 8px) clamp(10px, 1.4vw, 16px);
+      font-family: inherit;
+      font-size: clamp(11px, 1.2vw, 14px);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .debug-toggle-btn:hover,
+    .debug-toggle-btn:active {
+      background: #ec4899;
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .debug-menu-panel {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+      min-width: clamp(195px, 23vw, 255px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .debug-menu-panel.open {
+      display: flex;
+    }
+
+    .debug-menu-title {
+      font-size: clamp(10px, 1.05vw, 12px);
+      font-weight: 800;
+      color: #f472b6;
+      padding: 2px 6px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 2px;
+    }
+
+    .debug-item-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: clamp(5px, 0.8vh, 7px) 10px;
+      font-family: inherit;
+      font-size: clamp(10.5px, 1.15vw, 13.5px);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .debug-item-btn:hover,
+    .debug-item-btn:active {
+      background: rgba(236, 72, 153, 0.85);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอน -->
+  <div id="rotate-warning">
+    <div class="rotate-icon">📱</div>
+    <p>กรุณาหมุนหน้าจอมือถือเป็น<strong>แนวนอน</strong><br>เพื่อประสบการณ์การเล่นที่สมบูรณ์</p>
+  </div>
+
+  <div id="game-container">
+    
+    <!-- แถบ HUD วัดความรู้สไตล์ iPhone (ซ่อนด้านบน + ติ่งลูกศรชี้ลง) -->
+    <div id="hud-header" class="hud-header" onclick="event.stopPropagation()">
+      <div class="hud-icon">📖</div>
+      <div class="progress-bar-container">
+        <div id="knowledge-bar" class="progress-bar-fill"></div>
+      </div>
+      <div id="info-btn-wrapper" class="info-btn-wrapper" onclick="toggleTooltip(event)">
+        <div class="info-btn">!</div>
+        <div class="tooltip">แก้ปัญหาภายในเกมได้ แถบวัดความรู้จะขยับขึ้น</div>
+      </div>
+      <div id="hud-pull-tab" class="hud-pull-tab" title="ตรวจสอบแถบความรู้" onclick="toggleHudDropdown(event)">
+        <svg viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ปุ่ม Home กลับหน้าหลัก (มุมซ้ายบน) -->
+    <img id="btn-home" class="home-btn" src="https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj" alt="หน้าแรก" onclick="handleHomeButtonClick(event)">
+
+    <!-- ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อผู้เล่นค้างเกิน 4 วินาที -->
+    <div id="center-tap-hint" class="center-tap-hint">( แตะ )</div>
+
+    <!-- เลเยอร์แสงสีขาวสลับฉาก -->
+    <div id="white-flash" class="white-flash-layer"></div>
+
+    <!-- ฉากคั่นก่อนขึ้นหน้าแนะนำวิธีเล่น (ฝั่งปกรณ์) -->
+    <div id="pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml');" onclick="handlePreTutorialClick(event)"></div>
+
+    <!-- หน้าแนะนำวิธีเล่นก่อนเข้ามินิเกม (ฝั่งปกรณ์) -->
+    <div id="tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns');" onclick="handleTutorialClick(event)"></div>
+
+    <!-- ฉากคั่นก่อนเข้ามินิเกม 2 (ฝั่งณริน) -->
+    <div id="narin-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5');" onclick="handleNarinPreTutorialClick(event)"></div>
+
+    <!-- ฉากคั่นใหม่ก่อนเข้ามินิเกมมือถือ AiLoveRescue -->
+    <div id="privacy-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1');" onclick="handlePrivacyPreTutorialClick(event)"></div>
+
+    <!-- จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! -->
+    <div id="pregame-black-screen" class="pregame-black-screen" onclick="handlePregameBlackClick(event)">
+      <div id="warning-content-box" class="warning-content-box">
+        <div class="warning-hearts-row">
+          <span>❤️</span>
+          <span>❤️</span>
+        </div>
+        <div class="white-red-glow-text warning-title-text">มีโอกาสผิดแค่ 2 ครั้งเท่านั้น</div>
+      </div>
+      <div id="tap-to-start-blink" class="tap-to-start-blink">แตะเพื่อเริ่ม</div>
+      <div id="countdown-num" class="countdown-number">3</div>
+    </div>
+
+    <!-- ฉากพื้นหลังหลักต่างๆ -->
+    <div id="scene-0" class="scene-bg active" style="background-image: url('https://lh3.googleusercontent.com/d/1Lk0CVOXS70d9zYJ-lg2F5glhiQ_YOWiT'); cursor: pointer;"></div>
+    <div id="scene-sp1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1ePNiGd1_pqhSdf18R4lFP2IgyJVGnR26'); cursor: pointer;"></div>
+    <div id="scene-sp2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1l0LxDM6bw6FYo4xN_cWEOzM8UfIOyvS4');">
+      <div id="gender-select" class="gender-select-container">
+        <div class="gender-select-wrapper">
+          <img src="https://lh3.googleusercontent.com/d/1_kb6brYLqRotQ1OS0Z-DHF5_ybcRouY4" class="gender-btn" alt="เพศชาย" onclick="selectGender('male')">
+        </div>
+        <div class="gender-select-wrapper">
+          <img src="https://lh3.googleusercontent.com/d/1yT_wmTzzaZWrcXI1vRfB8zlxxqABtdxM" class="gender-btn" alt="เพศหญิง" onclick="selectGender('female')">
+        </div>
+      </div>
+    </div>
+
+    <div id="scene-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte'); cursor: pointer;"></div>
+    <div id="scene-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy'); cursor: pointer;"></div>
+    <div id="scene-3" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-'); cursor: pointer;"></div>
+    <div id="scene-4" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP'); cursor: pointer;"></div>
+    <div id="scene-6" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b'); cursor: pointer;"></div>
+
+    <!-- ฉากทางฝั่งซ้าย (ปกรณ์) -->
+    <div id="scene-left1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt'); cursor: pointer;"></div>
+    <div id="scene-left2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF'); cursor: pointer;"></div>
+
+    <!-- ฉากทางฝั่งขวา (ณริน) -->
+    <div id="scene-right1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa'); cursor: pointer;"></div>
+    <div id="scene-right-cutscene" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL'); cursor: pointer;"></div>
+    <div id="scene-right-cutscene2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG'); cursor: pointer;"></div>
+    <div id="scene-narin-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8');"></div>
+    <div id="scene-narin-gameover" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH'); cursor: pointer;"></div>
+
+    <!-- ฉากมินิเกม AiLoveRescue & คัตซีนชนะฝั่งณริน -->
+    <div id="scene-privacy-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR');"></div>
+    <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
+    <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
+
+    <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
+    <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
+    <div id="scene-post-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg'); cursor: pointer;"></div>
+    <div id="scene-post-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv'); cursor: pointer;"></div>
+
+    <!-- ฉากมินิเกมใหม่ -->
+    <div id="scene-battle" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np');"></div>
+    <div id="scene-cutscene-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo'); cursor: pointer;"></div>
+    <div id="scene-cutscene-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp'); cursor: pointer;"></div>
+
+    <!-- จอมือถือภารกิจ 1 & 2 -->
+    <div id="phone-screen-1" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e');">
+      <div class="app-icons-grid">
+        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(1, 1)">
+        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(1, 2)">
+        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(1, 3)">
+      </div>
+    </div>
+
+    <div id="phone-screen-2" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu');">
+      <div class="app-icons-grid">
+        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(2, 1)">
+        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(2, 2)">
+        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(2, 3)">
+      </div>
+    </div>
+
+    <!-- จอน้อย Pop-up 1 & 2 -->
+    <div id="popup-screen-1" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ');" onclick="handlePopupClick(1)"></div>
+    <div id="popup-screen-2" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr');" onclick="handlePopupClick(2)"></div>
+
+    <!-- ภาพไอเทมกลางจอพร้อมแสงจางๆ ด้านหลัง -->
+    <div id="item-receive-overlay" class="item-receive-overlay" onclick="handleItemReceiveClick(event)">
+      <div class="item-glow-aura"></div>
+      <img id="item-showcase-img" class="item-showcase-img" src="" alt="Item Showcase">
+    </div>
+
+    <!-- กลุ่มปุ่มเลือกตัวเลือก ตล.1 และ ตล.2 -->
+    <div id="tl-choices" class="choice-group-container">
+      <img id="btn-tl1" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/16fZtXZW9f00q5ykmcbPzbhVmqQksAzvp" alt="ปุ่ม ตล.1" onclick="handleChoiceTL(1)">
+      <img id="btn-tl2" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1GYaP0COPFsX-8I39_BttVQ3DLg7FHAEu" alt="ปุ่ม ตล.2" onclick="handleChoiceTL(2)">
+    </div>
+
+    <!-- กลุ่มปุ่มเลือกใหม่ 2 ตัวเลือก -->
+    <div id="new-branch-choices" class="choice-group-container">
+      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1itwtKHZx_hACnQQu-oopNlhPWwRcxTq9" alt="ตัวเลือก 1 (ยอมจำนน)" onclick="handleNewBranchChoice(1)">
+      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1pyKs58lssQ7SqmrWlAMfEBwkTH7domle" alt="ตัวเลือก 2 (ต่อสู้)" onclick="handleNewBranchChoice(2)">
+    </div>
+
+    <!-- เลเยอร์ตัวละคร ปกรณ์ (ชิดขวา) -->
+    <img id="char-pakorn" class="character-pakorn" src="" alt="ปกรณ์">
+
+    <!-- เลเยอร์ตัวละคร ณริน (ชิดขวา) -->
+    <img id="char-narin" class="character-narin" src="" alt="ณริน">
+
+    <!-- ปุ่มพูดคุย -->
+    <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย" onclick="handleTalkButtonClick(event)">
+
+    <!-- แถบข้อความด้านล่าง -->
+    <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
+      <img id="textbox-img" class="textbox-img" src="" alt="Textbox">
+    </div>
+
+    <!-- ปุ่มควบคุมซ้าย-กลาง-ขวา -->
+    <div id="nav-buttons" class="nav-buttons-container">
+      <div class="nav-btn-slot">
+        <img id="btn-left" class="nav-btn" src="https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6" alt="Left" onclick="handleLeftButtonClick(event)">
+      </div>
+      <div class="nav-btn-slot">
+        <img id="btn-middle" class="nav-btn" src="https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E" alt="Middle" onclick="handleMiddleButtonClick(event)">
+      </div>
+      <div class="nav-btn-slot">
+        <img id="btn-right" class="nav-btn" src="https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW" alt="Right" onclick="handleRightButtonClick(event)">
+      </div>
+    </div>
+
+    <!-- =========================================================
+         มินิเกม 1: แชตจับผิดสาย AI (Chat Sequence Battle Overlay)
+         ========================================================= -->
+    <div id="battle-overlay">
+      <div id="chat-feed-area" class="chat-feed-area"></div>
+
+      <div id="chat-choices-panel" class="chat-choices-panel">
+        <div class="turn-timer-wrapper">
+          <div class="turn-timer-header">
+            <span>ด่านที่ <span id="battle-round-num">1</span>/5</span>
+            <span>⏱️ <span id="battle-timer-sec">12</span> วิ</span>
+          </div>
+          <div class="turn-timer-track">
+            <div id="battle-timer-fill" class="turn-timer-fill"></div>
+          </div>
+        </div>
+        <button id="chat-choice-0" class="chat-choice-btn" onclick="handleChatChoice(0)"></button>
+        <button id="chat-choice-1" class="chat-choice-btn" onclick="handleChatChoice(1)"></button>
+      </div>
+
+      <div id="battle-hearts-panel" class="battle-hearts-panel">
+        <span id="battle-heart-1" class="battle-heart-icon">❤️</span>
+        <span id="battle-heart-2" class="battle-heart-icon">❤️</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ (ฝั่งณริน)
+         ========================================================= -->
+    <div id="narin-minigame-overlay">
+      <div id="narin-hearts-panel" class="narin-hearts-panel">
+        <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
+        <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
+      </div>
+
+      <div class="narin-cards-pool-wrapper">
+        <div class="narin-pool-hint">ลากหรือแตะเรียงลำดับ 1 → 3 ในมือถือ</div>
+        <div id="narin-cards-pool" class="narin-cards-list"></div>
+      </div>
+
+      <div id="narin-phone-panel" class="narin-phone-panel">
+        <div>
+          <div class="narin-phone-header">สิ่งที่ณรินต้องทำตามลำดับ</div>
+          <div id="narin-phone-feedback" class="narin-phone-feedback">ลำดับยังไม่ถูกต้อง ลองเรียงใหม่อีกครั้ง!</div>
+        </div>
+
+        <div class="narin-slots-container">
+          <div class="narin-drop-slot" data-slot="0" onclick="handleNarinSlotClick(0)">
+            <div class="slot-step-badge">1</div>
+            <div class="slot-card-holder" id="narin-slot-holder-0">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 1 ที่นี่</span>
+            </div>
+          </div>
+          <div class="narin-drop-slot" data-slot="1" onclick="handleNarinSlotClick(1)">
+            <div class="slot-step-badge">2</div>
+            <div class="slot-card-holder" id="narin-slot-holder-1">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 2 ที่นี่</span>
+            </div>
+          </div>
+          <div class="narin-drop-slot" data-slot="2" onclick="handleNarinSlotClick(2)">
+            <div class="slot-step-badge">3</div>
+            <div class="slot-card-holder" id="narin-slot-holder-2">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 3 ที่นี่</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="narin-submit-btn" class="narin-submit-btn" disabled onclick="submitNarinOrder()">ส่งคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         มินิเกม 3: แอป AiLoveRescue แนวนอนกลางจอ (ไม่มีหัวใจ / ไม่มีคำใบ้)
+         ========================================================= -->
+    <div id="privacy-minigame-overlay">
+      <div class="alr-phone-frame">
+        <div class="alr-phone-camera-dot"></div>
+        <div class="alr-phone-screen">
+          <!-- Status Bar -->
+          <div class="alr-status-bar">
+            <span>09:41</span>
+            <span>5G 100%</span>
+          </div>
+
+          <!-- App Header -->
+          <div class="alr-app-header">
+            <div class="alr-brand-wrap">
+              <div class="alr-brand-logo">Ai</div>
+              <div class="alr-brand-title">AiLoveRescue</div>
+            </div>
+            <div class="alr-header-actions">
+              <button type="button" class="alr-icon-btn" aria-label="ค้นหา">🔍</button>
+              <button type="button" class="alr-icon-btn" aria-label="แจ้งเตือน">🔔</button>
+              <button type="button" id="alr-hamburger-btn" class="alr-icon-btn" aria-label="เมนู" onclick="switchAlrView('MENU')">☰</button>
+            </div>
+          </div>
+
+          <!-- Views Container -->
+          <div class="alr-views-container">
+            <!-- 1. หน้าฟีดหลัก (Feed View) -->
+            <div id="alr-view-feed" class="alr-view active">
+              <div class="alr-profile-banner">
+                <div class="alr-user-row">
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                    class="alr-avatar"
+                    alt="ณริน"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                  >
+                  <div class="alr-user-meta">
+                    <div class="alr-user-name">ณริน (Narin)</div>
+                    <div class="alr-user-sub">@narin.official</div>
+                  </div>
+                </div>
+                <span id="alr-profile-status-pill" class="alr-status-pill">🌐 สาธารณะ</span>
+              </div>
+
+              <div class="alr-feed-grid">
+                <!-- โพสต์ที่ 1: ณรินลงรูปไปปีนเขาเมื่อ 1 วันก่อน (เห็นภาพเต็ม) -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                      class="alr-avatar-sm"
+                      alt="ณริน"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ณริน</div>
+                      <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-feed-post-vis">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    ส่งกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาคนเดียวห่างจากบ้านมากเลย ที่บ้านไม่มีคนอยู่เลยเงียบเหงาสุดๆ ขอให้ทุกคนสู้ต่อไปนะ ⛰️✨
+                  </div>
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3"
+                    class="alr-post-photo zoomable"
+                    alt="ณรินปีนเขา"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ของณริน', false)"
+                  >
+                  <div class="alr-post-footer">
+                    <span>❤️ 128 ถูกใจ</span>
+                    <span>💬 24 ความคิดเห็น</span>
+                  </div>
+                </div>
+
+                <!-- โพสต์ที่ 2: โพสต์ของปกรณ์ เตือนคนใช้ AI ปลอมเสียงหลอกเงิน -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X"
+                      class="alr-avatar-sm"
+                      alt="ปกรณ์"
+                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'โปรไฟล์ปกรณ์', true)"
+                    >
+                    <div>
+                      <div class="alr-post-author">ปกรณ์</div>
+                      <div class="alr-post-time">4 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    ⚠️ แจ้งเตือนภัยมิจฉาชีพใช้ AI ปลอมเสียงคนรู้จักหรือญาติโทรมาอ้างเหตุฉุกเฉินให้รีบโอนเงิน! หากเจอสายที่เร่งเร้าหรือฟังดูแปลกๆ ให้วางสายแล้วโทรกลับเบอร์จริงหรือสอบถามคนในบ้านเพื่อยืนยันก่อนห้ามโอนเด็ดขาด
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 215 ถูกใจ</span>
+                    <span>💬 31 ความคิดเห็น</span>
+                  </div>
+                </div>
+
+                <!-- โพสต์ที่ 3: โปรไฟล์อื่น (กานต์ สายไอที) -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh"
+                      class="alr-avatar-sm"
+                      alt="กานต์"
+                    >
+                    <div>
+                      <div class="alr-post-author">กานต์ สายไอที</div>
+                      <div class="alr-post-time">2 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    แจกทุนฉุกเฉิน 10,000 บาทสำหรับคนกดรับสิทธิ์ภายใน 15 นาทีนี้เท่านั้น! รีบกรอกเบอร์และรหัสผ่านยืนยันด่วนก่อนปิดระบบ โควตาใกล้เต็มแล้ว!
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 402 ถูกใจ</span>
+                    <span>💬 89 ความคิดเห็น</span>
+                  </div>
+                </div>
+
+                <!-- โพสต์ที่ 4: โปรไฟล์อื่น (มีนา นักเล่าเรื่อง) -->
+                <div class="alr-post-card">
+                  <div class="alr-post-header">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0"
+                      class="alr-avatar-sm"
+                      alt="มีนา"
+                    >
+                    <div>
+                      <div class="alr-post-author">มีนา นักเล่าเรื่อง</div>
+                      <div class="alr-post-time">1 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <div class="alr-post-body">
+                    ถ้าเห็นข้อความเร่งให้โอนเงินหรือกรอกข้อมูลส่วนตัวแบบรีบๆ ให้หยุดคิดและตรวจสอบแหล่งที่มาให้ดีก่อนเสียนะ
+                  </div>
+                  <div class="alr-post-footer">
+                    <span>❤️ 167 ถูกใจ</span>
+                    <span>💬 19 ความคิดเห็น</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. หน้าเมนูหลักหลังกดขีด 3 ขีด (ทุกปุ่มหน้าตาเหมือนกันหมด) -->
+            <div id="alr-view-menu" class="alr-view">
+              <div class="alr-subpage-bar">
+                <button type="button" class="alr-back-btn" onclick="switchAlrView('FEED')">←</button>
+                <div class="alr-subpage-title">เมนู</div>
+              </div>
+              <div class="alr-menu-grid">
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">👥</span>
+                  <span class="alr-menu-item-label">เพื่อน</span>
+                </button>
+                <button type="button" class="alr-menu-item" onclick="switchAlrView('SAVED')">
+                  <span class="alr-menu-item-icon">🔖</span>
+                  <span class="alr-menu-item-label">ที่บันทึกไว้</span>
+                </button>
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">🎞️</span>
+                  <span class="alr-menu-item-label">วิดีโอ</span>
+                </button>
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">🏪</span>
+                  <span class="alr-menu-item-label">ร้านค้า</span>
+                </button>
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">📅</span>
+                  <span class="alr-menu-item-label">กิจกรรม</span>
+                </button>
+                <button type="button" class="alr-menu-item" onclick="switchAlrView('SETTINGS')">
+                  <span class="alr-menu-item-icon">🛡️</span>
+                  <span class="alr-menu-item-label">การตั้งค่าความเป็นส่วนตัว</span>
+                </button>
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">🎮</span>
+                  <span class="alr-menu-item-label">เกม</span>
+                </button>
+                <button type="button" class="alr-menu-item">
+                  <span class="alr-menu-item-icon">❓</span>
+                  <span class="alr-menu-item-label">ช่วยเหลือและสนับสนุน</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. หน้าที่บันทึกไว้ (แสดงโพสต์ปีนเขาของณรินอันเดียวกับหน้าฟีด) -->
+            <div id="alr-view-saved" class="alr-view">
+              <div class="alr-subpage-bar">
+                <button type="button" class="alr-back-btn" onclick="switchAlrView('MENU')">←</button>
+                <div class="alr-subpage-title">ที่บันทึกไว้</div>
+              </div>
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <img
+                    src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                    class="alr-avatar-sm"
+                    alt="ณริน"
+                    onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                  >
+                  <div>
+                    <div class="alr-post-author">ณริน</div>
+                    <div class="alr-post-time">1 วันที่แล้ว · <span id="alr-saved-post-vis">🌐 สาธารณะ</span></div>
+                  </div>
+                </div>
+                <div class="alr-post-body">
+                  ส่งกำลังใจให้ทุกคนที่กำลังเหนื่อยหรือท้ออยู่นะคะ วันนี้ณรินขึ้นมาปีนเขาคนเดียวห่างจากบ้านมากเลย ที่บ้านไม่มีคนอยู่เลยเงียบเหงาสุดๆ ขอให้ทุกคนสู้ต่อไปนะ ⛰️✨
+                </div>
+                <img
+                  src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3"
+                  class="alr-post-photo zoomable"
+                  alt="ณรินปีนเขา"
+                  onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ของณริน', false)"
+                >
+                <div class="alr-post-footer">
+                  <span>❤️ 128 ถูกใจ</span>
+                  <span>💬 24 ความคิดเห็น</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. หน้าการตั้งค่าความเป็นส่วนตัว & AI -->
+            <div id="alr-view-settings" class="alr-view">
+              <div class="alr-subpage-bar">
+                <button type="button" class="alr-back-btn" onclick="switchAlrView('MENU')">←</button>
+                <div class="alr-subpage-title">การตั้งค่าความเป็นส่วนตัว</div>
+              </div>
+
+              <div class="alr-settings-grid">
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">ผู้ที่สามารถเห็นโพสต์และรูปภาพของฉัน</div>
+                    <div class="alr-setting-desc">จำกัดการมองเห็นโพสต์และข้อมูลส่วนตัว</div>
+                  </div>
+                  <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
+                    <option value="public" selected>สาธารณะ</option>
+                    <option value="friends">เฉพาะเพื่อน</option>
+                  </select>
+                </div>
+
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">ล็อกโปรไฟล์จากคนแปลกหน้า</div>
+                    <div class="alr-setting-desc">ซ่อนข้อมูลส่วนตัวและรูปโปรไฟล์ขนาดเต็ม</div>
+                  </div>
+                  <label class="alr-switch">
+                    <input type="checkbox" id="set-lock-profile">
+                    <span class="alr-slider"></span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">อนุญาตให้นำโพสต์และรูปภาพไปฝึก AI</div>
+                    <div class="alr-setting-desc">ปิดเพื่อไม่ให้ข้อมูลถูกนำไปฝึกโมเดล AI</div>
+                  </div>
+                  <label class="alr-switch">
+                    <input type="checkbox" id="set-ai-training" checked>
+                    <span class="alr-slider"></span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">ป้องกันการนำใบหน้าไปสร้าง Deepfake</div>
+                    <div class="alr-setting-desc">บล็อกการดึงภาพใบหน้าไปสังเคราะห์ปลอมตัว</div>
+                  </div>
+                  <label class="alr-switch">
+                    <input type="checkbox" id="set-anti-deepfake">
+                    <span class="alr-slider"></span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">การยืนยันตัวตนแบบสองชั้น (2FA)</div>
+                    <div class="alr-setting-desc">เพิ่มชั้นความปลอดภัยด้วยรหัสผ่าน 2 ชั้น</div>
+                  </div>
+                  <label class="alr-switch">
+                    <input type="checkbox" id="set-2fa">
+                    <span class="alr-slider"></span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-card">
+                  <div class="alr-setting-text">
+                    <div class="alr-setting-title">แจ้งเตือนการเข้าสู่ระบบที่ไม่รู้จัก</div>
+                    <div class="alr-setting-desc">เตือนทันทีเมื่อมีการล็อกอินแปลกปลอม</div>
+                  </div>
+                  <label class="alr-switch">
+                    <input type="checkbox" id="set-login-alert">
+                    <span class="alr-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="alr-save-btn" onclick="submitPrivacySettings()">บันทึกการตั้งค่า</button>
+            </div>
+          </div>
+
+          <!-- Lightbox สำหรับขยายดูรูปโปรไฟล์ตัวละคร หรือภาพโพสต์ณริน -->
+          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox(event)">
+            <div class="alr-lightbox-card" onclick="event.stopPropagation()">
+              <button type="button" class="alr-lightbox-close" onclick="closeAlrLightbox(event)">✕</button>
+              <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview">
+              <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         DEBUG SHORTCUT MENU (ปุ่มทางลัดมุมล่างซ้าย - ลบออกได้เมื่อตรวจงานเสร็จ)
+         ========================================================= -->
+    <div id="debug-shortcut-wrapper" onclick="event.stopPropagation()">
+      <button type="button" class="debug-toggle-btn" onclick="toggleDebugMenu(event)">🛠️ ทางลัดฉาก</button>
+      <div id="debug-menu-panel" class="debug-menu-panel">
+        <div class="debug-menu-title">เลือกฉากที่ต้องการตรวจ</div>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('HOME')">0. หน้าเริ่มเกม</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('GENDER')">1. เลือกตัวละคร (ชาย/หญิง)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('BRANCH_6')">2. หน้าแยกทางซ้าย/ขวา</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('PAKORN_TALK')">3. เริ่มคุยกับปกรณ์</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('TL_CHOICES')">4. เลือกภารกิจมือถือ (ตล.1/2)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('DECISION')">5. เลือก ยอมจำนน / ต่อสู้</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('PRE_MINIGAME')">6. ก่อนเข้ามินิเกม (ฉากคั่น)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('MINIGAME_NOW')">7. เล่นมินิเกมปกรณ์ทันที</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('WIN_MALE')">8. คัตซีนชนะปกรณ์ (ชาย)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('WIN_FEMALE')">9. คัตซีนชนะปกรณ์ (หญิง)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('BAD_END')">10. ฉากจบ Bad End</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('RIGHT_NARIN')">11. ฝั่งขวา: เริ่มทางขวา (ณริน)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('RIGHT_NARIN_CHAT')">12. ฝั่งขวา: คุยกับณรินหลังคัตซีน</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('NARIN_PRE_MINIGAME')">13. ฝั่งขวา: ก่อนเข้ามินิเกมณริน</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('NARIN_MINIGAME_NOW')">14. ฝั่งขวา: เล่นมินิเกมณรินทันที</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('PRIVACY_PRE_TUTORIAL')">15. ฝั่งขวา: ภาพคั่นก่อนมินิเกมมือถือ</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('PRIVACY_MINIGAME_NOW')">16. ฝั่งขวา: มินิเกม AiLoveRescue ทันที</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('NARIN_WIN_MALE')">17. คัตซีนชนะณริน (ชาย)</button>
+        <button type="button" class="debug-item-btn" onclick="jumpToShortcut('NARIN_WIN_FEMALE')">18. คัตซีนชนะณริน (หญิง)</button>
+      </div>
+    </div>
+
+  </div>
 <script>
     // ระบบปรับขนาดตัวอักษรอัตโนมัติตามความกว้างหน้าจอเกม
     function updateResponsiveScale() {
