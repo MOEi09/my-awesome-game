@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Visual Novel Game</title>
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -1528,6 +1528,9 @@
       justify-content: space-between;
       gap: 10px;
       flex-shrink: 0;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
     .alr-user-row {
@@ -1604,24 +1607,27 @@
       color: #15803d;
     }
 
-    /* Feed Grid for Landscape */
+    /* Feed Vertical Single-Column like normal Facebook */
     .alr-feed-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      align-items: start;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
     /* Post Card (Body & footer non-clickable; avatar & Narin's mountain photo clickable) */
     .alr-post-card {
       background: #ffffff;
       border-radius: 14px;
-      padding: clamp(9px, 1.2vh, 13px) 12px;
+      padding: clamp(10px, 1.3vh, 14px) 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
+      width: 100%;
     }
 
     .alr-post-header {
@@ -1631,7 +1637,7 @@
     }
 
     .alr-post-author {
-      font-size: clamp(11px, 1.22vw, 14.5px);
+      font-size: clamp(11.5px, 1.25vw, 15px);
       font-weight: 800;
       color: #0f172a;
     }
@@ -1646,16 +1652,17 @@
     }
 
     .alr-post-body {
-      font-size: clamp(10.5px, 1.15vw, 13.8px);
-      line-height: 1.4;
+      font-size: clamp(11px, 1.2vw, 14.5px);
+      line-height: 1.45;
       color: #1e293b;
       font-weight: 500;
     }
 
     .alr-post-photo {
       width: 100%;
-      max-height: clamp(95px, 17vh, 150px);
-      object-fit: cover;
+      max-height: clamp(160px, 34vh, 270px);
+      object-fit: contain;
+      background: #0f172a;
       border-radius: 10px;
       display: block;
       border: 1px solid #e2e8f0;
@@ -2326,7 +2333,7 @@
               </div>
 
               <div class="alr-feed-grid">
-                <!-- โพสต์ที่ 1: ณรินลงรูปไปปีนเขาเมื่อ 1 วันก่อน -->
+                <!-- โพสต์ที่ 1: ณรินลงรูปไปปีนเขาเมื่อ 1 วันก่อน (เห็นภาพเต็ม) -->
                 <div class="alr-post-card">
                   <div class="alr-post-header">
                     <img
@@ -2355,7 +2362,7 @@
                   </div>
                 </div>
 
-                <!-- โพสต์ที่ 2: โพสต์ความรู้การตั้งรหัสผ่าน 2 ขั้น (2FA) -->
+                <!-- โพสต์ที่ 2: โพสต์ของปกรณ์ เตือนคนใช้ AI ปลอมเสียงหลอกเงิน -->
                 <div class="alr-post-card">
                   <div class="alr-post-header">
                     <img
@@ -2370,7 +2377,7 @@
                     </div>
                   </div>
                   <div class="alr-post-body">
-                    เคล็ดลับความปลอดภัย: เปิดการยืนยันตัวตน 2 ขั้น (2FA) และตั้งรหัสผ่านยาวผสมตัวอักษร ตัวเลข และสัญลักษณ์ แม้รหัสหลุดก็ยังช่วยกันคนสวมรอยเข้าบัญชีได้อีกชั้นนะ
+                    ⚠️ แจ้งเตือนภัยมิจฉาชีพใช้ AI ปลอมเสียงคนรู้จักหรือญาติโทรมาอ้างเหตุฉุกเฉินให้รีบโอนเงิน! หากเจอสายที่เร่งเร้าหรือฟังดูแปลกๆ ให้วางสายแล้วโทรกลับเบอร์จริงหรือสอบถามคนในบ้านเพื่อยืนยันก่อนห้ามโอนเด็ดขาด
                   </div>
                   <div class="alr-post-footer">
                     <span>❤️ 215 ถูกใจ</span>
@@ -2378,17 +2385,16 @@
                   </div>
                 </div>
 
-                <!-- โพสต์ที่ 3: โพสต์ข่าวปลอม / ชวนเชื่อให้กดลิงก์ด่วน -->
+                <!-- โพสต์ที่ 3: โปรไฟล์อื่น (กานต์ สายไอที) -->
                 <div class="alr-post-card">
                   <div class="alr-post-header">
                     <img
-                      src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X"
+                      src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh"
                       class="alr-avatar-sm"
-                      alt="ปกรณ์"
-                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'โปรไฟล์ปกรณ์', true)"
+                      alt="กานต์"
                     >
                     <div>
-                      <div class="alr-post-author">ข่าวด่วนโซเชียล</div>
+                      <div class="alr-post-author">กานต์ สายไอที</div>
                       <div class="alr-post-time">2 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
                     </div>
                   </div>
@@ -2401,17 +2407,16 @@
                   </div>
                 </div>
 
-                <!-- โพสต์ที่ 4: โพสต์ระวังมิจฉาชีพปลอมตัว -->
+                <!-- โพสต์ที่ 4: โปรไฟล์อื่น (มีนา นักเล่าเรื่อง) -->
                 <div class="alr-post-card">
                   <div class="alr-post-header">
                     <img
-                      src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE"
+                      src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0"
                       class="alr-avatar-sm"
-                      alt="ณริน"
-                      onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'โปรไฟล์ณริน', true)"
+                      alt="มีนา"
                     >
                     <div>
-                      <div class="alr-post-author">ณริน</div>
+                      <div class="alr-post-author">มีนา นักเล่าเรื่อง</div>
                       <div class="alr-post-time">1 ชั่วโมงที่แล้ว · 🌐 สาธารณะ</div>
                     </div>
                   </div>
