@@ -814,10 +814,10 @@
       filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.6));
     }
 
-    /* ปุ่มพูดคุยในฉากรวมบรรจบ (ตำแหน่ง X534.2 Y461.1 บนสัดส่วน 1920x1080) */
+    /* ปุ่มพูดคุยในฉากรวมบรรจบ (ขยับเยื้องซ้ายบนเพื่อไม่ให้ทับตัวเงาดำ) */
     .talk-btn.talk-btn-convergence {
-      left: 27.82%;
-      top: 42.69%;
+      left: 23.5%;
+      top: 34.5%;
     }
 
     .talk-btn.visible-disabled {
@@ -2818,7 +2818,6 @@
       }
     });
 
-    // จุดที่ 2: ฉากชนะฝั่งณริน — แตะครั้งแรกขึ้นแถบข้อความ 1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG ก่อน
     sceneNarinWinMale.addEventListener('click', () => {
       if (!isTransitioning && currentStep === 'NARIN_WIN_CUTSCENE_READY') {
         setTextboxImage('1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG');
@@ -2837,8 +2836,6 @@
       }
     });
 
-    // หลังจบคัตซีนแฮปปี้เอ็นดิ้งของณริน -> โผล่ที่ฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
-    // เมื่อผู้เล่นกดจอในหน้านี้ -> ขึ้นแถบข้อความ 1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP
     sceneNarinWinNext.addEventListener('click', () => {
       if (isTransitioning) return;
       if (currentStep === 'NARIN_WIN_NEXT_SCENE') {
@@ -2849,7 +2846,6 @@
       }
     });
 
-    // กดอีกทีในฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv -> ขึ้นฉากปลดล็อกสกิล 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo
     sceneNarinSkill1.addEventListener('click', () => {
       if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_1') return;
       sceneNarinSkill1.classList.remove('active');
@@ -2858,7 +2854,6 @@
       resetIdleTimer();
     });
 
-    // กดอีกทีในฉาก 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo -> ขึ้นแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C
     sceneNarinSkill2.addEventListener('click', () => {
       if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_2') return;
       setTextboxImage('1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C');
@@ -3082,7 +3077,6 @@
           sceneLeft2.classList.add('active');
           currentStep = 'POST_ENDING_DONE';
 
-          // จุดที่ 4: แสดงปุ่มลูกศรไปทางขวาในฉากจบ End 1 ของปกรณ์
           btnLeft.style.display = 'none';
           btnRight.style.display = 'block';
           btnRight.classList.toggle('disabled', narinRightLocked);
@@ -3106,7 +3100,6 @@
         setTextboxImage('1C-D11JodkziIg1jBzPZgSykND1Lq3xgB');
         currentStep = 'TXT_CUTSCENE_3';
       } else if (currentStep === 'TXT_CUTSCENE_3') {
-        // หลังผ่านมินิเกมปกรณ์ -> ขึ้นข้อความได้สกิลจบที่ 1C-D11JodkziIg1jBzPZgSykND1Lq3xgB -> มาหยุดที่ฉาก 1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF พร้อมปุ่มไปทางขวา
         textbox.classList.remove('active');
         triggerWhiteFlashTransition(() => {
           sceneCutsceneMale.classList.remove('active');
@@ -3192,9 +3185,7 @@
         textbox.classList.remove('active');
         charNarin.classList.remove('active');
         showNarinPreTutorial();
-      }
-      // จุดที่ 3: หลังจบมินิเกม 2 เรียงลำดับณริน (กรณีชนะ)
-      else if (currentStep === 'RIGHT_NARIN_END_HOLD') {
+      } else if (currentStep === 'RIGHT_NARIN_END_HOLD') {
         setTextboxImage('1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs');
         currentStep = 'TXT_NARIN_POST_MG2_2';
       } else if (currentStep === 'TXT_NARIN_POST_MG2_2') {
@@ -3207,9 +3198,7 @@
         textbox.classList.remove('active');
         charNarin.classList.remove('active');
         showPrivacyPreTutorial();
-      }
-      // จุดที่ 2: ลำดับแถบข้อความฉากชนะฝั่งณริน
-      else if (currentStep === 'TXT_NARIN_WIN_1') {
+      } else if (currentStep === 'TXT_NARIN_WIN_1') {
         setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
         currentStep = 'TXT_NARIN_WIN_2';
       } else if (currentStep === 'TXT_NARIN_WIN_2') {
@@ -3221,24 +3210,20 @@
           currentStep = 'NARIN_WIN_NEXT_SCENE';
         });
       }
-      // เมื่อกดจอในหน้า 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD แล้วขึ้นแถบข้อความ 1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP -> กดอีกครั้งแถบจะหายไปและฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv จะขึ้นมา
+      // เอาแสงสีขาวออก: เปลี่ยนจากแถบข้อความฝั่งณรินไปฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv
       else if (currentStep === 'TXT_NARIN_END_BANNER_1') {
         textbox.classList.remove('active');
-        triggerWhiteFlashTransition(() => {
-          sceneNarinWinNext.classList.remove('active');
-          sceneNarinSkill1.classList.add('active');
-          currentStep = 'NARIN_SKILL_SCENE_1';
-        });
+        sceneNarinWinNext.classList.remove('active');
+        sceneNarinSkill1.classList.add('active');
+        currentStep = 'NARIN_SKILL_SCENE_1';
       }
-      // กดอีกทีในฉากปลดล็อกสกิล 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo ขึ้นแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C -> กดอีกทีแถบและฉากจะหายไปกลับไปเป็นฉาก 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD และมีปุ่มลูกศรตรงกลาง 1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E
+      // เอาแสงสีขาวออก: ตอนฉาก 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo และแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C หายไปกลับสู่ 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
       else if (currentStep === 'TXT_NARIN_SKILL_2_BANNER') {
         textbox.classList.remove('active');
-        triggerWhiteFlashTransition(() => {
-          sceneNarinSkill2.classList.remove('active');
-          sceneNarinWinNext.classList.add('active');
-          centerNavOverlay.classList.add('active');
-          currentStep = 'NARIN_WIN_CENTER_NAV';
-        });
+        sceneNarinSkill2.classList.remove('active');
+        sceneNarinWinNext.classList.add('active');
+        centerNavOverlay.classList.add('active');
+        currentStep = 'NARIN_WIN_CENTER_NAV';
       } else if (currentStep === 'TXT_NARIN_GAMEOVER_1') {
         setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
         currentStep = 'TXT_NARIN_GAMEOVER_2';
@@ -3731,7 +3716,6 @@
           } else {
             sceneNarinWinMale.classList.add('active');
           }
-          // จุดที่ 2: เริ่มที่ภาพคัตซีนชนะฝั่งณรินก่อน รอผู้เล่นแตะจอเพื่อขึ้นแถบข้อความแรก
           currentStep = 'NARIN_WIN_CUTSCENE_READY';
         });
       } else {
@@ -4163,11 +4147,10 @@
       const isFromPakornWin = currentStep === 'PAKORN_WIN_RIGHT_NAV';
       navButtons.classList.remove('active');
 
+      // เอาแสงสีขาวออก: ตอนกดปุ่มขวาของปกรณ์ไปฉากรวมบรรจบ
       if (isFromPakornWin) {
-        triggerWhiteFlashTransition(() => {
-          sceneLeft2.classList.remove('active');
-          openConvergenceScene();
-        });
+        sceneLeft2.classList.remove('active');
+        openConvergenceScene();
       } else if (isFromPakornEnd1) {
         sceneLeft2.classList.remove('active');
         sceneRight1.classList.add('active');
@@ -4190,6 +4173,7 @@
       }
     }
 
+    // เอาแสงสีขาวออก: หลังกดปุ่มตรงกลางไปฉากรวมบรรจบ
     function handleCenterButtonClick(event) {
       event.stopPropagation();
       if (isTransitioning || currentStep !== 'NARIN_WIN_CENTER_NAV') return;
@@ -4198,10 +4182,8 @@
       resetIdleTimer();
 
       centerNavOverlay.classList.remove('active');
-      triggerWhiteFlashTransition(() => {
-        sceneNarinWinNext.classList.remove('active');
-        openConvergenceScene();
-      });
+      sceneNarinWinNext.classList.remove('active');
+      openConvergenceScene();
     }
 
     function openConvergenceScene() {
