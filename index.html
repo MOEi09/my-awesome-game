@@ -2629,7 +2629,7 @@
     </div>
 
   </div>
-<script>
+  <script>
     // ระบบปรับขนาดตัวอักษรอัตโนมัติตามความกว้างหน้าจอเกม
     function updateResponsiveScale() {
       const container = document.getElementById('game-container');
@@ -2873,7 +2873,7 @@
         target.classList.add('active');
         if (instant) {
           void target.offsetWidth;
-          target.classList.remove('instant-change');
+          el.classList.remove('instant-change');
         }
       }
     }
