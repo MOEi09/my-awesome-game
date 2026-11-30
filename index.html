@@ -2745,54 +2745,50 @@
         'cutsceneMale': 'https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo',
         'cutsceneFemale': 'https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp'
       },
-      // แทนที่ ID รูปตัวละครปกรณ์จริงในแต่ละท่าทาง
       pakorn: {
-        '1': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_1',
-        '2': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_2',
-        '3': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_3',
-        '4': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_4',
-        '5': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_5',
-        '6': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_6',
-        '7': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_7',
-        '8': 'https://lh3.googleusercontent.com/d/ใส่_ID_ปกรณ์_8'
+        '1': '',
+        '2': '',
+        '3': '',
+        '4': '',
+        '5': '',
+        '6': '',
+        '7': '',
+        '8': ''
       },
-      // แทนที่ ID รูปตัวละครณรินจริงในแต่ละท่าทาง
       narin: {
-        '1': 'https://lh3.googleusercontent.com/d/ใส่_ID_ณริน_1',
-        '2': 'https://lh3.googleusercontent.com/d/ใส่_ID_ณริน_2',
-        '3': 'https://lh3.googleusercontent.com/d/ใส่_ID_ณริน_3',
-        '4': 'https://lh3.googleusercontent.com/d/ใส่_ID_ณริน_4'
+        '1': '',
+        '2': '',
+        '3': '',
+        '4': ''
       },
-      // แทนที่ ID รูปแถบข้อความจริงในแต่ละฉาก
       textboxes: {
-        'sp1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_SP1',
-        '1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_1',
-        '2': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_2',
-        '3': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_3',
-        '4': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_4',
-        '6': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_6',
-        'left1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_LEFT1',
-        'left2': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_LEFT2',
-        'right1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_RIGHT1',
-        'rightCutscene': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_RIGHT_CUTSCENE',
-        'rightCutscene2': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_RIGHT_CUTSCENE2',
-        'end1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_END1',
-        'post1': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_POST1',
-        'post2': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_POST2',
-        'narinWinMale': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_NARIN_WIN_MALE',
-        'narinWinFemale': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_NARIN_WIN_FEMALE',
-        'cutsceneMale': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_CUTSCENE_MALE',
-        'cutsceneFemale': 'https://lh3.googleusercontent.com/d/ใส่_ID_แถบข้อความ_CUTSCENE_FEMALE'
+        'sp1': '',
+        '1': '',
+        '2': '',
+        '3': '',
+        '4': '',
+        '6': '',
+        'left1': '',
+        'left2': '',
+        'right1': '',
+        'rightCutscene': '',
+        'rightCutscene2': '',
+        'end1': '',
+        'post1': '',
+        'post2': '',
+        'narinWinMale': '',
+        'narinWinFemale': '',
+        'cutsceneMale': '',
+        'cutsceneFemale': ''
       },
-      // แทนที่ ID รูปไอเทมรางวัลจริง
       items: {
-        'item1': 'https://lh3.googleusercontent.com/d/ใส่_ID_ไอเทม_1',
-        'item2': 'https://lh3.googleusercontent.com/d/ใส่_ID_ไอเทม_2'
+        'item1': '',
+        'item2': ''
       }
     };
 
     // ดักการคลิกทั่วหน้าจอเพื่อรีเซ็ตตัวจับเวลา ( แตะ ) และปิดเมนูที่เปิดค้างอยู่
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', () => {
       resetIdleTapTimer();
       const debugPanel = document.getElementById('debug-menu-panel');
       if (debugPanel && debugPanel.classList.contains('open')) {
@@ -2912,6 +2908,7 @@
         img.src = imgUrl;
         box.classList.add('active');
       } else {
+        img.removeAttribute('src');
         box.classList.remove('active');
       }
       resetIdleTapTimer();
@@ -2954,16 +2951,19 @@
       });
     }
 
-    document.getElementById('scene-0').addEventListener('click', () => {
-      if (currentState !== 'SCENE_0' || isTransitioning) return;
-      flashWhiteTransition(() => {
-        const homeBtn = document.getElementById('btn-home');
-        if (homeBtn) homeBtn.classList.add('active');
-        currentState = 'SCENE_SP1';
-        showScene('scene-sp1', true);
-        setTextbox(assets.textboxes.sp1, true);
+    const scene0El = document.getElementById('scene-0');
+    if (scene0El) {
+      scene0El.addEventListener('click', () => {
+        if (currentState !== 'SCENE_0' || isTransitioning) return;
+        flashWhiteTransition(() => {
+          const homeBtn = document.getElementById('btn-home');
+          if (homeBtn) homeBtn.classList.add('active');
+          currentState = 'SCENE_SP1';
+          showScene('scene-sp1', true);
+          setTextbox(assets.textboxes.sp1, true);
+        });
       });
-    });
+    }
 
     function selectGender(gender) {
       if (currentState !== 'GENDER_SELECT' || isTransitioning) return;
@@ -3165,7 +3165,7 @@
         currentState = 'PAKORN_TALK';
         pakornStep = 0;
         const charPakorn = document.getElementById('char-pakorn');
-        charPakorn.src = assets.pakorn['1'];
+        if (assets.pakorn['1']) charPakorn.src = assets.pakorn['1'];
         charPakorn.classList.add('active');
         setTextbox(assets.textboxes.left1, true);
         return;
@@ -3184,7 +3184,7 @@
             currentState = 'RIGHT_NARIN_CHAT';
             narinChatStep = 0;
             const charNarin = document.getElementById('char-narin');
-            charNarin.src = assets.narin['1'];
+            if (assets.narin['1']) charNarin.src = assets.narin['1'];
             charNarin.classList.add('active');
             setTextbox(assets.textboxes.rightCutscene2, true);
           }
@@ -3249,7 +3249,7 @@
         document.getElementById('phone-screen-1').classList.remove('active');
         currentState = 'ITEM_RECEIVE_1';
         const showcase = document.getElementById('item-showcase-img');
-        showcase.src = assets.items.item1;
+        if (assets.items.item1) showcase.src = assets.items.item1;
         document.getElementById('item-receive-overlay').classList.add('active');
         resetIdleTapTimer();
       } else if (popupNum === 2 && currentState === 'POPUP_2') {
@@ -3257,7 +3257,7 @@
         document.getElementById('phone-screen-2').classList.remove('active');
         currentState = 'ITEM_RECEIVE_2';
         const showcase = document.getElementById('item-showcase-img');
-        showcase.src = assets.items.item2;
+        if (assets.items.item2) showcase.src = assets.items.item2;
         document.getElementById('item-receive-overlay').classList.add('active');
         resetIdleTapTimer();
       }
@@ -3285,7 +3285,7 @@
         currentState = 'POST_CHOICE_TALK';
         postChoiceStep = 0;
         const charPakorn = document.getElementById('char-pakorn');
-        charPakorn.src = assets.pakorn['2'];
+        if (assets.pakorn['2']) charPakorn.src = assets.pakorn['2'];
         charPakorn.classList.add('active');
         setTextbox(assets.textboxes.post1, true);
       } else {
@@ -3470,7 +3470,7 @@
 
         if (remainingMs <= 0) {
           clearBattleTimer();
-          handleBattleMistake('หมดเวลา! ลังเลนานเกินไปจนมิจฉาชีพฉวยโอกาส');
+          handleBattleMistake();
         }
       }, 100);
     }
@@ -3731,10 +3731,13 @@
       }
     }
 
-    document.getElementById('scene-narin-gameover').addEventListener('click', () => {
-      if (currentState !== 'NARIN_GAMEOVER' || isTransitioning) return;
-      startNarinMinigame();
-    });
+    const narinGameoverEl = document.getElementById('scene-narin-gameover');
+    if (narinGameoverEl) {
+      narinGameoverEl.addEventListener('click', () => {
+        if (currentState !== 'NARIN_GAMEOVER' || isTransitioning) return;
+        startNarinMinigame();
+      });
+    }
 
     function startPrivacyMinigame() {
       currentState = 'PRIVACY_MINIGAME';
@@ -3866,7 +3869,7 @@
           currentState = 'PAKORN_TALK';
           pakornStep = 0;
           showScene('scene-left1', true);
-          document.getElementById('char-pakorn').src = assets.pakorn['1'];
+          if (assets.pakorn['1']) document.getElementById('char-pakorn').src = assets.pakorn['1'];
           document.getElementById('char-pakorn').classList.add('active');
           setTextbox(assets.textboxes.left1, true);
           break;
@@ -3916,7 +3919,7 @@
           currentState = 'RIGHT_NARIN_CHAT';
           narinChatStep = 0;
           showScene('scene-right-cutscene2', true);
-          document.getElementById('char-narin').src = assets.narin['1'];
+          if (assets.narin['1']) document.getElementById('char-narin').src = assets.narin['1'];
           document.getElementById('char-narin').classList.add('active');
           setTextbox(assets.textboxes.rightCutscene2, true);
           break;
