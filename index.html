@@ -790,9 +790,27 @@
       transform: translateY(-50%) scale(1.1);
     }
 
-    #btn-pakorn-post-right-arrow {
-      right: 4%;
-    }
+    .pakorn-right-arrow-btn {
+    position: absolute;
+    bottom: 5%;
+    left: 75%;
+    transform: translateX(-50%);
+    z-index: 75;
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pakorn-right-arrow-btn.active {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pakorn-right-arrow-btn:hover,
+  .pakorn-right-arrow-btn:active {
+    transform: translateX(-50%) scale(1.18) !important;
+  }
 
     #btn-center-forward-arrow {
       left: 50%;
@@ -1995,7 +2013,7 @@
 
     <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย" onclick="handleTalkButtonClick(event)">
 
-    <button type="button" id="btn-pakorn-post-right-arrow" class="step-forward-arrow-btn" aria-label="ไปทางขวา" onclick="handlePakornPostRightArrowClick(event)">➜</button>
+    <img id="btn-pakorn-post-right-arrow" class="nav-btn pakorn-right-arrow-btn" src="https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW" alt="ไปทางขวา" onclick="handlePakornPostRightArrowClick(event)">
     <button type="button" id="btn-center-forward-arrow" class="step-forward-arrow-btn" aria-label="ไปข้างหน้า" onclick="handleCenterForwardArrowClick(event)">➜</button>
 
     <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
@@ -3853,26 +3871,67 @@ function resetIdleTimer() {
     }
 
     sceneNarinWinMale.addEventListener('click', () => {
-      if (isTransitioning) return;
+      if (isTransitioning || currentStep !== 'NARIN_WIN_SCENE') return;
+      isTransitioning = true;
       hideTapHint();
-      if (currentStep === 'NARIN_WIN_SCENE') {
-        isTransitioning = true;
-        setTextboxImage('11l0xE7138i0e3o61l6bJ_p1o6-k50Q_v');
-        textbox.classList.add('active');
-        currentStep = 'NARIN_WIN_SCENE_CLICKED';
-        setTimeout(() => { isTransitioning = false; }, 450);
-      }
+      setTextboxImage('11l0xE7138i0e3o61l6bJ_p1o6-k50Q_v');
+      textbox.classList.add('active');
+      currentStep = 'NARIN_WIN_SCENE_TXT';
+      setTimeout(() => { isTransitioning = false; }, 450);
     });
 
     sceneNarinWinFemale.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_WIN_SCENE') return;
+      isTransitioning = true;
+      hideTapHint();
+      setTextboxImage('11l0xE7138i0e3o61l6bJ_p1o6-k50Q_v');
+      textbox.classList.add('active');
+      currentStep = 'NARIN_WIN_SCENE_TXT';
+      setTimeout(() => { isTransitioning = false; }, 450);
+    });
+
+    sceneNarinWinNext.addEventListener('click', () => {
       if (isTransitioning) return;
       hideTapHint();
-      if (currentStep === 'NARIN_WIN_SCENE') {
+
+      if (currentStep === 'NARIN_WIN_NEXT_SCENE') {
         isTransitioning = true;
-        setTextboxImage('11l0xE7138i0e3o61l6bJ_p1o6-k50Q_v');
+        setTextboxImage('1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP');
         textbox.classList.add('active');
-        currentStep = 'NARIN_WIN_SCENE_CLICKED';
+        currentStep = 'NARIN_WIN_NEXT_TXT1';
         setTimeout(() => { isTransitioning = false; }, 450);
+      } else if (currentStep === 'NARIN_WIN_NEXT_ARROW_READY') {
+        enterSharedConvergenceScene();
+      }
+    });
+
+    sceneNarinHappyB.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_HAPPY_B_SCENE') return;
+      isTransitioning = true;
+      hideTapHint();
+      sceneNarinHappyB.classList.remove('active');
+      sceneNarinHappyC.classList.add('active');
+      currentStep = 'NARIN_HAPPY_C_SCENE';
+      setTimeout(() => {
+        isTransitioning = false;
+        resetIdleTimer();
+      }, 450);
+    });
+
+    sceneNarinHappyC.addEventListener('click', () => {
+      if (isTransitioning) return;
+      hideTapHint();
+
+      if (currentStep === 'NARIN_HAPPY_C_SCENE') {
+        isTransitioning = true;
+        setTextboxImage('1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C');
+        textbox.classList.add('active');
+        currentStep = 'NARIN_HAPPY_C_TXT_SHOWN';
+        setTimeout(() => { isTransitioning = false; }, 450);
+      } else if (currentStep === 'NARIN_HAPPY_C_TXT_SHOWN') {
+        isTransitioning = true;
+        showCenterForwardArrowOnNarinWinNext();
+        setTimeout(() => { isTransitioning = false; }, 400);
       }
     });
 
