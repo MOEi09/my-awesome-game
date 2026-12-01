@@ -1,2317 +1,4 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Visual Novel Game</title>
-  <style>
-- {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    body, html {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      background-color: #07070a;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
-    }
-
-    /* หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอนเมื่อเปิดในแนวตั้ง */
-    #rotate-warning {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(10, 10, 18, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #fff;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      gap: 18px;
-    }
-
-    .rotate-icon {
-      font-size: 56px;
-      animation: rotatePhoneAnim 2s infinite ease-in-out;
-    }
-
-    @keyframes rotatePhoneAnim {
-      0%, 20% { transform: rotate(0deg); }
-      50%, 80% { transform: rotate(-90deg); }
-      100% { transform: rotate(0deg); }
-    }
-
-    #rotate-warning p {
-      font-size: 18px;
-      line-height: 1.5;
-      color: #f3f4f6;
-      max-width: 300px;
-    }
-
-    @media screen and (orientation: portrait) and (max-width: 900px) {
-      #rotate-warning {
-        display: flex;
-      }
-    }
-
-    /* กรอบหน้าจอเกมสัดส่วน 16:9 (1920x1080) */
-    #game-container {
-      position: relative;
-      width: 100vw;
-      height: 56.25vw;
-      max-height: 100vh;
-      max-height: 100dvh;
-      max-width: 177.78vh;
-      max-width: 177.78dvh;
-      background-color: #000;
-      overflow: hidden;
-      box-shadow: 0 0 45px rgba(0, 0, 0, 0.95);
-    }
-
-    /* =========================================================
-       แถบ HUD วัดความรู้สไตล์ iPhone
-       ========================================================= */
-    .hud-header {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translate(-50%, -100%);
-      z-index: 120;
-      display: flex;
-      align-items: center;
-      gap: clamp(8px, 1.2vw, 12px);
-      background: rgba(18, 18, 28, 0.86);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      padding: clamp(6px, 1.1vh, 9px) clamp(14px, 2.2vw, 22px);
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    .hud-header.expanded {
-      transform: translate(-50%, clamp(8px, 1.8vh, 16px));
-    }
-
-    .hud-header.glow-up {
-      border-color: rgba(74, 222, 128, 0.75);
-      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.35);
-    }
-
-    .hud-header.glow-down {
-      border-color: rgba(248, 113, 113, 0.8);
-      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
-    }
-
-    .hud-pull-tab {
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: clamp(34px, 4.2vw, 44px);
-      height: clamp(14px, 2vh, 18px);
-      background: rgba(18, 18, 28, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-top: none;
-      border-radius: 0 0 11px 11px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      color: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-
-    .hud-pull-tab:hover,
-    .hud-pull-tab:active {
-      background: rgba(35, 35, 52, 0.92);
-      color: #ffffff;
-    }
-
-    .hud-pull-tab svg {
-      width: clamp(12px, 1.4vw, 15px);
-      height: clamp(12px, 1.4vw, 15px);
-      stroke: currentColor;
-      stroke-width: 2.4;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .hud-header.expanded .hud-pull-tab svg {
-      transform: rotate(180deg);
-    }
-
-    .hud-icon {
-      font-size: clamp(15px, 2vw, 20px);
-      color: #ffd700;
-      display: flex;
-      align-items: center;
-      filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
-    }
-
-    .progress-bar-container {
-      width: clamp(120px, 22vw, 220px);
-      height: clamp(7px, 1.3vh, 11px);
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .progress-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #a855f7, #ec4899, #3b82f6);
-      border-radius: 10px;
-      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .info-btn-wrapper {
-      position: relative;
-    }
-
-    .info-btn {
-      width: clamp(19px, 2.2vw, 23px);
-      height: clamp(19px, 2.2vw, 23px);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-      font-weight: bold;
-      font-size: clamp(11px, 1.3vw, 13px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .info-btn:hover,
-    .info-btn-wrapper.show-tip .info-btn {
-      background: #ec4899;
-      transform: scale(1.15);
-      box-shadow: 0 0 12px rgba(236, 72, 153, 0.8);
-    }
-
-    .tooltip {
-      position: absolute;
-      top: clamp(28px, 4vh, 34px);
-      right: -10px;
-      background: rgba(15, 15, 25, 0.96);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: clamp(11px, 1.4vw, 13px);
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-6px);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
-      z-index: 130;
-    }
-
-    .info-btn-wrapper:hover .tooltip,
-    .info-btn-wrapper.show-tip .tooltip {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    /* ปุ่ม Home ด้านบนซ้าย */
-    .home-btn {
-      position: absolute;
-      top: clamp(8px, 2vh, 18px);
-      left: clamp(12px, 2vw, 24px);
-      width: clamp(34px, 4.5vw, 48px);
-      height: clamp(34px, 4.5vw, 48px);
-      z-index: 140;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
-    }
-
-    .home-btn.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .home-btn:active,
-    .home-btn:hover {
-      transform: scale(1.12);
-      filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.8));
-    }
-
-    /* ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อค้างเกิน 4 วินาที */
-    .center-tap-hint {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.95);
-      z-index: 95;
-      font-size: clamp(18px, 2.6vw, 26px);
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.78);
-      letter-spacing: 4px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 22px rgba(236, 72, 153, 0.7);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
-    }
-
-    .center-tap-hint.active {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-      animation: tapSoftPulse 2.4s infinite ease-in-out;
-    }
-
-    @keyframes tapSoftPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.97); opacity: 0.65; }
-      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.95; }
-    }
-
-    /* เลเยอร์แสงสีขาวสลับฉาก */
-    .white-flash-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #ffffff;
-      z-index: 150;
-      opacity: 0;
-      pointer-events: none;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .white-flash-layer.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม */
-    .tutorial-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 160;
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      opacity: 0;
-      pointer-events: none;
-      cursor: pointer;
-      transition: opacity 0.45s ease;
-    }
-
-    .tutorial-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! */
-    .pregame-black-screen {
-      position: absolute;
-      inset: 0;
-      z-index: 165;
-      background-color: #050508;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    .pregame-black-screen.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .warning-content-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(14px, 2.8vh, 28px);
-      text-align: center;
-      padding: 0 20px;
-    }
-
-    .warning-hearts-row {
-      display: flex;
-      gap: clamp(14px, 2.5vw, 28px);
-      font-size: clamp(44px, 7.5vw, 88px);
-      filter: drop-shadow(0 0 18px rgba(255, 30, 30, 0.9));
-      animation: heartBeatSlow 1.6s infinite ease-in-out;
-    }
-
-    @keyframes heartBeatSlow {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-
-    .white-red-glow-text {
-      color: #ffffff;
-      font-weight: 900;
-      text-shadow:
-        0 0 10px rgba(255, 30, 30, 1),
-        0 0 24px rgba(255, 0, 0, 0.95),
-        0 0 48px rgba(220, 38, 38, 0.85);
-    }
-
-    .warning-title-text {
-      font-size: clamp(24px, 4.6vw, 56px);
-      letter-spacing: 1px;
-    }
-
-    .tap-to-start-blink {
-      position: absolute;
-      bottom: 9%;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: clamp(14px, 2.1vw, 24px);
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.72);
-      letter-spacing: 2px;
-      animation: faintBlink 1.8s infinite ease-in-out;
-      pointer-events: none;
-    }
-
-    @keyframes faintBlink {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 0.85; }
-    }
-
-    .countdown-number {
-      font-size: clamp(72px, 14vw, 175px);
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow:
-        0 0 14px rgba(255, 30, 30, 1),
-        0 0 34px rgba(255, 0, 0, 0.95),
-        0 0 65px rgba(220, 38, 38, 0.85);
-      display: none;
-      animation: countdownPop 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes countdownPop {
-      0% { transform: scale(1.55); opacity: 0; }
-      35% { transform: scale(0.95); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .scene-bg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      opacity: 0;
-      transform: scale(1);
-      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
-      pointer-events: none;
-      will-change: opacity, transform;
-      z-index: 10;
-    }
-
-    .scene-bg.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .scene-bg.zoom-out-fade {
-      opacity: 0;
-      transform: scale(1.15);
-    }
-
-    .scene-bg.instant-change {
-      transition: none !important;
-    }
-
-    /* เลือกเพศ */
-    .gender-select-container {
-      position: absolute;
-      bottom: 6%;
-      left: 0;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 20;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .gender-select-container.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .gender-select-wrapper {
-      width: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .gender-btn {
-      width: 44%;
-      max-width: 250px;
-      min-width: 110px;
-      height: auto;
-      cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
-    }
-
-    .gender-btn:active,
-    .gender-btn:hover {
-      transform: scale(1.1);
-      filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.75));
-    }
-
-    /* ตัวละคร ปกรณ์ และ ณริน */
-    .character-pakorn,
-    .character-narin {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 50%;
-      height: 100%;
-      object-fit: fill;
-      z-index: 25;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .character-pakorn.active,
-    .character-narin.active {
-      opacity: 1;
-    }
-
-    /* เลเยอร์แสดงภาพไอเทมกลางจอ */
-    .item-receive-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 55;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: radial-gradient(circle at center, rgba(255, 250, 235, 0.38) 0%, rgba(255, 245, 220, 0.14) 36%, rgba(0, 0, 0, 0.42) 100%);
-      opacity: 0;
-      pointer-events: none;
-      cursor: pointer;
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .item-receive-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .item-glow-aura {
-      position: absolute;
-      width: clamp(300px, 46vw, 680px);
-      height: clamp(300px, 46vw, 680px);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(253, 224, 71, 0.35) 38%, rgba(255, 255, 255, 0) 72%);
-      filter: blur(18px);
-      pointer-events: none;
-      animation: itemGlowPulse 2.8s infinite ease-in-out;
-    }
-
-    @keyframes itemGlowPulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.72; }
-      50% { transform: scale(1.08); opacity: 0.98; }
-    }
-
-    .item-showcase-img {
-      position: relative;
-      z-index: 2;
-      max-width: 58%;
-      max-height: 75%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      border-radius: 16px;
-      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.9)) drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
-      transform: scale(0.92);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .item-receive-overlay.active .item-showcase-img {
-      transform: scale(1);
-    }
-
-    /* จอมือถือทับฉาก */
-    .phone-screen-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      z-index: 50;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .phone-screen-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .app-icons-grid {
-      position: absolute;
-      top: 38%;
-      left: 5.2%;
-      width: 29.5%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: clamp(6px, 1.2vw, 14px) clamp(6px, 1vw, 12px);
-      justify-items: center;
-      align-items: center;
-    }
-
-    .app-icon {
-      width: 72%;
-      height: auto;
-      cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
-    }
-
-    .app-icon:active,
-    .app-icon:hover {
-      transform: scale(1.15);
-      filter: drop-shadow(0 6px 18px rgba(255, 255, 255, 0.95));
-    }
-
-    /* จอน้อย Pop-up */
-    .popup-screen {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: 100% 100%;
-      background-position: center;
-      background-repeat: no-repeat;
-      z-index: 60;
-      opacity: 0;
-      transform: translateY(12%);
-      pointer-events: none;
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .popup-screen.active {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .choice-group-container {
-      position: absolute;
-      top: 52%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(10px, 2.2vh, 24px);
-      width: 94%;
-      z-index: 70;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .choice-group-container.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .choice-btn-item {
-      width: 100%;
-      max-width: 1750px;
-      height: auto;
-      cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, opacity 0.3s ease;
-      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.65));
-    }
-
-    .choice-btn-item:active,
-    .choice-btn-item:hover {
-      transform: scale(1.03);
-      filter: drop-shadow(0 10px 25px rgba(236, 72, 153, 0.8));
-    }
-
-    .choice-btn-item.disabled {
-      opacity: 0.45;
-      pointer-events: none;
-      filter: grayscale(0.8) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
-    }
-
-    /* แถบข้อความด้านล่าง */
-    .textbox-container {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 39.8%;
-      z-index: 80;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .textbox-container.active {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    .textbox-img {
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      display: block;
-    }
-
-    /* ปุ่มนำทางซ้าย-ขวา (ไม่มีปุ่มกลางในทางแยกแรก) */
-    .nav-buttons-container {
-      position: absolute;
-      bottom: 5%;
-      left: 0;
-      width: 100%;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 45;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s ease;
-    }
-
-    .nav-buttons-container.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .nav-btn-slot {
-      width: 45%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .nav-btn {
-      max-width: 220px;
-      width: 58%;
-      min-width: 95px;
-      height: auto;
-      cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, opacity 0.35s ease;
-      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.65));
-      animation: btnSmoothGlow 2.5s infinite ease-in-out;
-    }
-
-    @keyframes btnSmoothGlow {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(236, 72, 153, 0.55)); }
-      50% { transform: scale(1.08); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 25px rgba(255, 255, 255, 0.95)); }
-    }
-
-    .nav-btn:active:not(.disabled),
-    .nav-btn:hover:not(.disabled) {
-      transform: scale(1.18) !important;
-      filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 32px rgba(255, 255, 255, 1)) !important;
-    }
-
-    .nav-btn.disabled {
-      opacity: 0.38;
-      pointer-events: none;
-      cursor: not-allowed;
-      filter: grayscale(1) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)) !important;
-      animation: none !important;
-      transform: scale(0.95) !important;
-    }
-
-    /* ปุ่มลูกศรตรงกลาง (ขนาดเท่าปุ่มซ้าย-ขวาตอนต้นเกม) */
-    .center-nav-overlay {
-      position: absolute;
-      bottom: 5%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 45%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 45;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s ease;
-    }
-
-    .center-nav-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* ปุ่มพูดคุย */
-    .talk-btn {
-      position: absolute;
-      top: 30.83%;
-      left: 61.00%;
-      width: 15%;
-      max-width: 220px;
-      min-width: 85px;
-      height: auto;
-      z-index: 48;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
-      filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.6));
-    }
-
-    /* ปุ่มพูดคุยในฉากรวมบรรจบ (ขยับเยื้องซ้ายบนเพื่อไม่ให้ทับตัวเงาดำ) */
-    .talk-btn.talk-btn-convergence {
-      left: 23.5%;
-      top: 34.5%;
-    }
-
-    .talk-btn.visible-disabled {
-      opacity: 0.7;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) grayscale(0.5);
-    }
-
-    .talk-btn.interactive {
-      opacity: 1;
-      pointer-events: auto;
-      animation: talkPulse 2s infinite ease-in-out;
-    }
-
-    @keyframes talkPulse {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 8px 20px rgba(236, 72, 153, 0.7)) drop-shadow(0 0 15px rgba(255, 255, 255, 0.8)); }
-      50% { transform: scale(1.08); filter: drop-shadow(0 12px 28px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 25px rgba(255, 255, 255, 1)); }
-    }
-
-    /* =========================================================
-       มินิเกม 1: จับผิดสายปลอมเสียง AI (อิงตำแหน่งภาพ 1920x1080)
-       ========================================================= */
-    #battle-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    #battle-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .chat-feed-area {
-      position: absolute;
-      top: 11%;
-      left: 38.2%;
-      width: 31.5%;
-      height: 67%;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: clamp(8px, 1.3vh, 13px);
-      padding: 4px 6px;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .chat-bubble {
-      position: relative;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      color: #111827;
-      padding: clamp(8px, 1.25vh, 12px) clamp(12px, 1.5vw, 18px);
-      border-radius: clamp(14px, 2vw, 22px);
-      font-size: clamp(11.5px, 1.35vw, 18.5px);
-      font-weight: 700;
-      line-height: 1.32;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.9);
-      max-width: 92%;
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: bubblePopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes bubblePopIn {
-      0% { opacity: 0; transform: translateY(20px) scale(0.92); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .chat-bubble.caller {
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-      border: 2px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .chat-bubble.caller::after {
-      content: '';
-      position: absolute;
-      bottom: 6px;
-      left: -10px;
-      width: 0;
-      height: 0;
-      border-top: 8px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-right: 12px solid #f1f5f9;
-    }
-
-    .chat-bubble.player {
-      align-self: flex-end;
-      background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
-      border-bottom-right-radius: 4px;
-      border: 2px solid rgba(236, 72, 153, 0.45);
-      color: #831843;
-    }
-
-    .chat-bubble.player::after {
-      content: '';
-      position: absolute;
-      bottom: 6px;
-      right: -10px;
-      width: 0;
-      height: 0;
-      border-top: 8px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-left: 12px solid #fce7f3;
-    }
-
-    .chat-bubble.fading-old {
-      opacity: 0.35;
-      transform: scale(0.94);
-    }
-
-    .chat-sender-tag {
-      display: block;
-      font-size: clamp(9px, 0.92vw, 12.5px);
-      font-weight: 800;
-      margin-bottom: 2px;
-      opacity: 0.78;
-    }
-
-    .chat-bubble.caller .chat-sender-tag {
-      color: #dc2626;
-    }
-
-    .chat-bubble.player .chat-sender-tag {
-      color: #db2777;
-    }
-
-    .battle-hearts-panel {
-      position: absolute;
-      top: 45.5%;
-      right: 9.8%;
-      display: flex;
-      align-items: center;
-      gap: clamp(8px, 1.2vw, 14px);
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: clamp(4px, 0.8vh, 8px) clamp(12px, 1.6vw, 18px);
-      border-radius: 25px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      z-index: 95;
-    }
-
-    .battle-heart-icon {
-      font-size: clamp(18px, 2.5vw, 30px);
-      transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
-      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85));
-    }
-
-    .battle-heart-icon.lost {
-      opacity: 0.25;
-      filter: grayscale(1);
-      transform: scale(0.8);
-    }
-
-    @keyframes shakeError {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-
-    .shake-anim {
-      animation: shakeError 0.45s ease;
-    }
-
-    .chat-choices-panel {
-      position: absolute;
-      top: 8.5%;
-      right: 3.5%;
-      width: 24.5%;
-      display: flex;
-      flex-direction: column;
-      gap: clamp(6px, 1.1vh, 11px);
-      z-index: 95;
-    }
-
-    .turn-timer-wrapper {
-      width: 100%;
-      background: rgba(15, 23, 42, 0.85);
-      border-radius: 12px;
-      padding: clamp(4px, 0.7vh, 7px) clamp(8px, 1vw, 12px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .turn-timer-header {
-      display: flex;
-      justify-content: space-between;
-      color: #fff;
-      font-size: clamp(10px, 1.15vw, 15px);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .turn-timer-track {
-      width: 100%;
-      height: clamp(6px, 0.9vh, 8px);
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .turn-timer-fill {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      border-radius: 8px;
-      transition: width 0.1s linear;
-    }
-
-    .chat-choice-btn {
-      width: 100%;
-      min-height: clamp(42px, 9.5vh, 92px);
-      background: rgba(241, 245, 249, 0.96);
-      color: #0f172a;
-      border: 2.5px solid #cbd5e1;
-      border-radius: clamp(12px, 1.6vw, 18px);
-      padding: clamp(7px, 1vh, 12px) clamp(10px, 1.3vw, 15px);
-      font-family: inherit;
-      font-size: clamp(11px, 1.25vw, 16.5px);
-      font-weight: 700;
-      line-height: 1.3;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease;
-      display: flex;
-      align-items: center;
-    }
-
-    .chat-choice-btn:hover,
-    .chat-choice-btn:active {
-      transform: scale(1.03);
-      background: #ffffff;
-      border-color: #ec4899;
-      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.45);
-    }
-
-    .chat-choice-btn:disabled {
-      opacity: 0.45;
-      pointer-events: none;
-    }
-
-    /* =========================================================
-       มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
-       ========================================================= */
-    #narin-minigame-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    #narin-minigame-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .narin-hearts-panel {
-      position: absolute;
-      top: 30.5%;
-      left: 13.7%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: clamp(8px, 1.2vw, 14px);
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: clamp(4px, 0.8vh, 8px) clamp(12px, 1.6vw, 18px);
-      border-radius: 25px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      z-index: 95;
-      pointer-events: none;
-    }
-
-    .narin-cards-pool-wrapper {
-      position: absolute;
-      top: 54%;
-      left: 43.2%;
-      transform: translate(-50%, -50%);
-      width: 28.5%;
-      max-height: 70%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: clamp(9px, 1.5vh, 16px);
-      z-index: 95;
-    }
-
-    .narin-pool-hint {
-      text-align: center;
-      font-size: clamp(11px, 1.25vw, 15.5px);
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      padding: clamp(5px, 0.9vh, 8px) 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .narin-cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(9px, 1.5vh, 16px);
-      min-height: 0;
-    }
-
-    .narin-drag-card {
-      background: rgba(255, 255, 255, 0.96);
-      color: #0f172a;
-      border: 2.5px solid #cbd5e1;
-      border-radius: clamp(12px, 1.5vw, 18px);
-      padding: clamp(9px, 1.3vh, 16px) clamp(12px, 1.4vw, 18px);
-      font-size: clamp(11.5px, 1.32vw, 17px);
-      font-weight: 700;
-      line-height: 1.35;
-      cursor: grab;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .narin-drag-card:hover {
-      transform: translateY(-2px) scale(1.02);
-      border-color: #ec4899;
-      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.4);
-    }
-
-    .narin-drag-card:active {
-      cursor: grabbing;
-      transform: scale(0.98);
-    }
-
-    .narin-drag-card.dragging {
-      opacity: 0.5;
-    }
-
-    .card-grip-icon {
-      font-size: clamp(13px, 1.45vw, 18px);
-      color: #ec4899;
-      flex-shrink: 0;
-    }
-
-    .narin-phone-panel {
-      position: absolute;
-      top: 20.5%;
-      right: 5.8%;
-      width: 31.8%;
-      height: 77%;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      align-content: stretch;
-      gap: clamp(7px, 1.1vh, 13px);
-      padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.7vw, 24px);
-      z-index: 95;
-      min-height: 0;
-    }
-
-    .narin-phone-header {
-      text-align: center;
-      font-size: clamp(12.5px, 1.48vw, 19px);
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      padding-bottom: 6px;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.28);
-    }
-
-    .narin-phone-feedback {
-      text-align: center;
-      font-size: clamp(10.5px, 1.2vw, 15px);
-      font-weight: 700;
-      color: #fca5a5;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-      min-height: 0;
-      margin-top: 4px;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .narin-phone-feedback.visible {
-      opacity: 1;
-    }
-
-    .narin-slots-container {
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: clamp(7px, 1.2vh, 14px);
-      margin: 0;
-      overflow: visible;
-    }
-
-    .narin-drop-slot {
-      position: relative;
-      flex: 1 1 0;
-      min-height: 0;
-      max-height: 112px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px dashed rgba(100, 116, 139, 0.65);
-      border-radius: 15px;
-      padding: 6px 12px 6px 42px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .narin-drop-slot.drag-over {
-      background: rgba(253, 242, 248, 0.96);
-      border: 2px solid #ec4899;
-      transform: scale(1.01);
-    }
-
-    .narin-drop-slot.filled {
-      border-style: solid;
-      border-color: #ec4899;
-      background: rgba(255, 255, 255, 0.96);
-      padding-left: 8px;
-    }
-
-    .slot-step-badge {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: clamp(20px, 2.2vw, 28px);
-      height: clamp(20px, 2.2vw, 28px);
-      border-radius: 50%;
-      background: linear-gradient(135deg, #ec4899, #f43f5e);
-      color: #ffffff;
-      font-size: clamp(11px, 1.3vw, 15.5px);
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 8px rgba(244, 63, 94, 0.45);
-      pointer-events: none;
-    }
-
-    .narin-drop-slot.filled .slot-step-badge {
-      display: none;
-    }
-
-    .slot-card-holder {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .slot-placeholder-text {
-      font-size: clamp(11px, 1.25vw, 15.5px);
-      font-weight: 600;
-      color: #64748b;
-    }
-
-    .narin-drag-card.in-slot {
-      width: 100%;
-      min-width: 0;
-      background: #ffffff;
-      border-color: #f472b6;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
-      padding: clamp(6px, 0.95vh, 11px) clamp(8px, 1.1vw, 13px);
-      font-size: clamp(10.5px, 1.2vw, 15px);
-    }
-
-    .narin-submit-btn {
-      position: relative;
-      top: auto;
-      left: auto;
-      width: 100%;
-      flex: 0 0 auto;
-      padding: clamp(9px, 1.25vh, 14px);
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: clamp(13px, 1.45vw, 18px);
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
-      transition: transform 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
-    }
-
-    .narin-submit-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-    }
-
-    .narin-submit-btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .narin-submit-btn:disabled {
-      opacity: 0.45;
-      background: #475569;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    @media screen and (orientation: landscape) and (max-height: 520px) {
-      .narin-phone-panel {
-        top: 18%;
-        height: 79%;
-        gap: 5px;
-        padding: 5px 12px;
-      }
-      .narin-phone-header { font-size: clamp(10px, 1.35vw, 15px); padding-bottom: 3px; }
-      .narin-phone-feedback { font-size: 10px; margin-top: 2px; }
-      .narin-slots-container { gap: 5px; }
-      .narin-drop-slot { padding-top: 4px; padding-bottom: 4px; }
-      .narin-submit-btn { padding: 6px 8px; font-size: clamp(11px, 1.2vw, 14px); }
-      .narin-cards-pool-wrapper { max-height: 74%; gap: 6px; }
-      .narin-cards-list { gap: 6px; }
-      .narin-drag-card { padding: 6px 9px; }
-    }
-
-    /* =========================================================
-       มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
-       ========================================================= */
-    #privacy-minigame-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 92;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: clamp(16px, 3vh, 32px) clamp(20px, 4vw, 60px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    #privacy-minigame-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .alr-landscape-device {
-      position: relative;
-      width: min(84vw, 1060px);
-      height: min(78vh, 560px);
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border-radius: clamp(20px, 2.8vw, 36px);
-      padding: clamp(8px, 1.1vw, 14px) clamp(12px, 1.5vw, 20px);
-      border: 2.5px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
-      display: flex;
-      align-items: stretch;
-      gap: clamp(8px, 1.1vw, 14px);
-    }
-
-    .alr-device-bezel-left {
-      width: clamp(18px, 2.2vw, 28px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .alr-camera-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #020617;
-      border: 1.5px solid #475569;
-    }
-
-    .alr-speaker-slot {
-      width: 4px;
-      height: 36px;
-      border-radius: 999px;
-      background: #334155;
-    }
-
-    .alr-device-bezel-right {
-      width: clamp(18px, 2.2vw, 28px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .alr-home-circle {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 2px solid #475569;
-    }
-
-    .alr-phone-screen {
-      flex: 1 1 auto;
-      min-width: 0;
-      background: #f0f2f5;
-      color: #1c1e21;
-      border-radius: clamp(12px, 1.5vw, 20px);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .alr-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: clamp(7px, 1.1vh, 11px) clamp(12px, 1.8vw, 20px);
-      background: #ffffff;
-      border-bottom: 1px solid #dadde1;
-    }
-
-    .alr-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 900;
-      font-size: clamp(13px, 1.55vw, 19px);
-      color: #1877f2;
-    }
-
-    .alr-brand-logo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1877f2, #ec4899);
-      color: #ffffff;
-    }
-
-    .alr-nav-tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .alr-nav-btn {
-      background: #e4e6eb;
-      color: #050505;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-family: inherit;
-      font-size: clamp(11px, 1.2vw, 14px);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .alr-nav-btn.active-tab {
-      background: #e7f3ff;
-      color: #1877f2;
-    }
-
-    .alr-view {
-      display: none;
-      flex: 1 1 auto;
-      overflow-y: auto;
-      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 24px);
-    }
-
-    .alr-view.active {
-      display: block;
-    }
-
-    .alr-feed-stream, .alr-menu-container, .alr-settings-wrap {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-
-    .alr-feed-stream {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .alr-post-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 12px 16px;
-      border: 1px solid #e4e6eb;
-    }
-
-    .alr-post-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .alr-author-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .alr-avatar-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #1877f2;
-      cursor: pointer;
-    }
-
-    .alr-avatar-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-    }
-
-    .alr-author-name {
-      font-weight: 800;
-      font-size: clamp(12.5px, 1.38vw, 16px);
-    }
-
-    .alr-post-submeta {
-      font-size: clamp(10.5px, 1.1vw, 12.5px);
-      color: #65676b;
-      font-weight: 600;
-    }
-
-    .alr-vis-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #f0f2f5;
-      color: #4b4f56;
-    }
-
-    .alr-vis-tag.friends-mode {
-      background: #e7f3ff;
-      color: #1877f2;
-    }
-
-    .alr-post-text {
-      font-size: clamp(12px, 1.3vw, 15px);
-      line-height: 1.45;
-      margin-bottom: 8px;
-    }
-
-    .alr-post-photo-wrap {
-      border-radius: 10px;
-      overflow: hidden;
-      cursor: pointer;
-      max-height: 200px;
-      background: #0f172a;
-    }
-
-    .alr-post-photo {
-      width: 100%;
-      max-height: 200px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .alr-info-box-2fa {
-      background: #f0f7ff;
-      border-left: 4px solid #1877f2;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: clamp(11px, 1.2vw, 13.5px);
-    }
-
-    .alr-dead-actions {
-      display: flex;
-      justify-content: space-around;
-      border-top: 1px solid #e4e6eb;
-      margin-top: 8px;
-      padding-top: 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #65676b;
-    }
-
-    .alr-menu-profile-row {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-      border: 1px solid #e4e6eb;
-    }
-
-    .alr-menu-grid, .alr-settings-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .alr-menu-tile {
-      background: #ffffff;
-      border: 1px solid #dadde1;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-family: inherit;
-      font-size: clamp(11.5px, 1.28vw, 15px);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .alr-menu-tile:hover {
-      background: #f2f3f5;
-    }
-
-    .alr-setting-box {
-      background: #ffffff;
-      border: 1px solid #dadde1;
-      border-radius: 12px;
-      padding: 11px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .alr-setting-title {
-      font-size: clamp(11.5px, 1.28vw, 15px);
-      font-weight: 800;
-    }
-
-    .alr-setting-desc {
-      font-size: clamp(10.5px, 1.1vw, 12.5px);
-      color: #65676b;
-    }
-
-    .alr-select {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #ccd0d5;
-      font-family: inherit;
-      font-weight: 700;
-      background: #f0f2f5;
-    }
-
-    .alr-switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: clamp(11px, 1.2vw, 13.5px);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .alr-submit-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
-      background: #1877f2;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: clamp(12.5px, 1.38vw, 16px);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .alr-warning-banner {
-      display: none;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .alr-warning-banner.active {
-      display: block;
-    }
-
-    .alr-lightbox {
-      display: none;
-      position: absolute;
-      inset: 0;
-      z-index: 98;
-      background: rgba(0, 0, 0, 0.88);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      gap: 10px;
-    }
-
-    .alr-lightbox.active {
-      display: flex;
-    }
-
-    .alr-lightbox-img {
-      max-width: 78%;
-      max-height: 66%;
-      border-radius: 12px;
-      object-fit: contain;
-    }
-
-    .alr-lightbox-img.avatar-preview {
-      border-radius: 50%;
-      width: 150px;
-      height: 150px;
-      object-fit: cover;
-      border: 3px solid #ffffff;
-    }
-
-    .alr-lightbox-caption {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .alr-lightbox-close {
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* =========================================================
-       DEBUG SHORTCUT MENU (ปุ่มทางลัดมุมล่างซ้าย)
-       ========================================================= */
-    #debug-shortcut-wrapper {
-      position: absolute;
-      bottom: clamp(8px, 1.8vh, 16px);
-      left: clamp(8px, 1.5vw, 16px);
-      z-index: 9990;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .debug-toggle-btn {
-      background: rgba(15, 23, 42, 0.88);
-      color: #f8fafc;
-      border: 1.5px solid rgba(236, 72, 153, 0.7);
-      border-radius: 999px;
-      padding: clamp(5px, 0.9vh, 8px) clamp(10px, 1.4vw, 16px);
-      font-family: inherit;
-      font-size: clamp(11px, 1.2vw, 14px);
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .debug-toggle-btn:hover,
-    .debug-toggle-btn:active {
-      background: #ec4899;
-      color: #ffffff;
-      transform: scale(1.05);
-    }
-
-    .debug-menu-panel {
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
-      border-radius: 14px;
-      padding: 8px;
-      max-height: 62vh;
-      overflow-y: auto;
-      min-width: clamp(185px, 22vw, 240px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .debug-menu-panel.open {
-      display: flex;
-    }
-
-    .debug-menu-title {
-      font-size: clamp(10px, 1.05vw, 12px);
-      font-weight: 800;
-      color: #f472b6;
-      padding: 2px 6px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 2px;
-    }
-
-    .debug-item-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: clamp(5px, 0.8vh, 7px) 10px;
-      font-family: inherit;
-      font-size: clamp(10.5px, 1.15vw, 13.5px);
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-
-    .debug-item-btn:hover,
-    .debug-item-btn:active {
-      background: rgba(236, 72, 153, 0.85);
-      color: #ffffff;
-      transform: translateX(3px);
-    }
-  </style>
-</head>
-<body>
-
-  <!-- หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอน -->
-  <div id="rotate-warning">
-    <div class="rotate-icon">📱</div>
-    <p>กรุณาหมุนหน้าจอมือถือเป็น<strong>แนวนอน</strong><br>เพื่อประสบการณ์การเล่นที่สมบูรณ์</p>
-  </div>
-
-  <div id="game-container">
-
-    <!-- แถบ HUD วัดความรู้ -->
-    <div id="hud-header" class="hud-header" onclick="event.stopPropagation()">
-      <div class="hud-icon">📖</div>
-      <div class="progress-bar-container">
-        <div id="knowledge-bar" class="progress-bar-fill"></div>
-      </div>
-      <div id="info-btn-wrapper" class="info-btn-wrapper" onclick="toggleTooltip(event)">
-        <div class="info-btn">!</div>
-        <div class="tooltip">แก้ปัญหาภายในเกมได้ แถบวัดความรู้จะขยับขึ้น</div>
-      </div>
-      <div id="hud-pull-tab" class="hud-pull-tab" title="ตรวจสอบแถบความรู้" onclick="toggleHudDropdown(event)">
-        <svg viewBox="0 0 24 24">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </div>
-    </div>
-
-    <!-- ปุ่ม Home กลับหน้าหลัก -->
-    <img id="btn-home" class="home-btn" src="https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj" alt="หน้าแรก" onclick="handleHomeButtonClick(event)">
-
-    <!-- ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อค้างเกิน 4 วินาที -->
-    <div id="center-tap-hint" class="center-tap-hint">( แตะ )</div>
-
-    <!-- เลเยอร์แสงสีขาวสลับฉาก -->
-    <div id="white-flash" class="white-flash-layer"></div>
-
-    <!-- ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม -->
-    <div id="pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml');" onclick="handlePreTutorialClick(event)"></div>
-    <div id="tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns');" onclick="handleTutorialClick(event)"></div>
-    <div id="narin-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5');" onclick="handleNarinPreTutorialClick(event)"></div>
-    <div id="privacy-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1');" onclick="handlePrivacyPreTutorialClick(event)"></div>
-
-    <!-- จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! -->
-    <div id="pregame-black-screen" class="pregame-black-screen" onclick="handlePregameBlackClick(event)">
-      <div id="warning-content-box" class="warning-content-box">
-        <div class="warning-hearts-row">
-          <span>❤️</span>
-          <span>❤️</span>
-        </div>
-        <div class="white-red-glow-text warning-title-text">มีโอกาสผิดแค่ 2 ครั้งเท่านั้น</div>
-      </div>
-      <div id="tap-to-start-blink" class="tap-to-start-blink">แตะเพื่อเริ่ม</div>
-      <div id="countdown-num" class="countdown-number">3</div>
-    </div>
-
-    <!-- ฉากพื้นหลังหลักต่างๆ -->
-    <div id="scene-0" class="scene-bg active" style="background-image: url('https://lh3.googleusercontent.com/d/1Lk0CVOXS70d9zYJ-lg2F5glhiQ_YOWiT'); cursor: pointer;"></div>
-    <div id="scene-sp1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1ePNiGd1_pqhSdf18R4lFP2IgyJVGnR26'); cursor: pointer;"></div>
-    <div id="scene-sp2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1l0LxDM6bw6FYo4xN_cWEOzM8UfIOyvS4');">
-      <div id="gender-select" class="gender-select-container">
-        <div class="gender-select-wrapper">
-          <img src="https://lh3.googleusercontent.com/d/1_kb6brYLqRotQ1OS0Z-DHF5_ybcRouY4" class="gender-btn" alt="เพศชาย" onclick="selectGender('male')">
-        </div>
-        <div class="gender-select-wrapper">
-          <img src="https://lh3.googleusercontent.com/d/1yT_wmTzzaZWrcXI1vRfB8zlxxqABtdxM" class="gender-btn" alt="เพศหญิง" onclick="selectGender('female')">
-        </div>
-      </div>
-    </div>
-
-    <div id="scene-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte'); cursor: pointer;"></div>
-    <div id="scene-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy'); cursor: pointer;"></div>
-    <div id="scene-3" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-'); cursor: pointer;"></div>
-    <div id="scene-4" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP'); cursor: pointer;"></div>
-    <div id="scene-6" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b'); cursor: pointer;"></div>
-
-    <!-- ฉากทางฝั่งซ้าย (ปกรณ์) -->
-    <div id="scene-left1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt'); cursor: pointer;"></div>
-    <div id="scene-left2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF'); cursor: pointer;"></div>
-
-    <!-- ฉากทางฝั่งขวา (ณริน) -->
-    <div id="scene-right1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa'); cursor: pointer;"></div>
-    <div id="scene-right-cutscene" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL'); cursor: pointer;"></div>
-    <div id="scene-right-cutscene2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG'); cursor: pointer;"></div>
-    <div id="scene-narin-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8');"></div>
-    <div id="scene-narin-gameover" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH'); cursor: pointer;"></div>
-    <div id="scene-privacy-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR');"></div>
-    <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
-    <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
-    <div id="scene-narin-win-next" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD'); cursor: pointer;"></div>
-    <div id="scene-narin-skill1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv'); cursor: pointer;"></div>
-    <div id="scene-narin-skill2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo'); cursor: pointer;"></div>
-
-    <!-- ฉากรวมบรรจบ (หลังกดลูกศรขวาฝั่งปกรณ์ หรือ ลูกศรกลางฝั่งณริน) -->
-    <div id="scene-convergence" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ');"></div>
-
-    <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
-    <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
-    <div id="scene-post-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg'); cursor: pointer;"></div>
-    <div id="scene-post-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv'); cursor: pointer;"></div>
-
-    <!-- ฉากมินิเกมใหม่ & คัตซีน -->
-    <div id="scene-battle" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np');"></div>
-    <div id="scene-cutscene-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo'); cursor: pointer;"></div>
-    <div id="scene-cutscene-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp'); cursor: pointer;"></div>
-
-    <!-- จอมือถือภารกิจ 1 & 2 -->
-    <div id="phone-screen-1" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e');">
-      <div class="app-icons-grid">
-        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(1, 1)">
-        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(1, 2)">
-        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(1, 3)">
-      </div>
-    </div>
-
-    <div id="phone-screen-2" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu');">
-      <div class="app-icons-grid">
-        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(2, 1)">
-        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(2, 2)">
-        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(2, 3)">
-      </div>
-    </div>
-
-    <!-- จอน้อย Pop-up 1 & 2 -->
-    <div id="popup-screen-1" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ');" onclick="handlePopupClick(1)"></div>
-    <div id="popup-screen-2" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr');" onclick="handlePopupClick(2)"></div>
-
-    <!-- ภาพไอเทมกลางจอพร้อมแสงจางๆ ด้านหลัง -->
-    <div id="item-receive-overlay" class="item-receive-overlay" onclick="handleItemReceiveClick(event)">
-      <div class="item-glow-aura"></div>
-      <img id="item-showcase-img" class="item-showcase-img" src="" alt="Item Showcase">
-    </div>
-
-    <!-- กลุ่มปุ่มเลือกตัวเลือก ตล.1 และ ตล.2 -->
-    <div id="tl-choices" class="choice-group-container">
-      <img id="btn-tl1" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/16fZtXZW9f00q5ykmcbPzbhVmqQksAzvp" alt="ปุ่ม ตล.1" onclick="handleChoiceTL(1)">
-      <img id="btn-tl2" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1GYaP0COPFsX-8I39_BttVQ3DLg7FHAEu" alt="ปุ่ม ตล.2" onclick="handleChoiceTL(2)">
-    </div>
-
-    <!-- กลุ่มปุ่มเลือกใหม่ 2 ตัวเลือก -->
-    <div id="new-branch-choices" class="choice-group-container">
-      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1itwtKHZx_hACnQQu-oopNlhPWwRcxTq9" alt="ตัวเลือก 1 (ยอมจำนน)" onclick="handleNewBranchChoice(1)">
-      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1pyKs58lssQ7SqmrWlAMfEBwkTH7domle" alt="ตัวเลือก 2 (ต่อสู้)" onclick="handleNewBranchChoice(2)">
-    </div>
-
-    <!-- เลเยอร์ตัวละคร ปกรณ์ และ ณริน -->
-    <img id="char-pakorn" class="character-pakorn" src="" alt="ปกรณ์">
-    <img id="char-narin" class="character-narin" src="" alt="ณริน">
-
-    <!-- ปุ่มพูดคุย -->
-    <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย" onclick="handleTalkButtonClick(event)">
-    <img id="btn-talk-convergence" class="talk-btn talk-btn-convergence" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย">
-
-    <!-- แถบข้อความด้านล่าง -->
-    <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
-      <img id="textbox-img" class="textbox-img" src="" alt="Textbox">
-    </div>
-
-    <!-- ปุ่มควบคุมซ้าย-ขวา (ไม่มีปุ่มกลางในทางเลือกแรก) -->
-    <div id="nav-buttons" class="nav-buttons-container">
-      <div class="nav-btn-slot">
-        <img id="btn-left" class="nav-btn" src="https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6" alt="Left" onclick="handleLeftButtonClick(event)">
-      </div>
-      <div class="nav-btn-slot">
-        <img id="btn-right" class="nav-btn" src="https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW" alt="Right" onclick="handleRightButtonClick(event)">
-      </div>
-    </div>
-
-    <!-- ปุ่มลูกศรตรงกลางหลังจบคัตซีนฝั่งณริน -->
-    <div id="center-nav-overlay" class="center-nav-overlay">
-      <img id="btn-center" class="nav-btn" src="https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E" alt="Center" onclick="handleCenterButtonClick(event)">
-    </div>
-
-    <!-- มินิเกม 1: แชตจับผิดสาย AI -->
-    <div id="battle-overlay">
-      <div id="chat-feed-area" class="chat-feed-area"></div>
-
-      <div id="chat-choices-panel" class="chat-choices-panel">
-        <div class="turn-timer-wrapper">
-          <div class="turn-timer-header">
-            <span>ด่านที่ <span id="battle-round-num">1</span>/5</span>
-            <span>⏱️ <span id="battle-timer-sec">12</span> วิ</span>
-          </div>
-          <div class="turn-timer-track">
-            <div id="battle-timer-fill" class="turn-timer-fill"></div>
-          </div>
-        </div>
-        <button type="button" id="chat-choice-0" class="chat-choice-btn" onclick="handleChatChoice(0)"></button>
-        <button type="button" id="chat-choice-1" class="chat-choice-btn" onclick="handleChatChoice(1)"></button>
-      </div>
-
-      <div id="battle-hearts-panel" class="battle-hearts-panel">
-        <span id="battle-heart-1" class="battle-heart-icon">❤️</span>
-        <span id="battle-heart-2" class="battle-heart-icon">❤️</span>
-      </div>
-    </div>
-
-    <!-- มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ -->
-    <div id="narin-minigame-overlay">
-      <div id="narin-hearts-panel" class="narin-hearts-panel">
-        <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
-        <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
-      </div>
-
-      <div class="narin-cards-pool-wrapper">
-        <div class="narin-pool-hint">ลากหรือแตะเรียงลำดับ 1 → 3 ในมือถือ</div>
-        <div id="narin-cards-pool" class="narin-cards-list"></div>
-      </div>
-
-      <div id="narin-phone-panel" class="narin-phone-panel">
-        <div>
-          <div class="narin-phone-header">สิ่งที่ณรินต้องทำตามลำดับ</div>
-          <div id="narin-phone-feedback" class="narin-phone-feedback">ลำดับยังไม่ถูกต้อง ลองเรียงใหม่อีกครั้ง!</div>
-        </div>
-
-        <div class="narin-slots-container">
-          <div class="narin-drop-slot" data-slot="0" onclick="handleNarinSlotClick(0)">
-            <div class="slot-step-badge">1</div>
-            <div class="slot-card-holder" id="narin-slot-holder-0">
-              <span class="slot-placeholder-text">วางขั้นตอนที่ 1 ที่นี่</span>
-            </div>
-          </div>
-          <div class="narin-drop-slot" data-slot="1" onclick="handleNarinSlotClick(1)">
-            <div class="slot-step-badge">2</div>
-            <div class="slot-card-holder" id="narin-slot-holder-1">
-              <span class="slot-placeholder-text">วางขั้นตอนที่ 2 ที่นี่</span>
-            </div>
-          </div>
-          <div class="narin-drop-slot" data-slot="2" onclick="handleNarinSlotClick(2)">
-            <div class="slot-step-badge">3</div>
-            <div class="slot-card-holder" id="narin-slot-holder-2">
-              <span class="slot-placeholder-text">วางขั้นตอนที่ 3 ที่นี่</span>
-            </div>
-          </div>
-        </div>
-
-        <button type="button" id="narin-submit-btn" class="narin-submit-btn" disabled onclick="submitNarinOrder()">ส่งคำตอบ</button>
-      </div>
-    </div>
-
-    <!-- มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue -->
-    <div id="privacy-minigame-overlay" onclick="event.stopPropagation()">
-      <div id="alr-landscape-device" class="alr-landscape-device">
-        <div class="alr-device-bezel-left">
-          <div class="alr-camera-dot"></div>
-          <div class="alr-speaker-slot"></div>
-        </div>
-
-        <div class="alr-phone-screen">
-          <div class="alr-topbar">
-            <div class="alr-brand">
-              <span class="alr-brand-logo">🛡️</span>
-              <span>AiLoveRescue</span>
-            </div>
-            <div class="alr-nav-tabs">
-              <button type="button" id="alr-tab-feed" class="alr-nav-btn active-tab" onclick="switchAlrView('FEED')">หน้าหลัก</button>
-              <button type="button" id="alr-tab-menu" class="alr-nav-btn" onclick="switchAlrView('MENU')">☰ เมนู</button>
-            </div>
-          </div>
-
-          <div id="alr-view-feed" class="alr-view active">
-            <div class="alr-feed-stream">
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <div class="alr-author-group">
-                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน" onclick="openAlrLightbox('1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'รูปโปรไฟล์ของ ณริน', true)">
-                    <div>
-                      <div class="alr-author-name">ณริน</div>
-                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-feed-post-vis-text">🌐 สาธารณะ</span></div>
-                    </div>
-                  </div>
-                  <span id="alr-feed-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
-                </div>
-                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
-                <div class="alr-post-photo-wrap" onclick="openAlrLightbox('1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ปีนเขาของณริน (1 วันก่อน)', false)">
-                  <img class="alr-post-photo" src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3" alt="ภาพปีนเขาของณริน">
-                </div>
-                <div class="alr-dead-actions">
-                  <span>👍 ถูกใจ</span>
-                  <span>💬 แสดงความคิดเห็น</span>
-                  <span>↗️ แชร์</span>
-                </div>
-              </div>
-
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <div class="alr-author-group">
-                    <div class="alr-avatar-icon" style="background: #dbeafe; color: #1d4ed8;">🔐</div>
-                    <div>
-                      <div class="alr-author-name">ศูนย์ความปลอดภัยดิจิทัล <span>☑️</span></div>
-                      <div class="alr-post-submeta">3 ชั่วโมงก่อน • 🌐 สาธารณะ</div>
-                    </div>
-                  </div>
-                  <span class="alr-vis-tag">🌐 สาธารณะ</span>
-                </div>
-                <div class="alr-post-text">รู้หรือไม่? การตั้งรหัสผ่านเพียงอย่างเดียวอาจไม่เพียงพออีกต่อไป! ควรเปิดใช้งาน <strong>การยืนยันตัวตนแบบ 2 ชั้น (2FA)</strong> ควบคู่กับรหัสผ่านที่คาดเดายาก เพื่อป้องกันมิจฉาชีพแอบเข้าบัญชีของคุณ</div>
-                <div class="alr-info-box-2fa">
-                  <strong>🛡️ เคล็ดลับความปลอดภัยบัญชี:</strong><br>
-- เปิดใช้รหัส OTP ผ่านแอปยืนยันตัวตน (Authenticator)<br>
-- เปิดแจ้งเตือนเมื่อมีการเข้าสู่ระบบจากอุปกรณ์ที่ไม่รู้จัก
-                </div>
-              </div>
-
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <div class="alr-author-group">
-                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X" alt="ปกรณ์" onclick="openAlrLightbox('13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'รูปโปรไฟล์ของ ปกรณ์', true)">
-                    <div>
-                      <div class="alr-author-name">ปกรณ์</div>
-                      <div class="alr-post-submeta">5 ชั่วโมงก่อน • 👥 เพื่อน</div>
-                    </div>
-                  </div>
-                  <span class="alr-vis-tag friends-mode">👥 เพื่อน</span>
-                </div>
-                <div class="alr-post-text">ช่วงนี้มิจฉาชีพปลอมเสียง AI ระบาดหนักมาก ทุกคนอย่าลืมเช็กการตั้งค่าความเป็นส่วนตัวและปิดการอนุญาตให้ระบบภายนอกดูดรูปกับเสียงไปเทรน AI กันด้วยนะ</div>
-              </div>
-            </div>
-          </div>
-
-          <div id="alr-view-menu" class="alr-view">
-            <div class="alr-menu-container">
-              <div class="alr-menu-profile-row">
-                <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
-                <div>
-                  <div style="font-weight: 800;">ณริน</div>
-                  <div style="font-size: 12px; color: #64748b;">บัญชีผู้ใช้ AiLoveRescue</div>
-                </div>
-              </div>
-
-              <div class="alr-menu-grid">
-                <button type="button" class="alr-menu-tile"><span>👥</span><span>เพื่อน</span></button>
-                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SAVED')"><span>🔖</span><span>ที่บันทึกไว้</span></button>
-                <button type="button" class="alr-menu-tile"><span>🕰️</span><span>ความทรงจำ</span></button>
-                <button type="button" class="alr-menu-tile"><span>🏘️</span><span>กลุ่ม</span></button>
-                <button type="button" class="alr-menu-tile"><span>🎬</span><span>วิดีโอ</span></button>
-                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SETTINGS')"><span>🔒</span><span>การตั้งค่าความเป็นส่วนตัว</span></button>
-                <button type="button" class="alr-menu-tile"><span>📅</span><span>กิจกรรม</span></button>
-                <button type="button" class="alr-menu-tile"><span>❓</span><span>ความช่วยเหลือ</span></button>
-              </div>
-            </div>
-          </div>
-
-          <div id="alr-view-saved" class="alr-view">
-            <div class="alr-feed-stream">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="font-weight: 800;">ที่บันทึกไว้</div>
-                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
-              </div>
-              <div class="alr-post-card">
-                <div class="alr-post-header">
-                  <div class="alr-author-group">
-                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
-                    <div>
-                      <div class="alr-author-name">ณริน</div>
-                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-saved-post-vis-text">🌐 สาธารณะ</span></div>
-                    </div>
-                  </div>
-                  <span id="alr-saved-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
-                </div>
-                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
-              </div>
-            </div>
-          </div>
-
-          <div id="alr-view-settings" class="alr-view">
-            <div class="alr-settings-wrap">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <div style="font-weight: 800;">การตั้งค่าความเป็นส่วนตัวและความปลอดภัย</div>
-                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
-              </div>
-
-              <div id="alr-warning-banner" class="alr-warning-banner">⚠️ การตั้งค่าความปลอดภัยยังไม่ครบถ้วน กรุณาตรวจสอบทุกข้อให้รัดกุม!</div>
-
-              <div class="alr-settings-grid">
-                <div class="alr-setting-box">
-                  <div>
-                    <div class="alr-setting-title">1. การมองเห็นโพสต์และรูปภาพในอนาคต</div>
-                    <div class="alr-setting-desc">กำหนดผู้ที่สามารถมองเห็นโพสต์และรูปภาพบนโปรไฟล์ของณริน</div>
-                  </div>
-                  <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
-                    <option value="public" selected>🌐 สาธารณะ (ทุกคน)</option>
-                    <option value="friends">👥 เฉพาะเพื่อน</option>
-                  </select>
-                </div>
-
-                <div class="alr-setting-box">
-                  <div>
-                    <div class="alr-setting-title">2. ล็อกโปรไฟล์ส่วนตัว</div>
-                    <div class="alr-setting-desc">จำกัดการเข้าถึงรูปโปรไฟล์และรายละเอียดส่วนตัวจากคนแปลกหน้า</div>
-                  </div>
-                  <label class="alr-switch-label">
-                    <input type="checkbox" id="set-lock-profile">
-                    <span>เปิดใช้งานการล็อกโปรไฟล์</span>
-                  </label>
-                </div>
-
-                <div class="alr-setting-box">
-                  <div>
-                    <div class="alr-setting-title">3. การนำข้อมูลไปฝึกฝนโมเดล AI</div>
-                    <div class="alr-setting-desc">อนุญาตให้ระบบภายนอกนำรูปภาพ ข้อความ และเสียงไปฝึกฝน AI</div>
-                  </div>
-                  <label class="alr-switch-label">
-                    <input type="checkbox" id="set-ai-training" checked>
-                    <span>อนุญาตให้นำข้อมูลไปฝึก AI</span>
-                  </label>
-                </div>
-
-                <div class="alr-setting-box">
-                  <div>
-                    <div class="alr-setting-title">4. ระบบป้องกัน Deepfake & ยืนยันตัวตน 2 ชั้น</div>
-                    <div class="alr-setting-desc">ป้องกันการนำใบหน้า/เสียงไปปลอมแปลง และป้องกันการแฮ็กบัญชี</div>
-                  </div>
-                  <label class="alr-switch-label">
-                    <input type="checkbox" id="set-deepfake-protect">
-                    <span>เปิดใช้งานความปลอดภัย 2 ชั้นและป้องกัน Deepfake</span>
-                  </label>
-                </div>
-              </div>
-
-              <button type="button" class="alr-submit-btn" onclick="submitAlrSettings()">บันทึกการตั้งค่า</button>
-            </div>
-          </div>
-
-          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox()">
-            <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
-            <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
-            <button type="button" class="alr-lightbox-close" onclick="closeAlrLightbox()">ปิดหน้าต่าง</button>
-          </div>
-        </div>
-
-        <div class="alr-device-bezel-right">
-          <div class="alr-home-circle"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- เมนูทางลัดทดสอบ -->
-    <div id="debug-shortcut-wrapper" onclick="event.stopPropagation()">
-      <button type="button" class="debug-toggle-btn" onclick="toggleDebugMenu(event)">⚡ ทางลัดทดสอบ</button>
-      <div id="debug-menu-panel" class="debug-menu-panel">
-        <div class="debug-menu-title">กระโดดไปยังจุดต่างๆ (ทดสอบ)</div>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('HOME')">🏠 หน้าแรก (Scene 0)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('GENDER')">👤 เลือกเพศ (SP2)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('SCENE6')">🧭 ทางแยก ซ้าย-ขวา (Scene 6)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('PAKORN')">👦 ฝั่งปกรณ์ (Left 1)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME1')">🎮 มินิเกม 1 (จับผิดเสียง AI)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('NARIN')">👧 ฝั่งณริน (Right 1)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME2')">🧩 มินิเกม 2 (เรียงลำดับณริน)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME3')">🛡️ มินิเกม 3 (ตั้งค่า AiLoveRescue)</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('NARIN_WIN')">🏆 ฉากชนะฝั่งณริน</button>
-        <button type="button" class="debug-item-btn" onclick="debugJumpTo('END1')">🏁 ฉากจบ (End 1)</button>
-      </div>
-    </div>
-
-  </div>
-  <script>
+<script>
     let currentStep = 'SCENE_0';
     let selectedGender = '';
     let isTransitioning = false;
@@ -2322,7 +9,12 @@
     let completedChoice2 = false;
     let activeChoiceBranch = 0;
     let currentBranchPath = 0;
+
+    // ระบบเปอร์เซ็นต์ความรู้ 3 สถานะ (0% / 50% / 100%)
     let knowledgeScore = 0;
+    let minigamesWon = 0;
+    let minigamesLost = 0;
+    let pakornBranchCompleted = false;
 
     let isHudPinned = false;
     let hudAutoHideTimer = null;
@@ -3027,7 +719,6 @@
         phoneScreen1.classList.remove('active');
 
         completedChoice1 = true;
-        updateKnowledgeBar(50);
 
         setTimeout(() => {
           charPakorn.classList.add('active');
@@ -3045,7 +736,6 @@
         phoneScreen2.classList.remove('active');
 
         completedChoice2 = true;
-        updateKnowledgeBar(50);
 
         setTimeout(() => {
           charPakorn.classList.add('active');
@@ -3079,7 +769,7 @@
 
           btnLeft.style.display = 'none';
           btnRight.style.display = 'block';
-          btnRight.classList.toggle('disabled', narinRightLocked);
+          btnRight.classList.remove('disabled');
           navButtons.classList.add('active');
         });
       } else if (currentStep === 'TXT_NEW_BRANCH_2_1') {
@@ -3229,18 +919,24 @@
         currentStep = 'TXT_NARIN_GAMEOVER_2';
       } else if (currentStep === 'TXT_NARIN_GAMEOVER_2') {
         textbox.classList.remove('active');
-        updateKnowledgeBar(-50);
+        recordMinigameOutcome(false);
         narinRightLocked = true;
         triggerWhiteFlashTransition(() => {
           sceneNarinGameover.classList.remove('active');
-          scene6.classList.add('active');
 
-          btnLeft.style.display = 'block';
-          btnRight.style.display = 'block';
-          btnRight.classList.add('disabled');
-          navButtons.classList.add('active');
-
-          currentStep = 'SCENE_6_BRANCH';
+          // ถ้าเริ่มมาจากฝั่งปกรณ์แล้วแพ้ณรินต่อ -> เข้าฉากรวมบรรจบ (ตามผัง)
+          if (pakornBranchCompleted) {
+            openConvergenceScene();
+          } else {
+            // ถ้าเริ่มที่ฝั่งณรินแล้วแพ้ -> ไปหาปกรณ์ที่ทางแยก scene6
+            scene6.classList.add('active');
+            btnLeft.style.display = 'block';
+            btnLeft.classList.remove('disabled');
+            btnRight.style.display = 'block';
+            btnRight.classList.add('disabled');
+            navButtons.classList.add('active');
+            currentStep = 'SCENE_6_BRANCH';
+          }
         });
       } else if (currentStep === 'TXT_SCENE3_LAST_MSG') {
         textbox.classList.remove('active');
@@ -3580,7 +1276,7 @@
       narinMinigameOverlay.classList.remove('active');
 
       if (isWin) {
-        updateKnowledgeBar(25);
+        recordMinigameOutcome(true);
         triggerWhiteFlashTransition(() => {
           sceneNarinMinigame.classList.remove('active');
           sceneRight1.classList.add('active');
@@ -3708,7 +1404,7 @@
       closeAlrLightbox();
 
       if (isWin) {
-        updateKnowledgeBar(25);
+        recordMinigameOutcome(true);
         triggerWhiteFlashTransition(() => {
           scenePrivacyMinigame.classList.remove('active');
           if (selectedGender === 'female') {
@@ -3814,7 +1510,8 @@
       newBranchChoices.classList.remove('active');
 
       if (choiceNum === 1) {
-        updateKnowledgeBar(-50);
+        pakornBranchCompleted = true;
+        recordMinigameOutcome(false);
         setTimeout(() => {
           setTextboxImage('1c5Pf5QLYaYLihT01uY-v5opfYctqx58g');
           textbox.classList.add('active');
@@ -4036,9 +1733,10 @@
       clearTimeout(battleFinishTimer);
       battleOverlay.classList.remove('active');
       chatFeedArea.innerHTML = '';
+      pakornBranchCompleted = true;
 
       if (isWin) {
-        updateKnowledgeBar(25);
+        recordMinigameOutcome(true);
         triggerWhiteFlashTransition(() => {
           sceneBattle.classList.remove('active');
           if (selectedGender === 'male') {
@@ -4049,7 +1747,7 @@
           currentStep = 'CUTSCENE_READY';
         });
       } else {
-        updateKnowledgeBar(-50);
+        recordMinigameOutcome(false);
         triggerWhiteFlashTransition(() => {
           sceneBattle.classList.remove('active');
           sceneLeft2.classList.add('active');
@@ -4063,12 +1761,23 @@
       }
     }
 
-    function updateKnowledgeBar(deltaPercent, silent = false) {
-      const prevScore = knowledgeScore;
-      if (deltaPercent === -50) {
-        knowledgeScore = Math.floor(knowledgeScore / 2);
+    // บันทึกผลชนะ/แพ้มินิเกม และคำนวณแถบความรู้เป็น 0% / 50% / 100%
+    function recordMinigameOutcome(isWin, silent = false) {
+      if (isWin) {
+        minigamesWon++;
       } else {
-        knowledgeScore = Math.min(100, Math.max(0, knowledgeScore + deltaPercent));
+        minigamesLost++;
+      }
+
+      const prevScore = knowledgeScore;
+      if (minigamesWon === 0 && minigamesLost === 0) {
+        knowledgeScore = 0;
+      } else if (minigamesLost === 0) {
+        knowledgeScore = 100; // ชนะทุกมินิเกมที่เล่น -> 100%
+      } else if (minigamesWon === 0) {
+        knowledgeScore = 0;   // แพ้ทุกมินิเกมที่เล่น -> 0%
+      } else {
+        knowledgeScore = 50;  // ชนะบ้าง แพ้บ้าง -> 50%
       }
 
       if (silent) {
@@ -4076,7 +1785,7 @@
         return;
       }
 
-      const isIncrease = knowledgeScore >= prevScore;
+      const isIncrease = isWin && knowledgeScore >= prevScore;
       clearTimeout(hudAutoHideTimer);
       clearTimeout(hudBarAnimTimer);
 
@@ -4133,12 +1842,13 @@
 
     function handleRightButtonClick(event) {
       event.stopPropagation();
-      if (narinRightLocked) return;
       if (
         currentStep !== 'SCENE_6_BRANCH' &&
         currentStep !== 'POST_ENDING_DONE' &&
         currentStep !== 'PAKORN_WIN_RIGHT_NAV'
       ) return;
+      if (currentStep === 'SCENE_6_BRANCH' && narinRightLocked) return;
+
       forceResetTransitionState();
       isTransitioning = true;
       resetIdleTimer();
@@ -4153,12 +1863,16 @@
         openConvergenceScene();
       } else if (isFromPakornEnd1) {
         sceneLeft2.classList.remove('active');
-        sceneRight1.classList.add('active');
-        setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
-        textbox.classList.add('active');
-        currentStep = 'TXT_RIGHT_2';
-        forceResetTransitionState();
-        resetIdleTimer();
+        if (narinRightLocked) {
+          openConvergenceScene();
+        } else {
+          sceneRight1.classList.add('active');
+          setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
+          textbox.classList.add('active');
+          currentStep = 'TXT_RIGHT_2';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }
       } else {
         scene6.classList.add('zoom-out-fade');
         setTimeout(() => {
@@ -4228,6 +1942,2541 @@
       activeChoiceBranch = 0;
       currentBranchPath = 0;
       knowledgeScore = 0;
+      minigamesWon = 0;
+      minigamesLost = 0;
+      pakornBranchCompleted = false;
+      isHudPinned = false;
+      isBattleActive = false;
+      battleHearts = 2;
+      isWaitingNextRound = false;
+      isNarinMinigameActive = false;
+      narinHearts = 2;
+      narinSlots = [null, null, null];
+      draggedNarinStepId = null;
+      isPrivacyMinigameActive = false;
+      alrWarningCount = 0;
+      narinRightLocked = false;
+      clearInterval(roundTimerInterval);
+      clearTimeout(battleFinishTimer);
+      clearTimeout(wrongAppTimer);
+      clearTimeout(hudAutoHideTimer);
+      clearTimeout(hudBarAnimTimer);
+
+      hudHeader.classList.remove('expanded', 'glow-up', 'glow-down');
+      btnHome.classList.remove('active');
+      tlChoices.classList.remove('active');
+      newBranchChoices.classList.remove('active');
+      phoneScreen1.classList.remove('active');
+      phoneScreen2.classList.remove('active');
+      popupScreen1.classList.remove('active');
+      popupScreen2.classList.remove('active');
+      itemReceiveOverlay.classList.remove('active');
+      preTutorialOverlay.classList.remove('active');
+      tutorialOverlay.classList.remove('active');
+      narinPreTutorialOverlay.classList.remove('active');
+      privacyPreTutorialOverlay.classList.remove('active');
+      pregameBlackScreen.classList.remove('active');
+      battleOverlay.classList.remove('active');
+      narinMinigameOverlay.classList.remove('active');
+      privacyMinigameOverlay.classList.remove('active');
+      closeAlrLightbox();
+      chatFeedArea.innerHTML = '';
+      narinCardsPool.innerHTML = '';
+      charPakorn.classList.remove('active');
+      charNarin.classList.remove('active');
+      textbox.classList.remove('active');
+      navButtons.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
+      btnLeft.style.display = 'block';
+      btnRight.style.display = 'block';
+      btnRight.classList.remove('disabled');
+      btnTalk.classList.remove('interactive');
+      btnTalk.classList.remove('visible-disabled');
+      btnTalkConvergence.classList.remove('visible-disabled');
+      genderSelect.classList.remove('active');
+      whiteFlash.classList.remove('active');
+      countdownNum.style.display = 'none';
+      infoBtnWrapper.classList.remove('show-tip');
+
+      const allScenes = [
+        scene0, sceneSp1, sceneSp2, scene1, scene2, scene3, scene4, scene6,
+        sceneLeft1, sceneLeft2, sceneRight1, sceneRightCutscene, sceneRightCutscene2,
+        sceneNarinMinigame, sceneNarinGameover, scenePrivacyMinigame,
+        sceneNarinWinMale, sceneNarinWinFemale, sceneNarinWinNext,
+        sceneNarinSkill1, sceneNarinSkill2, sceneConvergence,
+        sceneEnd1, scenePost1, scenePost2, sceneBattle, sceneCutsceneMale, sceneCutsceneFemale
+      ];
+      allScenes.forEach(sc => {
+        sc.classList.remove('active', 'zoom-out-fade', 'instant-change');
+      });
+
+      scene0.classList.add('active');
+      knowledgeBar.style.width = '0%';
+      resetIdleTimer();
+    }
+
+    function toggleDebugMenu(event) {
+      if (event) event.stopPropagation();
+      debugMenuPanel.classList.toggle('open');
+    }
+
+    function debugJumpTo(target) {
+      debugMenuPanel.classList.remove('open');
+      handleHomeButtonClick();
+
+      if (target === 'HOME') return;
+
+      scene0.classList.remove('active');
+      btnHome.classList.add('active');
+
+      if (target === 'GENDER') {
+        btnHome.classList.remove('active');
+        sceneSp2.classList.add('active');
+        genderSelect.classList.add('active');
+        currentStep = 'GENDER_STAGE';
+      } else if (target === 'SCENE6') {
+        scene6.classList.add('active');
+        openScene6Choices();
+      } else if (target === 'PAKORN') {
+        sceneLeft1.classList.add('active');
+        setTextboxImage('1cmQ3NOW0uOvHLVMcyT0SsQVPZKO7kFl_');
+        textbox.classList.add('active');
+        currentStep = 'TXT_LEFT_1';
+      } else if (target === 'MINIGAME1') {
+        sceneBattle.classList.add('active');
+        battleOverlay.classList.add('active');
+        startChatBattleMinigame();
+      } else if (target === 'NARIN') {
+        sceneRight1.classList.add('active');
+        setTextboxImage('1aRWypVJ1VPk3wNhXOnljlOgVZTtVPOH8');
+        textbox.classList.add('active');
+        currentStep = 'TXT_RIGHT_1';
+      } else if (target === 'MINIGAME2') {
+        sceneNarinMinigame.classList.add('active');
+        startNarinOrderMinigame();
+      } else if (target === 'MINIGAME3') {
+        scenePrivacyMinigame.classList.add('active');
+        startPrivacyMinigame();
+      } else if (target === 'NARIN_WIN') {
+        if (selectedGender === 'female') {
+          sceneNarinWinFemale.classList.add('active');
+        } else {
+          sceneNarinWinMale.classList.add('active');
+        }
+        currentStep = 'NARIN_WIN_CUTSCENE_READY';
+      } else if (target === 'END1') {
+        sceneEnd1.classList.add('active');
+        currentStep = 'SCENE_END1_READY';
+      }
+
+      resetIdleTimer();
+    }
+
+    resetIdleTimer();
+  </script>
+</body>
+</html>
+<body>
+
+  <!-- หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอน -->
+  <div id="rotate-warning">
+    <div class="rotate-icon">📱</div>
+    <p>กรุณาหมุนหน้าจอมือถือเป็น<strong>แนวนอน</strong><br>เพื่อประสบการณ์การเล่นที่สมบูรณ์</p>
+  </div>
+
+  <div id="game-container">
+
+    <!-- แถบ HUD วัดความรู้ -->
+    <div id="hud-header" class="hud-header" onclick="event.stopPropagation()">
+      <div class="hud-icon">📖</div>
+      <div class="progress-bar-container">
+        <div id="knowledge-bar" class="progress-bar-fill"></div>
+      </div>
+      <div id="info-btn-wrapper" class="info-btn-wrapper" onclick="toggleTooltip(event)">
+        <div class="info-btn">!</div>
+        <div class="tooltip">แก้ปัญหาภายในเกมได้ แถบวัดความรู้จะขยับขึ้น</div>
+      </div>
+      <div id="hud-pull-tab" class="hud-pull-tab" title="ตรวจสอบแถบความรู้" onclick="toggleHudDropdown(event)">
+        <svg viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ปุ่ม Home กลับหน้าหลัก -->
+    <img id="btn-home" class="home-btn" src="https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj" alt="หน้าแรก" onclick="handleHomeButtonClick(event)">
+
+    <!-- ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อค้างเกิน 4 วินาที -->
+    <div id="center-tap-hint" class="center-tap-hint">( แตะ )</div>
+
+    <!-- เลเยอร์แสงสีขาวสลับฉาก -->
+    <div id="white-flash" class="white-flash-layer"></div>
+
+    <!-- ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม -->
+    <div id="pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml');" onclick="handlePreTutorialClick(event)"></div>
+    <div id="tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns');" onclick="handleTutorialClick(event)"></div>
+    <div id="narin-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5');" onclick="handleNarinPreTutorialClick(event)"></div>
+    <div id="privacy-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1');" onclick="handlePrivacyPreTutorialClick(event)"></div>
+
+    <!-- จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! -->
+    <div id="pregame-black-screen" class="pregame-black-screen" onclick="handlePregameBlackClick(event)">
+      <div id="warning-content-box" class="warning-content-box">
+        <div class="warning-hearts-row">
+          <span>❤️</span>
+          <span>❤️</span>
+        </div>
+        <div class="white-red-glow-text warning-title-text">มีโอกาสผิดแค่ 2 ครั้งเท่านั้น</div>
+      </div>
+      <div id="tap-to-start-blink" class="tap-to-start-blink">แตะเพื่อเริ่ม</div>
+      <div id="countdown-num" class="countdown-number">3</div>
+    </div>
+
+    <!-- ฉากพื้นหลังหลักต่างๆ -->
+    <div id="scene-0" class="scene-bg active" style="background-image: url('https://lh3.googleusercontent.com/d/1Lk0CVOXS70d9zYJ-lg2F5glhiQ_YOWiT'); cursor: pointer;"></div>
+    <div id="scene-sp1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1ePNiGd1_pqhSdf18R4lFP2IgyJVGnR26'); cursor: pointer;"></div>
+    <div id="scene-sp2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1l0LxDM6bw6FYo4xN_cWEOzM8UfIOyvS4');">
+      <div id="gender-select" class="gender-select-container">
+        <div class="gender-select-wrapper">
+          <img src="https://lh3.googleusercontent.com/d/1_kb6brYLqRotQ1OS0Z-DHF5_ybcRouY4" class="gender-btn" alt="เพศชาย" onclick="selectGender('male')">
+        </div>
+        <div class="gender-select-wrapper">
+          <img src="https://lh3.googleusercontent.com/d/1yT_wmTzzaZWrcXI1vRfB8zlxxqABtdxM" class="gender-btn" alt="เพศหญิง" onclick="selectGender('female')">
+        </div>
+      </div>
+    </div>
+
+    <div id="scene-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte'); cursor: pointer;"></div>
+    <div id="scene-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy'); cursor: pointer;"></div>
+    <div id="scene-3" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-'); cursor: pointer;"></div>
+    <div id="scene-4" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP'); cursor: pointer;"></div>
+    <div id="scene-6" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b'); cursor: pointer;"></div>
+
+    <!-- ฉากทางฝั่งซ้าย (ปกรณ์) -->
+    <div id="scene-left1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt'); cursor: pointer;"></div>
+    <div id="scene-left2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF'); cursor: pointer;"></div>
+
+    <!-- ฉากทางฝั่งขวา (ณริน) -->
+    <div id="scene-right1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa'); cursor: pointer;"></div>
+    <div id="scene-right-cutscene" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL'); cursor: pointer;"></div>
+    <div id="scene-right-cutscene2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG'); cursor: pointer;"></div>
+    <div id="scene-narin-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8');"></div>
+    <div id="scene-narin-gameover" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH'); cursor: pointer;"></div>
+    <div id="scene-privacy-minigame" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR');"></div>
+    <div id="scene-narin-win-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5'); cursor: pointer;"></div>
+    <div id="scene-narin-win-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao'); cursor: pointer;"></div>
+    <div id="scene-narin-win-next" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD'); cursor: pointer;"></div>
+    <div id="scene-narin-skill1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv'); cursor: pointer;"></div>
+    <div id="scene-narin-skill2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo'); cursor: pointer;"></div>
+
+    <!-- ฉากรวมบรรจบ (หลังกดลูกศรขวาฝั่งปกรณ์ หรือ ลูกศรกลางฝั่งณริน) -->
+    <div id="scene-convergence" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ');"></div>
+
+    <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
+    <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
+    <div id="scene-post-1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg'); cursor: pointer;"></div>
+    <div id="scene-post-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv'); cursor: pointer;"></div>
+
+    <!-- ฉากมินิเกมใหม่ & คัตซีน -->
+    <div id="scene-battle" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np');"></div>
+    <div id="scene-cutscene-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo'); cursor: pointer;"></div>
+    <div id="scene-cutscene-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp'); cursor: pointer;"></div>
+
+    <!-- จอมือถือภารกิจ 1 & 2 -->
+    <div id="phone-screen-1" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e');">
+      <div class="app-icons-grid">
+        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(1, 1)">
+        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(1, 2)">
+        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(1, 3)">
+      </div>
+    </div>
+
+    <div id="phone-screen-2" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu');">
+      <div class="app-icons-grid">
+        <img src="https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh" class="app-icon" alt="แอพ 1" onclick="handleAppClick(2, 1)">
+        <img src="https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0" class="app-icon" alt="แอพ 2" onclick="handleAppClick(2, 2)">
+        <img src="https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt" class="app-icon" alt="แอพ 3" onclick="handleAppClick(2, 3)">
+      </div>
+    </div>
+
+    <!-- จอน้อย Pop-up 1 & 2 -->
+    <div id="popup-screen-1" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ');" onclick="handlePopupClick(1)"></div>
+    <div id="popup-screen-2" class="popup-screen" style="background-image: url('https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr');" onclick="handlePopupClick(2)"></div>
+
+    <!-- ภาพไอเทมกลางจอพร้อมแสงจางๆ ด้านหลัง -->
+    <div id="item-receive-overlay" class="item-receive-overlay" onclick="handleItemReceiveClick(event)">
+      <div class="item-glow-aura"></div>
+      <img id="item-showcase-img" class="item-showcase-img" src="" alt="Item Showcase">
+    </div>
+
+    <!-- กลุ่มปุ่มเลือกตัวเลือก ตล.1 และ ตล.2 -->
+    <div id="tl-choices" class="choice-group-container">
+      <img id="btn-tl1" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/16fZtXZW9f00q5ykmcbPzbhVmqQksAzvp" alt="ปุ่ม ตล.1" onclick="handleChoiceTL(1)">
+      <img id="btn-tl2" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1GYaP0COPFsX-8I39_BttVQ3DLg7FHAEu" alt="ปุ่ม ตล.2" onclick="handleChoiceTL(2)">
+    </div>
+
+    <!-- กลุ่มปุ่มเลือกใหม่ 2 ตัวเลือก -->
+    <div id="new-branch-choices" class="choice-group-container">
+      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1itwtKHZx_hACnQQu-oopNlhPWwRcxTq9" alt="ตัวเลือก 1 (ยอมจำนน)" onclick="handleNewBranchChoice(1)">
+      <img class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1pyKs58lssQ7SqmrWlAMfEBwkTH7domle" alt="ตัวเลือก 2 (ต่อสู้)" onclick="handleNewBranchChoice(2)">
+    </div>
+
+    <!-- เลเยอร์ตัวละคร ปกรณ์ และ ณริน -->
+    <img id="char-pakorn" class="character-pakorn" src="" alt="ปกรณ์">
+    <img id="char-narin" class="character-narin" src="" alt="ณริน">
+
+    <!-- ปุ่มพูดคุย -->
+    <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย" onclick="handleTalkButtonClick(event)">
+    <img id="btn-talk-convergence" class="talk-btn talk-btn-convergence" src="https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4" alt="พูดคุย">
+
+    <!-- แถบข้อความด้านล่าง -->
+    <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
+      <img id="textbox-img" class="textbox-img" src="" alt="Textbox">
+    </div>
+
+    <!-- ปุ่มควบคุมซ้าย-ขวา (ไม่มีปุ่มกลางในทางเลือกแรก) -->
+    <div id="nav-buttons" class="nav-buttons-container">
+      <div class="nav-btn-slot">
+        <img id="btn-left" class="nav-btn" src="https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6" alt="Left" onclick="handleLeftButtonClick(event)">
+      </div>
+      <div class="nav-btn-slot">
+        <img id="btn-right" class="nav-btn" src="https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW" alt="Right" onclick="handleRightButtonClick(event)">
+      </div>
+    </div>
+
+    <!-- ปุ่มลูกศรตรงกลางหลังจบคัตซีนฝั่งณริน -->
+    <div id="center-nav-overlay" class="center-nav-overlay">
+      <img id="btn-center" class="nav-btn" src="https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E" alt="Center" onclick="handleCenterButtonClick(event)">
+    </div>
+
+    <!-- มินิเกม 1: แชตจับผิดสาย AI -->
+    <div id="battle-overlay">
+      <div id="chat-feed-area" class="chat-feed-area"></div>
+
+      <div id="chat-choices-panel" class="chat-choices-panel">
+        <div class="turn-timer-wrapper">
+          <div class="turn-timer-header">
+            <span>ด่านที่ <span id="battle-round-num">1</span>/5</span>
+            <span>⏱️ <span id="battle-timer-sec">12</span> วิ</span>
+          </div>
+          <div class="turn-timer-track">
+            <div id="battle-timer-fill" class="turn-timer-fill"></div>
+          </div>
+        </div>
+        <button type="button" id="chat-choice-0" class="chat-choice-btn" onclick="handleChatChoice(0)"></button>
+        <button type="button" id="chat-choice-1" class="chat-choice-btn" onclick="handleChatChoice(1)"></button>
+      </div>
+
+      <div id="battle-hearts-panel" class="battle-hearts-panel">
+        <span id="battle-heart-1" class="battle-heart-icon">❤️</span>
+        <span id="battle-heart-2" class="battle-heart-icon">❤️</span>
+      </div>
+    </div>
+
+    <!-- มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ -->
+    <div id="narin-minigame-overlay">
+      <div id="narin-hearts-panel" class="narin-hearts-panel">
+        <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
+        <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
+      </div>
+
+      <div class="narin-cards-pool-wrapper">
+        <div class="narin-pool-hint">ลากหรือแตะเรียงลำดับ 1 → 3 ในมือถือ</div>
+        <div id="narin-cards-pool" class="narin-cards-list"></div>
+      </div>
+
+      <div id="narin-phone-panel" class="narin-phone-panel">
+        <div>
+          <div class="narin-phone-header">สิ่งที่ณรินต้องทำตามลำดับ</div>
+          <div id="narin-phone-feedback" class="narin-phone-feedback">ลำดับยังไม่ถูกต้อง ลองเรียงใหม่อีกครั้ง!</div>
+        </div>
+
+        <div class="narin-slots-container">
+          <div class="narin-drop-slot" data-slot="0" onclick="handleNarinSlotClick(0)">
+            <div class="slot-step-badge">1</div>
+            <div class="slot-card-holder" id="narin-slot-holder-0">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 1 ที่นี่</span>
+            </div>
+          </div>
+          <div class="narin-drop-slot" data-slot="1" onclick="handleNarinSlotClick(1)">
+            <div class="slot-step-badge">2</div>
+            <div class="slot-card-holder" id="narin-slot-holder-1">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 2 ที่นี่</span>
+            </div>
+          </div>
+          <div class="narin-drop-slot" data-slot="2" onclick="handleNarinSlotClick(2)">
+            <div class="slot-step-badge">3</div>
+            <div class="slot-card-holder" id="narin-slot-holder-2">
+              <span class="slot-placeholder-text">วางขั้นตอนที่ 3 ที่นี่</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="narin-submit-btn" class="narin-submit-btn" disabled onclick="submitNarinOrder()">ส่งคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue -->
+    <div id="privacy-minigame-overlay" onclick="event.stopPropagation()">
+      <div id="alr-landscape-device" class="alr-landscape-device">
+        <div class="alr-device-bezel-left">
+          <div class="alr-camera-dot"></div>
+          <div class="alr-speaker-slot"></div>
+        </div>
+
+        <div class="alr-phone-screen">
+          <div class="alr-topbar">
+            <div class="alr-brand">
+              <span class="alr-brand-logo">🛡️</span>
+              <span>AiLoveRescue</span>
+            </div>
+            <div class="alr-nav-tabs">
+              <button type="button" id="alr-tab-feed" class="alr-nav-btn active-tab" onclick="switchAlrView('FEED')">หน้าหลัก</button>
+              <button type="button" id="alr-tab-menu" class="alr-nav-btn" onclick="switchAlrView('MENU')">☰ เมนู</button>
+            </div>
+          </div>
+
+          <div id="alr-view-feed" class="alr-view active">
+            <div class="alr-feed-stream">
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน" onclick="openAlrLightbox('1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE', 'รูปโปรไฟล์ของ ณริน', true)">
+                    <div>
+                      <div class="alr-author-name">ณริน</div>
+                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-feed-post-vis-text">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <span id="alr-feed-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
+                <div class="alr-post-photo-wrap" onclick="openAlrLightbox('1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3', 'ภาพโพสต์ปีนเขาของณริน (1 วันก่อน)', false)">
+                  <img class="alr-post-photo" src="https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3" alt="ภาพปีนเขาของณริน">
+                </div>
+                <div class="alr-dead-actions">
+                  <span>👍 ถูกใจ</span>
+                  <span>💬 แสดงความคิดเห็น</span>
+                  <span>↗️ แชร์</span>
+                </div>
+              </div>
+
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <div class="alr-avatar-icon" style="background: #dbeafe; color: #1d4ed8;">🔐</div>
+                    <div>
+                      <div class="alr-author-name">ศูนย์ความปลอดภัยดิจิทัล <span>☑️</span></div>
+                      <div class="alr-post-submeta">3 ชั่วโมงก่อน • 🌐 สาธารณะ</div>
+                    </div>
+                  </div>
+                  <span class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">รู้หรือไม่? การตั้งรหัสผ่านเพียงอย่างเดียวอาจไม่เพียงพออีกต่อไป! ควรเปิดใช้งาน <strong>การยืนยันตัวตนแบบ 2 ชั้น (2FA)</strong> ควบคู่กับรหัสผ่านที่คาดเดายาก เพื่อป้องกันมิจฉาชีพแอบเข้าบัญชีของคุณ</div>
+                <div class="alr-info-box-2fa">
+                  <strong>🛡️ เคล็ดลับความปลอดภัยบัญชี:</strong><br>
+                  • เปิดใช้รหัส OTP ผ่านแอปยืนยันตัวตน (Authenticator)<br>
+                  • เปิดแจ้งเตือนเมื่อมีการเข้าสู่ระบบจากอุปกรณ์ที่ไม่รู้จัก
+                </div>
+              </div>
+
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X" alt="ปกรณ์" onclick="openAlrLightbox('13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X', 'รูปโปรไฟล์ของ ปกรณ์', true)">
+                    <div>
+                      <div class="alr-author-name">ปกรณ์</div>
+                      <div class="alr-post-submeta">5 ชั่วโมงก่อน • 👥 เพื่อน</div>
+                    </div>
+                  </div>
+                  <span class="alr-vis-tag friends-mode">👥 เพื่อน</span>
+                </div>
+                <div class="alr-post-text">ช่วงนี้มิจฉาชีพปลอมเสียง AI ระบาดหนักมาก ทุกคนอย่าลืมเช็กการตั้งค่าความเป็นส่วนตัวและปิดการอนุญาตให้ระบบภายนอกดูดรูปกับเสียงไปเทรน AI กันด้วยนะ</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="alr-view-menu" class="alr-view">
+            <div class="alr-menu-container">
+              <div class="alr-menu-profile-row">
+                <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
+                <div>
+                  <div style="font-weight: 800;">ณริน</div>
+                  <div style="font-size: 12px; color: #64748b;">บัญชีผู้ใช้ AiLoveRescue</div>
+                </div>
+              </div>
+
+              <div class="alr-menu-grid">
+                <button type="button" class="alr-menu-tile"><span>👥</span><span>เพื่อน</span></button>
+                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SAVED')"><span>🔖</span><span>ที่บันทึกไว้</span></button>
+                <button type="button" class="alr-menu-tile"><span>🕰️</span><span>ความทรงจำ</span></button>
+                <button type="button" class="alr-menu-tile"><span>🏘️</span><span>กลุ่ม</span></button>
+                <button type="button" class="alr-menu-tile"><span>🎬</span><span>วิดีโอ</span></button>
+                <button type="button" class="alr-menu-tile" onclick="switchAlrView('SETTINGS')"><span>🔒</span><span>การตั้งค่าความเป็นส่วนตัว</span></button>
+                <button type="button" class="alr-menu-tile"><span>📅</span><span>กิจกรรม</span></button>
+                <button type="button" class="alr-menu-tile"><span>❓</span><span>ความช่วยเหลือ</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div id="alr-view-saved" class="alr-view">
+            <div class="alr-feed-stream">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-weight: 800;">ที่บันทึกไว้</div>
+                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
+              </div>
+              <div class="alr-post-card">
+                <div class="alr-post-header">
+                  <div class="alr-author-group">
+                    <img class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE" alt="ณริน">
+                    <div>
+                      <div class="alr-author-name">ณริน</div>
+                      <div class="alr-post-submeta">1 วันก่อน • <span id="alr-saved-post-vis-text">🌐 สาธารณะ</span></div>
+                    </div>
+                  </div>
+                  <span id="alr-saved-post-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span>
+                </div>
+                <div class="alr-post-text">เหนื่อยแค่ไหนก็ต้องสู้ต่อนะทุกคน! วันนี้หนีความวุ่นวายออกมาปีนเขาไกลจากบ้านคนเดียว สูดอากาศข้างบนแล้วสดชื่นมาก ส่วนที่บ้านช่วงนี้ไม่มีคนอยู่ ฝากทุกคนดูแลตัวเองด้วยน้า 🏔️✨</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="alr-view-settings" class="alr-view">
+            <div class="alr-settings-wrap">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div style="font-weight: 800;">การตั้งค่าความเป็นส่วนตัวและความปลอดภัย</div>
+                <button type="button" class="alr-nav-btn" onclick="switchAlrView('MENU')">← กลับเมนู</button>
+              </div>
+
+              <div id="alr-warning-banner" class="alr-warning-banner">⚠️ การตั้งค่าความปลอดภัยยังไม่ครบถ้วน กรุณาตรวจสอบทุกข้อให้รัดกุม!</div>
+
+              <div class="alr-settings-grid">
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">1. การมองเห็นโพสต์และรูปภาพในอนาคต</div>
+                    <div class="alr-setting-desc">กำหนดผู้ที่สามารถมองเห็นโพสต์และรูปภาพบนโปรไฟล์ของณริน</div>
+                  </div>
+                  <select id="set-post-visibility" class="alr-select" onchange="syncAlrVisibilityLabels()">
+                    <option value="public" selected>🌐 สาธารณะ (ทุกคน)</option>
+                    <option value="friends">👥 เฉพาะเพื่อน</option>
+                  </select>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">2. ล็อกโปรไฟล์ส่วนตัว</div>
+                    <div class="alr-setting-desc">จำกัดการเข้าถึงรูปโปรไฟล์และรายละเอียดส่วนตัวจากคนแปลกหน้า</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-lock-profile">
+                    <span>เปิดใช้งานการล็อกโปรไฟล์</span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">3. การนำข้อมูลไปฝึกฝนโมเดล AI</div>
+                    <div class="alr-setting-desc">อนุญาตให้ระบบภายนอกนำรูปภาพ ข้อความ และเสียงไปฝึกฝน AI</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-ai-training" checked>
+                    <span>อนุญาตให้นำข้อมูลไปฝึก AI</span>
+                  </label>
+                </div>
+
+                <div class="alr-setting-box">
+                  <div>
+                    <div class="alr-setting-title">4. ระบบป้องกัน Deepfake & ยืนยันตัวตน 2 ชั้น</div>
+                    <div class="alr-setting-desc">ป้องกันการนำใบหน้า/เสียงไปปลอมแปลง และป้องกันการแฮ็กบัญชี</div>
+                  </div>
+                  <label class="alr-switch-label">
+                    <input type="checkbox" id="set-deepfake-protect">
+                    <span>เปิดใช้งานความปลอดภัย 2 ชั้นและป้องกัน Deepfake</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" class="alr-submit-btn" onclick="submitAlrSettings()">บันทึกการตั้งค่า</button>
+            </div>
+          </div>
+
+          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox()">
+            <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
+            <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
+            <button type="button" class="alr-lightbox-close" onclick="closeAlrLightbox()">ปิดหน้าต่าง</button>
+          </div>
+        </div>
+
+        <div class="alr-device-bezel-right">
+          <div class="alr-home-circle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- เมนูทางลัดทดสอบ -->
+    <div id="debug-shortcut-wrapper" onclick="event.stopPropagation()">
+      <button type="button" class="debug-toggle-btn" onclick="toggleDebugMenu(event)">⚡ ทางลัดทดสอบ</button>
+      <div id="debug-menu-panel" class="debug-menu-panel">
+        <div class="debug-menu-title">กระโดดไปยังจุดต่างๆ (ทดสอบ)</div>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('HOME')">🏠 หน้าแรก (Scene 0)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('GENDER')">👤 เลือกเพศ (SP2)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('SCENE6')">🧭 ทางแยก ซ้าย-ขวา (Scene 6)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('PAKORN')">👦 ฝั่งปกรณ์ (Left 1)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME1')">🎮 มินิเกม 1 (จับผิดเสียง AI)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('NARIN')">👧 ฝั่งณริน (Right 1)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME2')">🧩 มินิเกม 2 (เรียงลำดับณริน)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('MINIGAME3')">🛡️ มินิเกม 3 (ตั้งค่า AiLoveRescue)</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('NARIN_WIN')">🏆 ฉากชนะฝั่งณริน</button>
+        <button type="button" class="debug-item-btn" onclick="debugJumpTo('END1')">🏁 ฉากจบ (End 1)</button>
+      </div>
+    </div>
+
+  </div>
+<script>
+    let currentStep = 'SCENE_0';
+    let selectedGender = '';
+    let isTransitioning = false;
+    let idleTimer = null;
+    let wrongAppTimer = null;
+
+    let completedChoice1 = false;
+    let completedChoice2 = false;
+    let activeChoiceBranch = 0;
+    let currentBranchPath = 0;
+
+    // ระบบเปอร์เซ็นต์ความรู้ 3 สถานะ (0% / 50% / 100%)
+    let knowledgeScore = 0;
+    let minigamesWon = 0;
+    let minigamesLost = 0;
+    let pakornBranchCompleted = false;
+
+    let isHudPinned = false;
+    let hudAutoHideTimer = null;
+    let hudBarAnimTimer = null;
+
+    // ตัวแปรสำหรับมินิเกมแชตจับผิดสาย AI (ปกรณ์)
+    let isBattleActive = false;
+    let battleHearts = 2;
+    let currentChatRound = 0;
+    let roundTimerInterval = null;
+    let roundTimeLeft = 12;
+    const MAX_ROUND_TIME = 12;
+    let isWaitingNextRound = false;
+    let battleFinishTimer = null;
+
+    // ตัวแปรสำหรับมินิเกมเรียงลำดับ (ณริน)
+    let isNarinMinigameActive = false;
+    let narinHearts = 2;
+    let narinSlots = [null, null, null];
+    let draggedNarinStepId = null;
+
+    // ตัวแปรสำหรับมินิเกมตั้งค่าความเป็นส่วนตัว AiLoveRescue (ณริน)
+    let isPrivacyMinigameActive = false;
+    let alrWarningCount = 0;
+    let narinRightLocked = false;
+
+    const gameContainer = document.getElementById('game-container');
+    const centerTapHint = document.getElementById('center-tap-hint');
+    const hudHeader = document.getElementById('hud-header');
+    const knowledgeBar = document.getElementById('knowledge-bar');
+    const whiteFlash = document.getElementById('white-flash');
+    const preTutorialOverlay = document.getElementById('pre-tutorial-overlay');
+    const tutorialOverlay = document.getElementById('tutorial-overlay');
+    const narinPreTutorialOverlay = document.getElementById('narin-pre-tutorial-overlay');
+    const privacyPreTutorialOverlay = document.getElementById('privacy-pre-tutorial-overlay');
+    const pregameBlackScreen = document.getElementById('pregame-black-screen');
+    const warningContentBox = document.getElementById('warning-content-box');
+    const tapToStartBlink = document.getElementById('tap-to-start-blink');
+    const countdownNum = document.getElementById('countdown-num');
+    const infoBtnWrapper = document.getElementById('info-btn-wrapper');
+    const debugMenuPanel = document.getElementById('debug-menu-panel');
+
+    // Scenes
+    const scene0 = document.getElementById('scene-0');
+    const sceneSp1 = document.getElementById('scene-sp1');
+    const sceneSp2 = document.getElementById('scene-sp2');
+    const scene1 = document.getElementById('scene-1');
+    const scene2 = document.getElementById('scene-2');
+    const scene3 = document.getElementById('scene-3');
+    const scene4 = document.getElementById('scene-4');
+    const scene6 = document.getElementById('scene-6');
+    const sceneLeft1 = document.getElementById('scene-left1');
+    const sceneLeft2 = document.getElementById('scene-left2');
+
+    // Right Branch Scenes (Narin)
+    const sceneRight1 = document.getElementById('scene-right1');
+    const sceneRightCutscene = document.getElementById('scene-right-cutscene');
+    const sceneRightCutscene2 = document.getElementById('scene-right-cutscene2');
+    const sceneNarinMinigame = document.getElementById('scene-narin-minigame');
+    const sceneNarinGameover = document.getElementById('scene-narin-gameover');
+    const scenePrivacyMinigame = document.getElementById('scene-privacy-minigame');
+    const sceneNarinWinMale = document.getElementById('scene-narin-win-male');
+    const sceneNarinWinFemale = document.getElementById('scene-narin-win-female');
+    const sceneNarinWinNext = document.getElementById('scene-narin-win-next');
+    const sceneNarinSkill1 = document.getElementById('scene-narin-skill1');
+    const sceneNarinSkill2 = document.getElementById('scene-narin-skill2');
+
+    // Convergence Scene
+    const sceneConvergence = document.getElementById('scene-convergence');
+
+    // Endings & Battle Scenes
+    const sceneEnd1 = document.getElementById('scene-end1');
+    const scenePost1 = document.getElementById('scene-post-1');
+    const scenePost2 = document.getElementById('scene-post-2');
+    const sceneBattle = document.getElementById('scene-battle');
+    const sceneCutsceneMale = document.getElementById('scene-cutscene-male');
+    const sceneCutsceneFemale = document.getElementById('scene-cutscene-female');
+
+    // Choice Containers & Overlays
+    const tlChoices = document.getElementById('tl-choices');
+    const btnTl1 = document.getElementById('btn-tl1');
+    const btnTl2 = document.getElementById('btn-tl2');
+    const newBranchChoices = document.getElementById('new-branch-choices');
+
+    const phoneScreen1 = document.getElementById('phone-screen-1');
+    const phoneScreen2 = document.getElementById('phone-screen-2');
+    const popupScreen1 = document.getElementById('popup-screen-1');
+    const popupScreen2 = document.getElementById('popup-screen-2');
+    const itemReceiveOverlay = document.getElementById('item-receive-overlay');
+    const itemShowcaseImg = document.getElementById('item-showcase-img');
+
+    // Chat Battle UI
+    const battleOverlay = document.getElementById('battle-overlay');
+    const chatFeedArea = document.getElementById('chat-feed-area');
+    const chatChoicesPanel = document.getElementById('chat-choices-panel');
+    const battleHeartsPanel = document.getElementById('battle-hearts-panel');
+    const battleHeart1 = document.getElementById('battle-heart-1');
+    const battleHeart2 = document.getElementById('battle-heart-2');
+    const battleRoundNum = document.getElementById('battle-round-num');
+    const battleTimerSec = document.getElementById('battle-timer-sec');
+    const battleTimerFill = document.getElementById('battle-timer-fill');
+    const chatChoiceBtn0 = document.getElementById('chat-choice-0');
+    const chatChoiceBtn1 = document.getElementById('chat-choice-1');
+
+    // Narin Minigame UI
+    const narinMinigameOverlay = document.getElementById('narin-minigame-overlay');
+    const narinHeartsPanel = document.getElementById('narin-hearts-panel');
+    const narinHeart1 = document.getElementById('narin-heart-1');
+    const narinHeart2 = document.getElementById('narin-heart-2');
+    const narinCardsPool = document.getElementById('narin-cards-pool');
+    const narinPhonePanel = document.getElementById('narin-phone-panel');
+    const narinPhoneFeedback = document.getElementById('narin-phone-feedback');
+    const narinSubmitBtn = document.getElementById('narin-submit-btn');
+
+    // Privacy Minigame (AiLoveRescue) UI
+    const privacyMinigameOverlay = document.getElementById('privacy-minigame-overlay');
+    const alrLandscapeDevice = document.getElementById('alr-landscape-device');
+    const alrWarningBanner = document.getElementById('alr-warning-banner');
+    const alrFeedPostVisText = document.getElementById('alr-feed-post-vis-text');
+    const alrFeedPostVisBadge = document.getElementById('alr-feed-post-vis-badge');
+    const alrSavedPostVisText = document.getElementById('alr-saved-post-vis-text');
+    const alrSavedPostVisBadge = document.getElementById('alr-saved-post-vis-badge');
+    const setPostVisibility = document.getElementById('set-post-visibility');
+    const setLockProfile = document.getElementById('set-lock-profile');
+    const setAiTraining = document.getElementById('set-ai-training');
+    const setDeepfakeProtect = document.getElementById('set-deepfake-protect');
+    const alrLightbox = document.getElementById('alr-lightbox');
+    const alrLightboxImg = document.getElementById('alr-lightbox-img');
+    const alrLightboxCaption = document.getElementById('alr-lightbox-caption');
+
+    // UI & Characters
+    const charPakorn = document.getElementById('char-pakorn');
+    const charNarin = document.getElementById('char-narin');
+    const btnTalk = document.getElementById('btn-talk');
+    const btnTalkConvergence = document.getElementById('btn-talk-convergence');
+    const btnHome = document.getElementById('btn-home');
+    const genderSelect = document.getElementById('gender-select');
+    const textbox = document.getElementById('textbox');
+    const textboxImg = document.getElementById('textbox-img');
+    const navButtons = document.getElementById('nav-buttons');
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+    const centerNavOverlay = document.getElementById('center-nav-overlay');
+    const btnCenter = document.getElementById('btn-center');
+
+    // ป้องกัน isTransitioning ค้างถาวรในทุกกรณี
+    function forceResetTransitionState() {
+      isTransitioning = false;
+      whiteFlash.classList.remove('active');
+    }
+
+    function setImageWithFallback(imgEl, urlOrId) {
+      const id = urlOrId.includes('/d/') ? urlOrId.split('/d/')[1].split('/')[0] : urlOrId;
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1920';
+      };
+      imgEl.src = 'https://lh3.googleusercontent.com/d/' + id;
+    }
+
+    function setTextboxImage(urlOrId) {
+      setImageWithFallback(textboxImg, urlOrId);
+    }
+
+    function setNarinImage(urlOrId) {
+      setImageWithFallback(charNarin, urlOrId);
+    }
+
+    function setPakornImage(urlOrId) {
+      setImageWithFallback(charPakorn, urlOrId);
+    }
+
+    function toggleHudDropdown(event) {
+      if (event) event.stopPropagation();
+      clearTimeout(hudAutoHideTimer);
+
+      if (hudHeader.classList.contains('expanded')) {
+        isHudPinned = false;
+        hudHeader.classList.remove('expanded');
+        infoBtnWrapper.classList.remove('show-tip');
+      } else {
+        isHudPinned = true;
+        hudHeader.classList.add('expanded');
+      }
+    }
+
+    function toggleTooltip(event) {
+      event.stopPropagation();
+      infoBtnWrapper.classList.toggle('show-tip');
+    }
+
+    const imageList = [
+      'https://lh3.googleusercontent.com/d/1Lk0CVOXS70d9zYJ-lg2F5glhiQ_YOWiT',
+      'https://lh3.googleusercontent.com/d/1ePNiGd1_pqhSdf18R4lFP2IgyJVGnR26',
+      'https://lh3.googleusercontent.com/d/1l0LxDM6bw6FYo4xN_cWEOzM8UfIOyvS4',
+      'https://lh3.googleusercontent.com/d/1_kb6brYLqRotQ1OS0Z-DHF5_ybcRouY4',
+      'https://lh3.googleusercontent.com/d/1yT_wmTzzaZWrcXI1vRfB8zlxxqABtdxM',
+      'https://lh3.googleusercontent.com/d/1XitV2u7G101fAkArm4iZja-E-Zn1sIte',
+      'https://lh3.googleusercontent.com/d/17Er8rltYRMEcZrDkiJXi6khZ2DxeSVOy',
+      'https://lh3.googleusercontent.com/d/1MkVKMxnON9c0BBO0B544jEeUgx6AHzC-',
+      'https://lh3.googleusercontent.com/d/1aUIvEEm4WdVxR6a34qSuKUP9t5p7lUuP',
+      'https://lh3.googleusercontent.com/d/15oeCLgAdkJHeW4dsvLaSkrLCjR0H-_Z3',
+      'https://lh3.googleusercontent.com/d/1JXQa4HTXdUYG7ou90LBHsRZ1PTcF9B9b',
+      'https://lh3.googleusercontent.com/d/19vPu5aoFrebQdm1DtzvciBHaySg4OJxt',
+      'https://lh3.googleusercontent.com/d/1R8i9bZv4Gpqyvv5972rX8UDL-IkKpJOF',
+      'https://lh3.googleusercontent.com/d/1vti-JOw242Uhp4Es8uB2iE5FsnimHeLx',
+      'https://lh3.googleusercontent.com/d/1wAa-IMb7559wyuJp2yoAM1Je4ePmzws9',
+      'https://lh3.googleusercontent.com/d/1vKgnY25GF7ayPdywSG7pY7tLH0c3kwVH',
+      'https://lh3.googleusercontent.com/d/1ipIgMhd9gXq1ibn_VioVclhVSvqnmdFt',
+      'https://lh3.googleusercontent.com/d/1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP',
+      'https://lh3.googleusercontent.com/d/1gNsteHUVNCqlTG5UBX2fVVG2OWV2kdja',
+      'https://lh3.googleusercontent.com/d/1zN3SmFzX0ScbeXLZCWOGk9p-rEjCVuCT',
+      'https://lh3.googleusercontent.com/d/1UejuctKbYKqiwwDNj-95z4ObYyp3kR_U',
+      'https://lh3.googleusercontent.com/d/1rXg5ZP84frpJ8wSdmE7s4dk2yiVEA2Y6',
+      'https://lh3.googleusercontent.com/d/12V_5iFWXQzVEtNexCig5EbJ4-2MKr4BW',
+      'https://lh3.googleusercontent.com/d/1crku-NyMGhzzsVN8bSb8BoFs3RNaqXN4',
+      'https://lh3.googleusercontent.com/d/1cmQ3NOW0uOvHLVMcyT0SsQVPZKO7kFl_',
+      'https://lh3.googleusercontent.com/d/1RxIsG2xfq7nR9bM4Zz5dsKjmgL_In1rE',
+      'https://lh3.googleusercontent.com/d/1yHF95n424Lzsd6ttJsF6RaySVGExQvoQ',
+      'https://lh3.googleusercontent.com/d/1BT7DatalObAp3W1o726jQyn_hPdVBYbx',
+      'https://lh3.googleusercontent.com/d/1AuQQJlo1B1og7hNEoUBFP5j0TzcanwBB',
+      'https://lh3.googleusercontent.com/d/1awrxzz7Xyd6VrOV8b2zoLBmz3o8OH_tA',
+      'https://lh3.googleusercontent.com/d/1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm',
+      'https://lh3.googleusercontent.com/d/1UExCkcrakjDrdidKWP1yNIX-lZ9JS03x',
+      'https://lh3.googleusercontent.com/d/1IlNHrs-Y3-KGzqYFLhPfrLsZsLrHlboy',
+      'https://lh3.googleusercontent.com/d/1uMBohQwM_n512oPv4hizsD0S7si7zYYi',
+      'https://lh3.googleusercontent.com/d/1lP2e_ZiwEHh36SGCPpvJCjJRR2RyxhzV',
+      'https://lh3.googleusercontent.com/d/1FeW5eMcocC8iBIfFfxEnLZTWuBcnDi3d',
+      'https://lh3.googleusercontent.com/d/16fZtXZW9f00q5ykmcbPzbhVmqQksAzvp',
+      'https://lh3.googleusercontent.com/d/1GYaP0COPFsX-8I39_BttVQ3DLg7FHAEu',
+      'https://lh3.googleusercontent.com/d/1gOxGQtSOnjKIQ8GmGt14PrZCrb57-QgE',
+      'https://lh3.googleusercontent.com/d/1gCxxcGNJww9_a8wVNveWP63PCd3x570U',
+      'https://lh3.googleusercontent.com/d/12a9H6WrV2NlJoaPaEsNX0WXhUtxBrG7e',
+      'https://lh3.googleusercontent.com/d/1EjoRnJHXniqpZkq8VYo1yKPKb6e0d9Uh',
+      'https://lh3.googleusercontent.com/d/1YGMwfzN7KmiZqot1m-E4gjKCKk4LNOu0',
+      'https://lh3.googleusercontent.com/d/1w7xHtqSxAsCqY16Kk08Jp_g_ECC8HUNt',
+      'https://lh3.googleusercontent.com/d/10cfQvccibUCVWX3dsS8DXqeenMqDRgzx',
+      'https://lh3.googleusercontent.com/d/1LNkuEzI1QjwZ8nPo0H1sugzR-3-LN1LQ',
+      'https://lh3.googleusercontent.com/d/1pnhZ0aiy7JYPgEF-JiuTsUxA5Tk7djdK',
+      'https://lh3.googleusercontent.com/d/19s4BKLbNuOqJEw6SSfKmEEVY2_Mi25c-',
+      'https://lh3.googleusercontent.com/d/1lMlokBOI3y44xGSx95igFu3dSJAfAGiu',
+      'https://lh3.googleusercontent.com/d/1s-hsVrRE8J-Hu5XrZBzp39GLAyB7SNbr',
+      'https://lh3.googleusercontent.com/d/1RLnopjABjKI5OtN42fucpA8fZ1SC9zr3',
+      'https://lh3.googleusercontent.com/d/1n3Uhf75eITtQeE9Eayd8OqhNFJ2LsIlX',
+      'https://lh3.googleusercontent.com/d/17ViaK3xMirpKrlYKVNGEc03Db-s82v4m',
+      'https://lh3.googleusercontent.com/d/1CBfWBhQVU9kPGLcTGsK9v_K6NB5xvKdn',
+      'https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj',
+      'https://lh3.googleusercontent.com/d/1itwtKHZx_hACnQQu-oopNlhPWwRcxTq9',
+      'https://lh3.googleusercontent.com/d/1pyKs58lssQ7SqmrWlAMfEBwkTH7domle',
+      'https://lh3.googleusercontent.com/d/1c5Pf5QLYaYLihT01uY-v5opfYctqx58g',
+      'https://lh3.googleusercontent.com/d/1xoPS3J3vHigPjcIOouMo8zmUGc3hMIJZ',
+      'https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m',
+      'https://lh3.googleusercontent.com/d/11WdiZgGjjNZL6kZwRsS_038jgamsO77E',
+      'https://lh3.googleusercontent.com/d/1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4',
+      'https://lh3.googleusercontent.com/d/1zvp5CM6rjIKL2DG6drOZ7X9cQw1RU51O',
+      'https://lh3.googleusercontent.com/d/1PVTLSehn7PfIuaM9GB1jEflubF3U9z1V',
+      'https://lh3.googleusercontent.com/d/1EI5UirRY1oJ62QZykKA1DbaM_E-DZsLP',
+      'https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml',
+      'https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns',
+      'https://lh3.googleusercontent.com/d/1V1alCUpj9w4dyHs5KV5Ha5goILnrg6Np',
+      'https://lh3.googleusercontent.com/d/1AJHrpm0Qq1Muj4uTroYaDCAGDsDJRjUS',
+      'https://lh3.googleusercontent.com/d/180pshb-vV-qmrluZ3zXmDR4n8Zax26Bo',
+      'https://lh3.googleusercontent.com/d/13JkiphKhIn9eL2xbeXK9BihxLejVpkLp',
+      'https://lh3.googleusercontent.com/d/1JFrkUBuNVi3stpA73362NLLVSHwuZakT',
+      'https://lh3.googleusercontent.com/d/1hvjf4IgFwQpsoOApzjtyAgaeKLgwOnGg',
+      'https://lh3.googleusercontent.com/d/1VWFsbewvkPenzyvqfKoXCoAvC2zY5FEv',
+      'https://lh3.googleusercontent.com/d/1C-D11JodkziIg1jBzPZgSykND1Lq3xgB',
+      'https://lh3.googleusercontent.com/d/1gbYoJrTliezEEhAIdm3giNtEWyaICtDa',
+      'https://lh3.googleusercontent.com/d/1aRWypVJ1VPk3wNhXOnljlOgVZTtVPOH8',
+      'https://lh3.googleusercontent.com/d/1eIDca9iZQgH56miSMP81_vSpcdLDtkh1',
+      'https://lh3.googleusercontent.com/d/1-eW9DcsG_tlo-kixHc5-0m9KexivpUuL',
+      'https://lh3.googleusercontent.com/d/1vAu_k50ITmt94LWuS2H-2MhLLJto1cv9',
+      'https://lh3.googleusercontent.com/d/1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz',
+      'https://lh3.googleusercontent.com/d/1wRS1wiVYigIS2ydf7GtByFrUKcz9oSP8',
+      'https://lh3.googleusercontent.com/d/1alVX04mFEjDurFDfXMM9pXQgl0RrHF2O',
+      'https://lh3.googleusercontent.com/d/1JR8pPyIv10Mtb61nFkgTe6-rYU75iDM9',
+      'https://lh3.googleusercontent.com/d/1_2TMWYBRKm2Dq24RxVW-FtSlx7t4kyll',
+      'https://lh3.googleusercontent.com/d/1YZHZR26cTdv6jOegKpnpRLiCa9SFfRyf',
+      'https://lh3.googleusercontent.com/d/195Ra30TqP7VAY23RsZEQIO55ltoKXnlj',
+      'https://lh3.googleusercontent.com/d/1FuTJs33s_z3MvOjpky1tOmQZReZsnwEV',
+      'https://lh3.googleusercontent.com/d/154aVGCxs3ButU4wIeixIWypG_x_ra67V',
+      'https://lh3.googleusercontent.com/d/1y5wBykqlioS-kFN6t_2OLC3EfVtIqUi7',
+      'https://lh3.googleusercontent.com/d/1e9RTp_FQdRbGKYeWrR9PRARwiawzBsYp',
+      'https://lh3.googleusercontent.com/d/1WPPABOlIXp22APv3kPVukSTIMqp9_IXq',
+      'https://lh3.googleusercontent.com/d/1fWt1Iv18hvQ4YhvkBaycUa7kEzIx8YYG',
+      'https://lh3.googleusercontent.com/d/1AOVtA0DC6pb08LJaqx3qIh7pyr0MP236',
+      'https://lh3.googleusercontent.com/d/1XyQmz0MkyB137V33_BBsYEdXRu4r5oq4',
+      'https://lh3.googleusercontent.com/d/1SNjGUMk1mobViuXXOH16iShZOMsW2dKq',
+      'https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5',
+      'https://lh3.googleusercontent.com/d/1uTRp1QT-VHrznvsnkV_U0ip_dgy4D6v8',
+      'https://lh3.googleusercontent.com/d/19n7OJcBMCG4VCG9jjRj0_d_BnVbgEaMH',
+      'https://lh3.googleusercontent.com/d/11Rv9AY3CKlnLmBNFAYVFBQxpMPLJ21rM',
+      'https://lh3.googleusercontent.com/d/1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV',
+      'https://lh3.googleusercontent.com/d/1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs',
+      'https://lh3.googleusercontent.com/d/1tzacISla2QDFYP1jSkPXwogIu5fUXCda',
+      'https://lh3.googleusercontent.com/d/1SP0RA40EFXEg8hmPNT3MTfooOpuivDhz',
+      'https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1',
+      'https://lh3.googleusercontent.com/d/1hbrgwI4nVhEUpjNl3-II2ZY6ONbgVIeR',
+      'https://lh3.googleusercontent.com/d/1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG',
+      'https://lh3.googleusercontent.com/d/1UC0Q4Xxlh6QTzcrFAFIr4l2dp-t1f9y5',
+      'https://lh3.googleusercontent.com/d/1XG1pfnIW_yo_EQ407xajYJMBvWCqmjao',
+      'https://lh3.googleusercontent.com/d/1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H',
+      'https://lh3.googleusercontent.com/d/1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD',
+      'https://lh3.googleusercontent.com/d/1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv',
+      'https://lh3.googleusercontent.com/d/1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo',
+      'https://lh3.googleusercontent.com/d/1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C',
+      'https://lh3.googleusercontent.com/d/1xkl3-rlYm4JcyIjCpK9l1JWNQ0JWuQ8E',
+      'https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ',
+      'https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE',
+      'https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3',
+      'https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X'
+    ];
+
+    imageList.forEach(url => {
+      const img = new Image();
+      img.src = url;
+    });
+
+    function resetIdleTimer() {
+      centerTapHint.classList.remove('active');
+      clearTimeout(idleTimer);
+      if (
+        !isTransitioning &&
+        currentStep !== 'GENDER_STAGE' &&
+        currentStep !== 'WAIT_APP_SELECTION' &&
+        currentStep !== 'SHOW_TL_CHOICES' &&
+        currentStep !== 'SHOW_NEW_BRANCH_CHOICES' &&
+        currentStep !== 'PRE_TUTORIAL_STAGE' &&
+        currentStep !== 'TUTORIAL_STAGE' &&
+        currentStep !== 'NARIN_PRE_TUTORIAL_STAGE' &&
+        currentStep !== 'PRIVACY_PRE_TUTORIAL_STAGE' &&
+        currentStep !== 'PREGAME_WARNING_STAGE' &&
+        currentStep !== 'PREGAME_COUNTDOWN_STAGE' &&
+        !isBattleActive &&
+        !isNarinMinigameActive &&
+        !isPrivacyMinigameActive
+      ) {
+        idleTimer = setTimeout(() => {
+          centerTapHint.classList.add('active');
+        }, 4000);
+      }
+    }
+
+    gameContainer.addEventListener('click', () => {
+      infoBtnWrapper.classList.remove('show-tip');
+      debugMenuPanel.classList.remove('open');
+      if (isHudPinned) {
+        isHudPinned = false;
+        hudHeader.classList.remove('expanded');
+      }
+      resetIdleTimer();
+    });
+
+    // 1. ฉาก 0 -> แตะเปลี่ยนเป็นฉากพิเศษ 1
+    scene0.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'SCENE_0') return;
+      isTransitioning = true;
+      resetIdleTimer();
+
+      scene0.classList.remove('active');
+      sceneSp1.classList.add('active');
+
+      setTimeout(() => {
+        currentStep = 'SCENE_SP1_WAIT_TAP';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 450);
+    });
+
+    // 1.5 แตะฉากพิเศษ 1 -> เปลี่ยนเป็นฉากเลือกเพศ
+    sceneSp1.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'SCENE_SP1_WAIT_TAP') return;
+      isTransitioning = true;
+      resetIdleTimer();
+
+      sceneSp1.classList.remove('active');
+      sceneSp2.classList.add('active');
+
+      setTimeout(() => {
+        genderSelect.classList.add('active');
+        currentStep = 'GENDER_STAGE';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 700);
+    });
+
+    // 2. เลือกเพศ
+    function selectGender(gender) {
+      if (isTransitioning || currentStep !== 'GENDER_STAGE') return;
+      isTransitioning = true;
+      selectedGender = gender;
+      genderSelect.classList.remove('active');
+
+      setTimeout(() => {
+        sceneSp2.classList.remove('active');
+        scene1.classList.add('active');
+        currentStep = 'SCENE_1_START';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 450);
+    }
+
+    scene1.addEventListener('click', () => {
+      if (currentStep === 'SCENE_1_START' && !isTransitioning) {
+        setTextboxImage('1wAa-IMb7559wyuJp2yoAM1Je4ePmzws9');
+        textbox.classList.add('active');
+        currentStep = 'TXT_1';
+        resetIdleTimer();
+      }
+    });
+
+    scene4.addEventListener('click', () => {
+      if (currentStep === 'WAIT_TAP_ON_BLACKSCREEN' && !isTransitioning) {
+        setTextboxImage('1zN3SmFzX0ScbeXLZCWOGk9p-rEjCVuCT');
+        textbox.classList.add('active');
+        currentStep = 'TXT_BLACKSCREEN_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneLeft1.addEventListener('click', () => {
+      if (currentStep === 'LEFT_BRANCH_START' && !isTransitioning) {
+        setTextboxImage('1cmQ3NOW0uOvHLVMcyT0SsQVPZKO7kFl_');
+        textbox.classList.add('active');
+        currentStep = 'TXT_LEFT_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneLeft2.addEventListener('click', () => {
+      if (isTransitioning) return;
+
+      if (currentStep === 'LEFT_BRANCH_2_START') {
+        setTextboxImage('1yHF95n424Lzsd6ttJsF6RaySVGExQvoQ');
+        textbox.classList.add('active');
+        currentStep = 'TXT_LEFT_3';
+        resetIdleTimer();
+      } else if (currentStep === 'LEFT_BRANCH_PAKORN_NORMAL_1') {
+        setTextboxImage('1BT7DatalObAp3W1o726jQyn_hPdVBYbx');
+        textbox.classList.add('active');
+        currentStep = 'TXT_LEFT_4';
+        resetIdleTimer();
+      } else if (currentStep === 'FINAL_CONCLUSION_REACHED') {
+        setTextboxImage('1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP');
+        textbox.classList.add('active');
+        currentStep = 'TXT_POST_ENDING_1';
+        resetIdleTimer();
+      }
+    });
+
+    // ฝั่งขวา (ณริน)
+    sceneRight1.addEventListener('click', () => {
+      if (isTransitioning) return;
+      if (currentStep === 'RIGHT_BRANCH_START') {
+        setTextboxImage('1aRWypVJ1VPk3wNhXOnljlOgVZTtVPOH8');
+        textbox.classList.add('active');
+        currentStep = 'TXT_RIGHT_1';
+        resetIdleTimer();
+      } else if (currentStep === 'RIGHT_AFTER_CUTSCENE') {
+        setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
+        charNarin.classList.add('active');
+        setTextboxImage('1wRS1wiVYigIS2ydf7GtByFrUKcz9oSP8');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_CHAT_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneRightCutscene.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'RIGHT_CUTSCENE_READY') {
+        setTextboxImage('1vAu_k50ITmt94LWuS2H-2MhLLJto1cv9');
+        textbox.classList.add('active');
+        currentStep = 'TXT_RIGHT_CUTSCENE_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneRightCutscene2.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'RIGHT_CUTSCENE2_READY') {
+        setTextboxImage('1AOVtA0DC6pb08LJaqx3qIh7pyr0MP236');
+        textbox.classList.add('active');
+        currentStep = 'TXT_RIGHT_CUTSCENE2_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneNarinGameover.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'NARIN_GAMEOVER_READY') {
+        setTextboxImage('11Rv9AY3CKlnLmBNFAYVFBQxpMPLJ21rM');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_GAMEOVER_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneNarinWinMale.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'NARIN_WIN_CUTSCENE_READY') {
+        setTextboxImage('1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_WIN_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneNarinWinFemale.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'NARIN_WIN_CUTSCENE_READY') {
+        setTextboxImage('1gSDekSRdl6XL7e_0jEnhOCupAMxjl9vG');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_WIN_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneNarinWinNext.addEventListener('click', () => {
+      if (isTransitioning) return;
+      if (currentStep === 'NARIN_WIN_NEXT_SCENE') {
+        setTextboxImage('1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_END_BANNER_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneNarinSkill1.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_1') return;
+      sceneNarinSkill1.classList.remove('active');
+      sceneNarinSkill2.classList.add('active');
+      currentStep = 'NARIN_SKILL_SCENE_2';
+      resetIdleTimer();
+    });
+
+    sceneNarinSkill2.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'NARIN_SKILL_SCENE_2') return;
+      setTextboxImage('1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C');
+      textbox.classList.add('active');
+      currentStep = 'TXT_NARIN_SKILL_2_BANNER';
+      resetIdleTimer();
+    });
+
+    function handleItemReceiveClick(event) {
+      if (event) event.stopPropagation();
+      if (isTransitioning || currentStep !== 'SHOW_NARIN_ITEM_1') return;
+      isTransitioning = true;
+      resetIdleTimer();
+
+      itemReceiveOverlay.classList.remove('active');
+
+      setTimeout(() => {
+        setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
+        charNarin.classList.add('active');
+        setTextboxImage('1YZHZR26cTdv6jOegKpnpRLiCa9SFfRyf');
+        textbox.classList.add('active');
+        currentStep = 'TXT_NARIN_CHAT_4';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 400);
+    }
+
+    scenePost1.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'POST_ENDING_SCENE_1') return;
+      scenePost1.classList.remove('active');
+      scenePost2.classList.add('active');
+      currentStep = 'POST_ENDING_SCENE_2';
+      resetIdleTimer();
+    });
+
+    scenePost2.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'POST_ENDING_SCENE_2') return;
+      setTextboxImage('1C-D11JodkziIg1jBzPZgSykND1Lq3xgB');
+      textbox.classList.add('active');
+      currentStep = 'TXT_POST_ENDING_2';
+      resetIdleTimer();
+    });
+
+    sceneEnd1.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'SCENE_END1_READY') {
+        setTextboxImage('11WdiZgGjjNZL6kZwRsS_038jgamsO77E');
+        textbox.classList.add('active');
+        currentStep = 'TXT_END1_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneCutsceneMale.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'CUTSCENE_READY') {
+        setTextboxImage('1EI5UirRY1oJ62QZykKA1DbaM_E-DZsLP');
+        textbox.classList.add('active');
+        currentStep = 'TXT_CUTSCENE_1';
+        resetIdleTimer();
+      }
+    });
+
+    sceneCutsceneFemale.addEventListener('click', () => {
+      if (!isTransitioning && currentStep === 'CUTSCENE_READY') {
+        setTextboxImage('1EI5UirRY1oJ62QZykKA1DbaM_E-DZsLP');
+        textbox.classList.add('active');
+        currentStep = 'TXT_CUTSCENE_1';
+        resetIdleTimer();
+      }
+    });
+
+    function handleTextboxClick(event) {
+      event.stopPropagation();
+      if (isTransitioning) return;
+      resetIdleTimer();
+
+      if (currentStep === 'TXT_1') {
+        setTextboxImage('1vKgnY25GF7ayPdywSG7pY7tLH0c3kwVH');
+        scene1.classList.remove('active');
+        scene2.classList.add('active');
+        btnHome.classList.add('active');
+        currentStep = 'TXT_2';
+      } else if (currentStep === 'TXT_2') {
+        setTextboxImage('1ipIgMhd9gXq1ibn_VioVclhVSvqnmdFt');
+        currentStep = 'TXT_3';
+      } else if (currentStep === 'TXT_3') {
+        setTextboxImage('1r0j3uFS_hw_np35jVKFFsp9lBWPBg4HP');
+        currentStep = 'TXT_4';
+      } else if (currentStep === 'TXT_4') {
+        scene2.classList.add('instant-change');
+        scene2.classList.remove('active');
+        scene3.classList.add('instant-change');
+        scene3.classList.add('active');
+
+        setTimeout(() => {
+          scene2.classList.remove('instant-change');
+          scene3.classList.remove('instant-change');
+        }, 50);
+
+        currentStep = 'TXT_4_SCENE_3';
+      } else if (currentStep === 'TXT_4_SCENE_3') {
+        setTextboxImage('1gNsteHUVNCqlTG5UBX2fVVG2OWV2kdja');
+        currentStep = 'TXT_5';
+      } else if (currentStep === 'TXT_5') {
+        isTransitioning = true;
+        textbox.classList.remove('active');
+        scene3.classList.remove('active');
+        scene4.classList.add('active');
+
+        setTimeout(() => {
+          forceResetTransitionState();
+          currentStep = 'WAIT_TAP_ON_BLACKSCREEN';
+          resetIdleTimer();
+        }, 650);
+      } else if (currentStep === 'TXT_BLACKSCREEN_1') {
+        textbox.classList.remove('active');
+        scene4.classList.remove('active');
+        scene3.classList.add('active');
+        currentStep = 'WAIT_TAP_FOR_SCENE3_RETURN';
+      }
+      // ทางฝั่งซ้าย (ปกรณ์)
+      else if (currentStep === 'TXT_LEFT_1') {
+        setTextboxImage('1RxIsG2xfq7nR9bM4Zz5dsKjmgL_In1rE');
+        currentStep = 'TXT_LEFT_2';
+      } else if (currentStep === 'TXT_LEFT_2') {
+        textbox.classList.remove('active');
+        btnTalk.classList.remove('visible-disabled');
+        btnTalk.classList.add('interactive');
+        currentStep = 'TALK_BTN_READY';
+      } else if (currentStep === 'TXT_LEFT_3') {
+        textbox.classList.remove('active');
+        setPakornImage('1awrxzz7Xyd6VrOV8b2zoLBmz3o8OH_tA');
+        currentStep = 'LEFT_BRANCH_PAKORN_NORMAL_1';
+      } else if (currentStep === 'TXT_LEFT_4') {
+        setTextboxImage('1AuQQJlo1B1og7hNEoUBFP5j0TzcanwBB');
+        setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
+        currentStep = 'TXT_LEFT_5';
+      } else if (currentStep === 'TXT_LEFT_5') {
+        setTextboxImage('1uMBohQwM_n512oPv4hizsD0S7si7zYYi');
+        setPakornImage('1awrxzz7Xyd6VrOV8b2zoLBmz3o8OH_tA');
+        currentStep = 'TXT_LEFT_6';
+      } else if (currentStep === 'TXT_LEFT_6') {
+        setTextboxImage('1lP2e_ZiwEHh36SGCPpvJCjJRR2RyxhzV');
+        currentStep = 'TXT_LEFT_7';
+      } else if (currentStep === 'TXT_LEFT_7') {
+        setTextboxImage('1FeW5eMcocC8iBIfFfxEnLZTWuBcnDi3d');
+        currentStep = 'TXT_LEFT_END';
+      } else if (currentStep === 'TXT_LEFT_END') {
+        textbox.classList.remove('active');
+        showTLChoices();
+      } else if (currentStep === 'TXT_QUESTION_TL') {
+        textbox.classList.remove('active');
+        charPakorn.classList.remove('active');
+
+        if (activeChoiceBranch === 1) {
+          phoneScreen1.classList.add('active');
+        } else if (activeChoiceBranch === 2) {
+          phoneScreen2.classList.add('active');
+        }
+
+        currentStep = 'WAIT_APP_SELECTION';
+      } else if (currentStep === 'WRONG_APP_MSG') {
+        clearTimeout(wrongAppTimer);
+        textbox.classList.remove('active');
+        currentStep = 'WAIT_APP_SELECTION';
+      } else if (currentStep === 'TXT_TL1_CORRECT_1') {
+        setTextboxImage('19s4BKLbNuOqJEw6SSfKmEEVY2_Mi25c-');
+        currentStep = 'TXT_TL1_CORRECT_2';
+      } else if (currentStep === 'TXT_TL1_CORRECT_2') {
+        textbox.classList.remove('active');
+        popupScreen1.classList.remove('active');
+        phoneScreen1.classList.remove('active');
+
+        completedChoice1 = true;
+
+        setTimeout(() => {
+          charPakorn.classList.add('active');
+          checkChoiceCompletion();
+        }, 400);
+      } else if (currentStep === 'TXT_TL2_CORRECT_1') {
+        setTextboxImage('1n3Uhf75eITtQeE9Eayd8OqhNFJ2LsIlX');
+        currentStep = 'TXT_TL2_CORRECT_2';
+      } else if (currentStep === 'TXT_TL2_CORRECT_2') {
+        setTextboxImage('17ViaK3xMirpKrlYKVNGEc03Db-s82v4m');
+        currentStep = 'TXT_TL2_CORRECT_3';
+      } else if (currentStep === 'TXT_TL2_CORRECT_3') {
+        textbox.classList.remove('active');
+        popupScreen2.classList.remove('active');
+        phoneScreen2.classList.remove('active');
+
+        completedChoice2 = true;
+
+        setTimeout(() => {
+          charPakorn.classList.add('active');
+          checkChoiceCompletion();
+        }, 400);
+      } else if (currentStep === 'FINAL_TXT_BEFORE_CHOICES') {
+        textbox.classList.remove('active');
+        newBranchChoices.classList.add('active');
+        currentStep = 'SHOW_NEW_BRANCH_CHOICES';
+      } else if (currentStep === 'TXT_NEW_BRANCH_1_1') {
+        setTextboxImage('1xoPS3J3vHigPjcIOouMo8zmUGc3hMIJZ');
+        setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
+        currentStep = 'TXT_NEW_BRANCH_1_2';
+      } else if (currentStep === 'TXT_NEW_BRANCH_1_2') {
+        textbox.classList.remove('active');
+        charPakorn.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneLeft2.classList.remove('active');
+          sceneEnd1.classList.add('active');
+          currentStep = 'SCENE_END1_READY';
+        });
+      } else if (currentStep === 'TXT_END1_1') {
+        setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
+        currentStep = 'TXT_END1_2';
+      } else if (currentStep === 'TXT_END1_2') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneEnd1.classList.remove('active');
+          sceneLeft2.classList.add('active');
+          currentStep = 'POST_ENDING_DONE';
+
+          btnLeft.style.display = 'none';
+          btnRight.style.display = 'block';
+          btnRight.classList.remove('disabled');
+          navButtons.classList.add('active');
+        });
+      } else if (currentStep === 'TXT_NEW_BRANCH_2_1') {
+        setTextboxImage('1PVTLSehn7PfIuaM9GB1jEflubF3U9z1V');
+        setPakornImage('1IlNHrs-Y3-KGzqYFLhPfrLsZsLrHlboy');
+        currentStep = 'TXT_NEW_BRANCH_2_2';
+      } else if (currentStep === 'TXT_NEW_BRANCH_2_2') {
+        setTextboxImage('1EI5UirRY1oJ62QZykKA1DbaM_E-DZsLP');
+        currentStep = 'TXT_NEW_BRANCH_2_3';
+      } else if (currentStep === 'TXT_NEW_BRANCH_2_3') {
+        textbox.classList.remove('active');
+        charPakorn.classList.remove('active');
+        showBattleTutorial();
+      } else if (currentStep === 'TXT_CUTSCENE_1') {
+        setTextboxImage('1JFrkUBuNVi3stpA73362NLLVSHwuZakT');
+        currentStep = 'TXT_CUTSCENE_2';
+      } else if (currentStep === 'TXT_CUTSCENE_2') {
+        setTextboxImage('1C-D11JodkziIg1jBzPZgSykND1Lq3xgB');
+        currentStep = 'TXT_CUTSCENE_3';
+      } else if (currentStep === 'TXT_CUTSCENE_3') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneCutsceneMale.classList.remove('active');
+          sceneCutsceneFemale.classList.remove('active');
+          sceneLeft2.classList.add('active');
+          currentStep = 'PAKORN_WIN_RIGHT_NAV';
+
+          btnLeft.style.display = 'none';
+          btnRight.style.display = 'block';
+          btnRight.classList.remove('disabled');
+          navButtons.classList.add('active');
+        });
+      } else if (currentStep === 'TXT_POST_ENDING_1') {
+        textbox.classList.remove('active');
+        sceneLeft2.classList.remove('active');
+        scenePost1.classList.add('active');
+        currentStep = 'POST_ENDING_SCENE_1';
+      } else if (currentStep === 'TXT_POST_ENDING_2') {
+        textbox.classList.remove('active');
+        scenePost2.classList.remove('active');
+        sceneLeft2.classList.add('active');
+        currentStep = 'POST_ENDING_DONE';
+      }
+      // ทางฝั่งขวา (ณริน)
+      else if (currentStep === 'TXT_RIGHT_1') {
+        setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
+        currentStep = 'TXT_RIGHT_2';
+      } else if (currentStep === 'TXT_RIGHT_2') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneRight1.classList.remove('active');
+          sceneRightCutscene.classList.add('active');
+          currentStep = 'RIGHT_CUTSCENE_READY';
+        });
+      } else if (currentStep === 'TXT_RIGHT_CUTSCENE_1') {
+        textbox.classList.remove('active');
+        sceneRightCutscene.classList.remove('active');
+        sceneRight1.classList.add('active');
+        currentStep = 'RIGHT_AFTER_CUTSCENE';
+      } else if (currentStep === 'TXT_NARIN_CHAT_1') {
+        setTextboxImage('1alVX04mFEjDurFDfXMM9pXQgl0RrHF2O');
+        currentStep = 'TXT_NARIN_CHAT_2';
+      } else if (currentStep === 'TXT_NARIN_CHAT_2') {
+        setTextboxImage('1JR8pPyIv10Mtb61nFkgTe6-rYU75iDM9');
+        currentStep = 'TXT_NARIN_CHAT_3';
+      } else if (currentStep === 'TXT_NARIN_CHAT_3') {
+        textbox.classList.remove('active');
+        charNarin.classList.remove('active');
+        setImageWithFallback(itemShowcaseImg, '1_2TMWYBRKm2Dq24RxVW-FtSlx7t4kyll');
+        itemReceiveOverlay.classList.add('active');
+        currentStep = 'SHOW_NARIN_ITEM_1';
+      } else if (currentStep === 'TXT_NARIN_CHAT_4') {
+        setTextboxImage('195Ra30TqP7VAY23RsZEQIO55ltoKXnlj');
+        currentStep = 'TXT_NARIN_CHAT_5';
+      } else if (currentStep === 'TXT_NARIN_CHAT_5') {
+        setNarinImage('1FuTJs33s_z3MvOjpky1tOmQZReZsnwEV');
+        setTextboxImage('154aVGCxs3ButU4wIeixIWypG_x_ra67V');
+        currentStep = 'TXT_NARIN_CHAT_6';
+      } else if (currentStep === 'TXT_NARIN_CHAT_6') {
+        setNarinImage('1y5wBykqlioS-kFN6t_2OLC3EfVtIqUi7');
+        setTextboxImage('1e9RTp_FQdRbGKYeWrR9PRARwiawzBsYp');
+        currentStep = 'TXT_NARIN_CHAT_7';
+      } else if (currentStep === 'TXT_NARIN_CHAT_7') {
+        setTextboxImage('1WPPABOlIXp22APv3kPVukSTIMqp9_IXq');
+        currentStep = 'TXT_NARIN_CHAT_8';
+      } else if (currentStep === 'TXT_NARIN_CHAT_8') {
+        textbox.classList.remove('active');
+        charNarin.classList.remove('active');
+        sceneRight1.classList.remove('active');
+        sceneRightCutscene2.classList.add('active');
+        currentStep = 'RIGHT_CUTSCENE2_READY';
+      } else if (currentStep === 'TXT_RIGHT_CUTSCENE2_1') {
+        sceneRightCutscene2.classList.remove('active');
+        sceneRight1.classList.add('active');
+        setNarinImage('1y5wBykqlioS-kFN6t_2OLC3EfVtIqUi7');
+        charNarin.classList.add('active');
+        setTextboxImage('1XyQmz0MkyB137V33_BBsYEdXRu4r5oq4');
+        currentStep = 'TXT_NARIN_CHAT_9';
+      } else if (currentStep === 'TXT_NARIN_CHAT_9') {
+        setTextboxImage('1SNjGUMk1mobViuXXOH16iShZOMsW2dKq');
+        currentStep = 'TXT_NARIN_CHAT_10';
+      } else if (currentStep === 'TXT_NARIN_CHAT_10') {
+        textbox.classList.remove('active');
+        charNarin.classList.remove('active');
+        showNarinPreTutorial();
+      } else if (currentStep === 'RIGHT_NARIN_END_HOLD') {
+        setTextboxImage('1gteDsev3p5_HsjqVXzprE9-_mRlyuxvs');
+        currentStep = 'TXT_NARIN_POST_MG2_2';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_2') {
+        setTextboxImage('1tzacISla2QDFYP1jSkPXwogIu5fUXCda');
+        currentStep = 'TXT_NARIN_POST_MG2_3';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_3') {
+        setTextboxImage('1SP0RA40EFXEg8hmPNT3MTfooOpuivDhz');
+        currentStep = 'TXT_NARIN_POST_MG2_LAST';
+      } else if (currentStep === 'TXT_NARIN_POST_MG2_LAST') {
+        textbox.classList.remove('active');
+        charNarin.classList.remove('active');
+        showPrivacyPreTutorial();
+      } else if (currentStep === 'TXT_NARIN_WIN_1') {
+        setTextboxImage('1HAFimkoUFkUbF0cB1N-7TUTDcPT4lE3H');
+        currentStep = 'TXT_NARIN_WIN_2';
+      } else if (currentStep === 'TXT_NARIN_WIN_2') {
+        textbox.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneNarinWinMale.classList.remove('active');
+          sceneNarinWinFemale.classList.remove('active');
+          sceneNarinWinNext.classList.add('active');
+          currentStep = 'NARIN_WIN_NEXT_SCENE';
+        });
+      }
+      // เอาแสงสีขาวออก: เปลี่ยนจากแถบข้อความฝั่งณรินไปฉาก 1qKu5ZquNQfEoUEF1r1immWKzAw9SYyMv
+      else if (currentStep === 'TXT_NARIN_END_BANNER_1') {
+        textbox.classList.remove('active');
+        sceneNarinWinNext.classList.remove('active');
+        sceneNarinSkill1.classList.add('active');
+        currentStep = 'NARIN_SKILL_SCENE_1';
+      }
+      // เอาแสงสีขาวออก: ตอนฉาก 1nqYXpsmqU9en5Xcc_7Kvq-dPISzS5rBo และแถบข้อความ 1rjOLodLFH5rlUKY37RT1vvswqiMvXa0C หายไปกลับสู่ 1YMWA5iAhas8k3NzgwdFnxbf5CCmPvtcD
+      else if (currentStep === 'TXT_NARIN_SKILL_2_BANNER') {
+        textbox.classList.remove('active');
+        sceneNarinSkill2.classList.remove('active');
+        sceneNarinWinNext.classList.add('active');
+        centerNavOverlay.classList.add('active');
+        currentStep = 'NARIN_WIN_CENTER_NAV';
+      } else if (currentStep === 'TXT_NARIN_GAMEOVER_1') {
+        setTextboxImage('1TRqkXGiYZMDxEu_feTVjblu6mkpa6Yd4');
+        currentStep = 'TXT_NARIN_GAMEOVER_2';
+      } else if (currentStep === 'TXT_NARIN_GAMEOVER_2') {
+        textbox.classList.remove('active');
+        recordMinigameOutcome(false);
+        narinRightLocked = true;
+        triggerWhiteFlashTransition(() => {
+          sceneNarinGameover.classList.remove('active');
+
+          // ถ้าเริ่มมาจากฝั่งปกรณ์แล้วแพ้ณรินต่อ -> เข้าฉากรวมบรรจบ (ตามผัง)
+          if (pakornBranchCompleted) {
+            openConvergenceScene();
+          } else {
+            // ถ้าเริ่มที่ฝั่งณรินแล้วแพ้ -> ไปหาปกรณ์ที่ทางแยก scene6
+            scene6.classList.add('active');
+            btnLeft.style.display = 'block';
+            btnLeft.classList.remove('disabled');
+            btnRight.style.display = 'block';
+            btnRight.classList.add('disabled');
+            navButtons.classList.add('active');
+            currentStep = 'SCENE_6_BRANCH';
+          }
+        });
+      } else if (currentStep === 'TXT_SCENE3_LAST_MSG') {
+        textbox.classList.remove('active');
+        scene3.classList.remove('active');
+        scene6.classList.add('active');
+
+        btnLeft.style.display = 'block';
+        btnRight.style.display = 'block';
+        btnRight.classList.toggle('disabled', narinRightLocked);
+        navButtons.classList.add('active');
+
+        currentStep = 'SCENE_6_BRANCH';
+      }
+    }
+
+    scene3.addEventListener('click', () => {
+      if (currentStep === 'WAIT_TAP_FOR_SCENE3_RETURN' && !isTransitioning) {
+        setTextboxImage('1UejuctKbYKqiwwDNj-95z4ObYyp3kR_U');
+        textbox.classList.add('active');
+        currentStep = 'TXT_SCENE3_LAST_MSG';
+        resetIdleTimer();
+      }
+    });
+
+    function triggerWhiteFlashTransition(callback) {
+      isTransitioning = true;
+      whiteFlash.classList.add('active');
+      setTimeout(() => {
+        try {
+          if (callback) callback();
+        } finally {
+          setTimeout(() => {
+            forceResetTransitionState();
+            resetIdleTimer();
+          }, 220);
+        }
+      }, 420);
+    }
+
+    /* ลำดับก่อนเข้ามินิเกม (ฝั่งปกรณ์) */
+    function showBattleTutorial() {
+      forceResetTransitionState();
+      currentStep = 'PRE_TUTORIAL_STAGE';
+      resetIdleTimer();
+      preTutorialOverlay.classList.add('active');
+    }
+
+    function handlePreTutorialClick(event) {
+      if (event) event.stopPropagation();
+      if (currentStep !== 'PRE_TUTORIAL_STAGE') return;
+      forceResetTransitionState();
+
+      preTutorialOverlay.classList.remove('active');
+      tutorialOverlay.classList.add('active');
+      currentStep = 'TUTORIAL_STAGE';
+      resetIdleTimer();
+    }
+
+    function handleTutorialClick(event) {
+      if (event) event.stopPropagation();
+      if (currentStep !== 'TUTORIAL_STAGE') return;
+      forceResetTransitionState();
+
+      tutorialOverlay.classList.remove('active');
+      warningContentBox.style.display = 'flex';
+      tapToStartBlink.style.display = 'block';
+      countdownNum.style.display = 'none';
+
+      pregameBlackScreen.classList.add('active');
+      currentStep = 'PREGAME_WARNING_STAGE';
+      resetIdleTimer();
+    }
+
+    function handlePregameBlackClick(event) {
+      if (event) event.stopPropagation();
+      if (currentStep !== 'PREGAME_WARNING_STAGE' || isTransitioning) return;
+
+      currentStep = 'PREGAME_COUNTDOWN_STAGE';
+      isTransitioning = true;
+      resetIdleTimer();
+
+      warningContentBox.style.display = 'none';
+      tapToStartBlink.style.display = 'none';
+      countdownNum.style.display = 'block';
+
+      const sequence = ['3', '2', '1', 'เริ่ม!'];
+      let idx = 0;
+
+      function playStep() {
+        countdownNum.innerText = sequence[idx];
+        countdownNum.style.animation = 'none';
+        void countdownNum.offsetWidth;
+        countdownNum.style.animation = 'countdownPop 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+      }
+
+      playStep();
+
+      const seqTimer = setInterval(() => {
+        idx++;
+        if (idx < sequence.length) {
+          playStep();
+        } else {
+          clearInterval(seqTimer);
+          countdownNum.style.display = 'none';
+          sceneLeft2.classList.remove('active');
+          sceneBattle.classList.add('active');
+          battleOverlay.classList.add('active');
+
+          setTimeout(() => {
+            pregameBlackScreen.classList.remove('active');
+            forceResetTransitionState();
+            startChatBattleMinigame();
+          }, 200);
+        }
+      }, 750);
+    }
+
+    /* มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ */
+    const narinStepsData = [
+      { id: 1, text: "แคปแชทบทสนทนาและเก็บสลิปโอนเงินไว้เป็นหลักฐาน" },
+      { id: 2, text: "รีบติดต่อธนาคารเพื่อแจ้งอายัดบัญชีปลายทางทันที" },
+      { id: 3, text: "นำหลักฐานทั้งหมดไปแจ้งความลงบันทึกประจำวัน" }
+    ];
+
+    function showNarinPreTutorial() {
+      forceResetTransitionState();
+      currentStep = 'NARIN_PRE_TUTORIAL_STAGE';
+      resetIdleTimer();
+      narinPreTutorialOverlay.classList.add('active');
+    }
+
+    function handleNarinPreTutorialClick(event) {
+      if (event) event.stopPropagation();
+      if (currentStep !== 'NARIN_PRE_TUTORIAL_STAGE') return;
+      forceResetTransitionState();
+
+      narinPreTutorialOverlay.classList.remove('active');
+      sceneRight1.classList.remove('active');
+      sceneNarinMinigame.classList.add('active');
+      startNarinOrderMinigame();
+    }
+
+    function startNarinOrderMinigame() {
+      forceResetTransitionState();
+      isNarinMinigameActive = true;
+      currentStep = 'NARIN_MINIGAME_ACTIVE';
+      resetIdleTimer();
+
+      narinHearts = 2;
+      narinHeart1.classList.remove('lost');
+      narinHeart2.classList.remove('lost');
+      narinPhoneFeedback.classList.remove('visible');
+
+      narinSlots = [null, null, null];
+      draggedNarinStepId = null;
+
+      let shuffledIds = [2, 3, 1];
+      if (Math.random() > 0.5) {
+        shuffledIds = [3, 1, 2];
+      }
+
+      renderNarinMinigameUI(shuffledIds);
+      narinMinigameOverlay.classList.add('active');
+    }
+
+    function createNarinCardElement(stepId, isInSlot) {
+      const stepObj = narinStepsData.find(s => s.id === stepId);
+      const card = document.createElement('div');
+      card.className = 'narin-drag-card' + (isInSlot ? ' in-slot' : '');
+      card.draggable = true;
+      card.dataset.stepId = stepId;
+      card.innerHTML = `<span class="card-grip-icon">☰</span><span>${stepObj.text}</span>`;
+
+      card.addEventListener('dragstart', (e) => {
+        draggedNarinStepId = stepId;
+        card.classList.add('dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.setData('text/plain', String(stepId));
+        }
+      });
+
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        draggedNarinStepId = null;
+      });
+
+      if (!isInSlot) {
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          placeNarinStepInFirstEmptySlot(stepId);
+        });
+      }
+
+      return card;
+    }
+
+    function renderNarinMinigameUI(poolOrderIds) {
+      narinPhoneFeedback.classList.remove('visible');
+
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.querySelector(`.narin-drop-slot[data-slot="${i}"]`);
+        const holder = document.getElementById(`narin-slot-holder-${i}`);
+        holder.innerHTML = '';
+
+        const stepId = narinSlots[i];
+        if (stepId !== null) {
+          slotEl.classList.add('filled');
+          const cardEl = createNarinCardElement(stepId, true);
+          holder.appendChild(cardEl);
+        } else {
+          slotEl.classList.remove('filled');
+          const placeholder = document.createElement('span');
+          placeholder.className = 'slot-placeholder-text';
+          placeholder.innerText = `วางขั้นตอนที่ ${i + 1} ที่นี่`;
+          holder.appendChild(placeholder);
+        }
+      }
+
+      const remainingIds = poolOrderIds
+        ? poolOrderIds.filter(id => !narinSlots.includes(id))
+        : narinStepsData.map(s => s.id).filter(id => !narinSlots.includes(id));
+
+      narinCardsPool.innerHTML = '';
+      remainingIds.forEach(id => {
+        narinCardsPool.appendChild(createNarinCardElement(id, false));
+      });
+
+      const allFilled = narinSlots.every(val => val !== null);
+      narinSubmitBtn.disabled = !allFilled;
+    }
+
+    function assignNarinStepToSlot(stepId, targetSlotIdx) {
+      if (!isNarinMinigameActive) return;
+
+      const existingSlotIdx = narinSlots.indexOf(stepId);
+      const displacedStepId = narinSlots[targetSlotIdx];
+
+      if (existingSlotIdx !== -1) {
+        narinSlots[existingSlotIdx] = displacedStepId;
+        narinSlots[targetSlotIdx] = stepId;
+      } else {
+        narinSlots[targetSlotIdx] = stepId;
+      }
+
+      renderNarinMinigameUI();
+    }
+
+    function placeNarinStepInFirstEmptySlot(stepId) {
+      if (!isNarinMinigameActive) return;
+      const emptyIdx = narinSlots.indexOf(null);
+      if (emptyIdx !== -1) {
+        assignNarinStepToSlot(stepId, emptyIdx);
+      }
+    }
+
+    function handleNarinSlotClick(slotIdx) {
+      if (!isNarinMinigameActive) return;
+      if (narinSlots[slotIdx] !== null) {
+        narinSlots[slotIdx] = null;
+        renderNarinMinigameUI();
+      }
+    }
+
+    document.querySelectorAll('.narin-drop-slot').forEach(slotEl => {
+      const slotIdx = parseInt(slotEl.dataset.slot, 10);
+
+      slotEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        slotEl.classList.add('drag-over');
+      });
+
+      slotEl.addEventListener('dragleave', () => {
+        slotEl.classList.remove('drag-over');
+      });
+
+      slotEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slotEl.classList.remove('drag-over');
+        const stepId = draggedNarinStepId || parseInt(e.dataTransfer.getData('text/plain'), 10);
+        if (stepId) {
+          assignNarinStepToSlot(stepId, slotIdx);
+        }
+      });
+    });
+
+    narinCardsPool.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    narinCardsPool.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const stepId = draggedNarinStepId || parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (stepId) {
+        const slotIdx = narinSlots.indexOf(stepId);
+        if (slotIdx !== -1) {
+          narinSlots[slotIdx] = null;
+          renderNarinMinigameUI();
+        }
+      }
+    });
+
+    function submitNarinOrder() {
+      if (!isNarinMinigameActive) return;
+      if (narinSlots.some(val => val === null)) return;
+
+      const isCorrect = narinSlots[0] === 1 && narinSlots[1] === 2 && narinSlots[2] === 3;
+
+      if (isCorrect) {
+        finishNarinMinigame(true);
+      } else {
+        narinHearts--;
+        if (narinHearts === 1) {
+          narinHeart2.classList.add('lost');
+        } else if (narinHearts <= 0) {
+          narinHeart1.classList.add('lost');
+          narinHeart2.classList.add('lost');
+        }
+
+        narinHeartsPanel.classList.remove('shake-anim');
+        narinPhonePanel.classList.remove('shake-anim');
+        void narinHeartsPanel.offsetWidth;
+        narinHeartsPanel.classList.add('shake-anim');
+        narinPhonePanel.classList.add('shake-anim');
+        narinPhoneFeedback.classList.add('visible');
+
+        if (narinHearts <= 0) {
+          narinSubmitBtn.disabled = true;
+          setTimeout(() => {
+            finishNarinMinigame(false);
+          }, 750);
+        }
+      }
+    }
+
+    function finishNarinMinigame(isWin) {
+      isNarinMinigameActive = false;
+      narinMinigameOverlay.classList.remove('active');
+
+      if (isWin) {
+        recordMinigameOutcome(true);
+        triggerWhiteFlashTransition(() => {
+          sceneNarinMinigame.classList.remove('active');
+          sceneRight1.classList.add('active');
+          setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
+          charNarin.classList.add('active');
+          setTextboxImage('1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV');
+          textbox.classList.add('active');
+          currentStep = 'RIGHT_NARIN_END_HOLD';
+          resetIdleTimer();
+        });
+      } else {
+        triggerWhiteFlashTransition(() => {
+          sceneNarinMinigame.classList.remove('active');
+          sceneNarinGameover.classList.add('active');
+          currentStep = 'NARIN_GAMEOVER_READY';
+        });
+      }
+    }
+
+    /* มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue */
+    function showPrivacyPreTutorial() {
+      forceResetTransitionState();
+      currentStep = 'PRIVACY_PRE_TUTORIAL_STAGE';
+      resetIdleTimer();
+      privacyPreTutorialOverlay.classList.add('active');
+    }
+
+    function handlePrivacyPreTutorialClick(event) {
+      if (event) event.stopPropagation();
+      if (currentStep !== 'PRIVACY_PRE_TUTORIAL_STAGE') return;
+      forceResetTransitionState();
+
+      privacyPreTutorialOverlay.classList.remove('active');
+      sceneRight1.classList.remove('active');
+      scenePrivacyMinigame.classList.add('active');
+      startPrivacyMinigame();
+    }
+
+    function startPrivacyMinigame() {
+      forceResetTransitionState();
+      isPrivacyMinigameActive = true;
+      currentStep = 'PRIVACY_MINIGAME_ACTIVE';
+      resetIdleTimer();
+
+      alrWarningCount = 0;
+      setPostVisibility.value = 'public';
+      setLockProfile.checked = false;
+      setAiTraining.checked = true;
+      setDeepfakeProtect.checked = false;
+      alrWarningBanner.classList.remove('active');
+
+      closeAlrLightbox();
+      syncAlrVisibilityLabels();
+      switchAlrView('FEED');
+
+      privacyMinigameOverlay.classList.add('active');
+    }
+
+    function switchAlrView(viewName) {
+      const views = {
+        FEED: document.getElementById('alr-view-feed'),
+        MENU: document.getElementById('alr-view-menu'),
+        SAVED: document.getElementById('alr-view-saved'),
+        SETTINGS: document.getElementById('alr-view-settings')
+      };
+      Object.keys(views).forEach(key => {
+        if (views[key]) views[key].classList.toggle('active', key === viewName);
+      });
+      document.getElementById('alr-tab-feed').classList.toggle('active-tab', viewName === 'FEED');
+      document.getElementById('alr-tab-menu').classList.toggle('active-tab', viewName !== 'FEED');
+    }
+
+    function syncAlrVisibilityLabels() {
+      const isFriendsOnly = setPostVisibility.value === 'friends';
+      const labelText = isFriendsOnly ? '👥 เฉพาะเพื่อน' : '🌐 สาธารณะ';
+      alrFeedPostVisText.innerText = labelText;
+      alrFeedPostVisBadge.innerText = labelText;
+      alrFeedPostVisBadge.classList.toggle('friends-mode', isFriendsOnly);
+      alrSavedPostVisText.innerText = labelText;
+      alrSavedPostVisBadge.innerText = labelText;
+      alrSavedPostVisBadge.classList.toggle('friends-mode', isFriendsOnly);
+    }
+
+    function openAlrLightbox(imgId, caption, isAvatar) {
+      setImageWithFallback(alrLightboxImg, imgId);
+      alrLightboxImg.classList.toggle('avatar-preview', !!isAvatar);
+      alrLightboxCaption.innerText = caption || '';
+      alrLightbox.classList.add('active');
+    }
+
+    function closeAlrLightbox() {
+      alrLightbox.classList.remove('active');
+    }
+
+    function submitAlrSettings() {
+      if (!isPrivacyMinigameActive) return;
+
+      const isFriendsOnly = setPostVisibility.value === 'friends';
+      const lockProfileOn = setLockProfile.checked;
+      const aiTrainingOff = !setAiTraining.checked;
+      const deepfakeOn = setDeepfakeProtect.checked;
+
+      if (isFriendsOnly && lockProfileOn && aiTrainingOff && deepfakeOn) {
+        finishPrivacyMinigame(true);
+      } else {
+        alrWarningCount++;
+        alrLandscapeDevice.classList.remove('shake-anim');
+        void alrLandscapeDevice.offsetWidth;
+        alrLandscapeDevice.classList.add('shake-anim');
+
+        alrWarningBanner.innerText = `⚠️ การตั้งค่าความปลอดภัยยังไม่ครบถ้วน (เตือนครั้งที่ ${alrWarningCount}/2) กรุณาตรวจสอบทั้ง 4 ข้อให้รัดกุม!`;
+        alrWarningBanner.classList.add('active');
+
+        if (alrWarningCount >= 2) {
+          setTimeout(() => {
+            finishPrivacyMinigame(false);
+          }, 750);
+        }
+      }
+    }
+
+    function finishPrivacyMinigame(isWin) {
+      isPrivacyMinigameActive = false;
+      privacyMinigameOverlay.classList.remove('active');
+      closeAlrLightbox();
+
+      if (isWin) {
+        recordMinigameOutcome(true);
+        triggerWhiteFlashTransition(() => {
+          scenePrivacyMinigame.classList.remove('active');
+          if (selectedGender === 'female') {
+            sceneNarinWinFemale.classList.add('active');
+          } else {
+            sceneNarinWinMale.classList.add('active');
+          }
+          currentStep = 'NARIN_WIN_CUTSCENE_READY';
+        });
+      } else {
+        triggerWhiteFlashTransition(() => {
+          scenePrivacyMinigame.classList.remove('active');
+          sceneNarinGameover.classList.add('active');
+          currentStep = 'NARIN_GAMEOVER_READY';
+        });
+      }
+    }
+
+    function showTLChoices() {
+      forceResetTransitionState();
+      currentStep = 'SHOW_TL_CHOICES';
+      btnTl1.classList.toggle('disabled', completedChoice1);
+      btnTl2.classList.toggle('disabled', completedChoice2);
+      tlChoices.classList.add('active');
+    }
+
+    function handleChoiceTL(choiceNum) {
+      if (isTransitioning) return;
+      if (choiceNum === 1 && completedChoice1) return;
+      if (choiceNum === 2 && completedChoice2) return;
+
+      activeChoiceBranch = choiceNum;
+      tlChoices.classList.remove('active');
+
+      setTimeout(() => {
+        setTextboxImage('1gCxxcGNJww9_a8wVNveWP63PCd3x570U');
+        textbox.classList.add('active');
+        currentStep = 'TXT_QUESTION_TL';
+      }, 300);
+    }
+
+    function handleAppClick(branch, appNum) {
+      if (isTransitioning || currentStep !== 'WAIT_APP_SELECTION') return;
+
+      if (branch === 1) {
+        if (appNum === 3) {
+          popupScreen1.classList.add('active');
+          currentStep = 'WAIT_TAP_FOR_POPUP1_TEXTBOX';
+        } else {
+          showWrongAppNotice();
+        }
+      } else if (branch === 2) {
+        if (appNum === 2) {
+          popupScreen2.classList.add('active');
+          currentStep = 'WAIT_TAP_FOR_POPUP2_TEXTBOX';
+        } else {
+          showWrongAppNotice();
+        }
+      }
+    }
+
+    function handlePopupClick(popupNum) {
+      if (isTransitioning) return;
+
+      if (popupNum === 1 && currentStep === 'WAIT_TAP_FOR_POPUP1_TEXTBOX') {
+        setTextboxImage('1pnhZ0aiy7JYPgEF-JiuTsUxA5Tk7djdK');
+        textbox.classList.add('active');
+        currentStep = 'TXT_TL1_CORRECT_1';
+      } else if (popupNum === 2 && currentStep === 'WAIT_TAP_FOR_POPUP2_TEXTBOX') {
+        setTextboxImage('1RLnopjABjKI5OtN42fucpA8fZ1SC9zr3');
+        textbox.classList.add('active');
+        currentStep = 'TXT_TL2_CORRECT_1';
+      }
+    }
+
+    function showWrongAppNotice() {
+      setTextboxImage('10cfQvccibUCVWX3dsS8DXqeenMqDRgzx');
+      textbox.classList.add('active');
+      currentStep = 'WRONG_APP_MSG';
+
+      clearTimeout(wrongAppTimer);
+      wrongAppTimer = setTimeout(() => {
+        if (currentStep === 'WRONG_APP_MSG') {
+          textbox.classList.remove('active');
+          currentStep = 'WAIT_APP_SELECTION';
+        }
+      }, 2000);
+    }
+
+    function checkChoiceCompletion() {
+      if (completedChoice1 && completedChoice2) {
+        setTextboxImage('1CBfWBhQVU9kPGLcTGsK9v_K6NB5xvKdn');
+        textbox.classList.add('active');
+        currentStep = 'FINAL_TXT_BEFORE_CHOICES';
+      } else {
+        showTLChoices();
+      }
+    }
+
+    function handleNewBranchChoice(choiceNum) {
+      if (isTransitioning || currentStep !== 'SHOW_NEW_BRANCH_CHOICES') return;
+      currentBranchPath = choiceNum;
+      newBranchChoices.classList.remove('active');
+
+      if (choiceNum === 1) {
+        pakornBranchCompleted = true;
+        recordMinigameOutcome(false);
+        setTimeout(() => {
+          setTextboxImage('1c5Pf5QLYaYLihT01uY-v5opfYctqx58g');
+          textbox.classList.add('active');
+          currentStep = 'TXT_NEW_BRANCH_1_1';
+        }, 300);
+      } else if (choiceNum === 2) {
+        setTimeout(() => {
+          setTextboxImage('1zvp5CM6rjIKL2DG6drOZ7X9cQw1RU51O');
+          textbox.classList.add('active');
+          currentStep = 'TXT_NEW_BRANCH_2_1';
+        }, 300);
+      }
+    }
+
+    /* มินิเกมจับผิดสายปลอมเสียง AI (ปกรณ์ - ฉบับดั้งเดิม 5 รอบ) */
+    const chatRoundsData = [
+      {
+        callerMsg: "ปกรณ์! มือถือแม่พัง นี่เบอร์ใหม่ รีบโอนเงินใช้จ่ายให้แม่ 50,000 ด่วน!",
+        choices: [
+          { text: "ใจเย็นครับหม่อมแม่ เกิดอะไรขึ้นครับ?", correct: true },
+          { text: "ได้ครับหม่อมแม่! ส่งเลขบัญชีมาเลยครับ", correct: false }
+        ]
+      },
+      {
+        callerMsg: "แม่มาซื้อของแต่โอนไม่ได้ โอนจ่ายบัญชีร้านค้าแทนให้แม่หน่อยนะปกรณ์!",
+        choices: [
+          { text: "ได้ครับหม่อมแม่! ส่งเลขบัญชีร้านค้ามาเลยครับ", correct: false },
+          { text: "โอนเข้าบัญชีคนอื่นไม่ปลอดภัย เดี๋ยวผมโอนเข้าบัญชีเลขาหม่อมแม่แทนครับ", correct: true }
+        ]
+      },
+      {
+        callerMsg: "วันนี้ระบบธนาคารแม่ล่ม! อย่าถามมากได้ไหมปกรณ์ รีบโอนมา!",
+        choices: [
+          { text: "เอ๊ะ... ไหนว่าวันนี้หม่อมแม่ไปสปาไม่ใช่หรือครับ?", correct: true },
+          { text: "ขอโทษครับหม่อมแม่ ผมจะรีบโอนเดี๋ยวนี้ครับ", correct: false }
+        ]
+      },
+      {
+        callerMsg: "ใช่ๆ แม่ทำกระเป๋าหายที่สปานี่แหละ! โอนมาจ่ายค่าสปาเร็วๆ สิ!",
+        choices: [
+          { text: "โธ่! งั้นผมรีบโอนเงินไปจ่ายค่าสปาให้หม่อมแม่เดี๋ยวนี้เลยครับ", correct: false },
+          { text: "สปานั่นเป็นกิจการของบ้านเราไม่ต้องใช้เงิน! แถมเสียงคุณกระตุกเหมือน AI!", correct: true }
+        ]
+      },
+      {
+        callerMsg: "แกพูดเรื่องอะไร! ฉันเป็นแม่แกนะ โอนมาเดี๋ยวนี้ปกรณ์!",
+        choices: [
+          { text: "หม่อมแม่ตัวจริงเรียกผมว่า 'น้องปกรณ์'! คุณคือ AI ตัวปลอม!", correct: true },
+          { text: "เพื่อความสบายใจ ผมโอนให้ครึ่งนึงก่อนก็ได้ครับ", correct: false }
+        ]
+      }
+    ];
+
+    function startChatBattleMinigame() {
+      forceResetTransitionState();
+      isBattleActive = true;
+      currentStep = 'BATTLE_ACTIVE';
+      resetIdleTimer();
+
+      battleHearts = 2;
+      battleHeart1.classList.remove('lost');
+      battleHeart2.classList.remove('lost');
+
+      currentChatRound = 0;
+      isWaitingNextRound = false;
+      chatFeedArea.innerHTML = '';
+      chatChoicesPanel.style.display = 'flex';
+
+      loadChatRound(currentChatRound);
+    }
+
+    function appendChatBubble(senderType, text) {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${senderType}`;
+      const senderLabel = senderType === 'caller' ? '📞 เบอร์ใหม่ 090 XXXXXX' : '💬 ปกรณ์';
+      bubble.innerHTML = `<span class="chat-sender-tag">${senderLabel}</span>${text}`;
+      chatFeedArea.appendChild(bubble);
+
+      const allBubbles = Array.from(chatFeedArea.children);
+      if (allBubbles.length > 4) {
+        const oldest = allBubbles[0];
+        oldest.style.opacity = '0';
+        oldest.style.transform = 'translateY(-15px) scale(0.9)';
+        setTimeout(() => {
+          if (oldest.parentNode) oldest.parentNode.removeChild(oldest);
+          updateFadingBubbleState();
+        }, 250);
+      } else {
+        updateFadingBubbleState();
+      }
+    }
+
+    function updateFadingBubbleState() {
+      const currentBubbles = Array.from(chatFeedArea.children);
+      currentBubbles.forEach((b, idx) => {
+        if (currentBubbles.length === 4 && idx === 0) {
+          b.classList.add('fading-old');
+        } else {
+          b.classList.remove('fading-old');
+        }
+      });
+    }
+
+    function loadChatRound(roundIdx) {
+      if (!isBattleActive) return;
+      isWaitingNextRound = false;
+
+      const data = chatRoundsData[roundIdx];
+      battleRoundNum.innerText = roundIdx + 1;
+
+      appendChatBubble('caller', data.callerMsg);
+
+      chatChoiceBtn0.innerText = data.choices[0].text;
+      chatChoiceBtn1.innerText = data.choices[1].text;
+      chatChoiceBtn0.disabled = false;
+      chatChoiceBtn1.disabled = false;
+
+      startRoundTimer();
+    }
+
+    function startRoundTimer() {
+      clearInterval(roundTimerInterval);
+      roundTimeLeft = MAX_ROUND_TIME;
+      battleTimerSec.innerText = Math.ceil(roundTimeLeft);
+      battleTimerFill.style.width = '100%';
+
+      roundTimerInterval = setInterval(() => {
+        if (!isBattleActive || isWaitingNextRound) {
+          clearInterval(roundTimerInterval);
+          return;
+        }
+
+        roundTimeLeft -= 0.1;
+        if (roundTimeLeft <= 0) {
+          roundTimeLeft = 0;
+          clearInterval(roundTimerInterval);
+          battleTimerSec.innerText = '0';
+          battleTimerFill.style.width = '0%';
+          handleBattleMistakePenalty(true);
+        } else {
+          battleTimerSec.innerText = Math.ceil(roundTimeLeft);
+          const percent = (roundTimeLeft / MAX_ROUND_TIME) * 100;
+          battleTimerFill.style.width = percent + '%';
+        }
+      }, 100);
+    }
+
+    function handleBattleMistakePenalty(isTimeout) {
+      isWaitingNextRound = true;
+      chatChoiceBtn0.disabled = true;
+      chatChoiceBtn1.disabled = true;
+
+      battleHearts--;
+      if (battleHearts === 1) {
+        battleHeart2.classList.add('lost');
+      } else if (battleHearts <= 0) {
+        battleHeart1.classList.add('lost');
+        battleHeart2.classList.add('lost');
+      }
+
+      battleHeartsPanel.classList.remove('shake-anim');
+      chatChoicesPanel.classList.remove('shake-anim');
+      void battleHeartsPanel.offsetWidth;
+      battleHeartsPanel.classList.add('shake-anim');
+      chatChoicesPanel.classList.add('shake-anim');
+
+      if (battleHearts <= 0) {
+        setTimeout(() => {
+          finishChatBattle(false);
+        }, 750);
+      } else {
+        if (isTimeout) {
+          appendChatBubble('caller', "มัวแต่อึ้งอะไรอยู่ปกรณ์! รีบตอบแม่มาสิ!");
+        }
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          isWaitingNextRound = false;
+          chatChoiceBtn0.disabled = false;
+          chatChoiceBtn1.disabled = false;
+          startRoundTimer();
+        }, 800);
+      }
+    }
+
+    function handleChatChoice(choiceIdx) {
+      if (!isBattleActive || isWaitingNextRound) return;
+      isWaitingNextRound = true;
+      clearInterval(roundTimerInterval);
+
+      chatChoiceBtn0.disabled = true;
+      chatChoiceBtn1.disabled = true;
+
+      const data = chatRoundsData[currentChatRound];
+      const selected = data.choices[choiceIdx];
+
+      appendChatBubble('player', selected.text);
+
+      if (!selected.correct) {
+        handleBattleMistakePenalty(false);
+        return;
+      }
+
+      currentChatRound++;
+      if (currentChatRound < chatRoundsData.length) {
+        setTimeout(() => {
+          loadChatRound(currentChatRound);
+        }, 750);
+      } else {
+        chatChoicesPanel.style.display = 'none';
+        battleFinishTimer = setTimeout(() => {
+          finishChatBattle(true);
+        }, 1200);
+      }
+    }
+
+    function finishChatBattle(isWin) {
+      isBattleActive = false;
+      clearInterval(roundTimerInterval);
+      clearTimeout(battleFinishTimer);
+      battleOverlay.classList.remove('active');
+      chatFeedArea.innerHTML = '';
+      pakornBranchCompleted = true;
+
+      if (isWin) {
+        recordMinigameOutcome(true);
+        triggerWhiteFlashTransition(() => {
+          sceneBattle.classList.remove('active');
+          if (selectedGender === 'male') {
+            sceneCutsceneMale.classList.add('active');
+          } else {
+            sceneCutsceneFemale.classList.add('active');
+          }
+          currentStep = 'CUTSCENE_READY';
+        });
+      } else {
+        recordMinigameOutcome(false);
+        triggerWhiteFlashTransition(() => {
+          sceneBattle.classList.remove('active');
+          sceneLeft2.classList.add('active');
+          setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
+          charPakorn.classList.add('active');
+
+          setTextboxImage('1AJHrpm0Qq1Muj4uTroYaDCAGDsDJRjUS');
+          textbox.classList.add('active');
+          currentStep = 'TXT_NEW_BRANCH_1_1';
+        });
+      }
+    }
+
+    // บันทึกผลชนะ/แพ้มินิเกม และคำนวณแถบความรู้เป็น 0% / 50% / 100%
+    function recordMinigameOutcome(isWin, silent = false) {
+      if (isWin) {
+        minigamesWon++;
+      } else {
+        minigamesLost++;
+      }
+
+      const prevScore = knowledgeScore;
+      if (minigamesWon === 0 && minigamesLost === 0) {
+        knowledgeScore = 0;
+      } else if (minigamesLost === 0) {
+        knowledgeScore = 100; // ชนะทุกมินิเกมที่เล่น -> 100%
+      } else if (minigamesWon === 0) {
+        knowledgeScore = 0;   // แพ้ทุกมินิเกมที่เล่น -> 0%
+      } else {
+        knowledgeScore = 50;  // ชนะบ้าง แพ้บ้าง -> 50%
+      }
+
+      if (silent) {
+        knowledgeBar.style.width = knowledgeScore + '%';
+        return;
+      }
+
+      const isIncrease = isWin && knowledgeScore >= prevScore;
+      clearTimeout(hudAutoHideTimer);
+      clearTimeout(hudBarAnimTimer);
+
+      hudHeader.classList.remove('glow-up', 'glow-down');
+      hudHeader.classList.add('expanded', isIncrease ? 'glow-up' : 'glow-down');
+
+      hudBarAnimTimer = setTimeout(() => {
+        knowledgeBar.style.width = knowledgeScore + '%';
+      }, 250);
+
+      hudAutoHideTimer = setTimeout(() => {
+        hudHeader.classList.remove('glow-up', 'glow-down');
+        if (!isHudPinned) {
+          hudHeader.classList.remove('expanded');
+          infoBtnWrapper.classList.remove('show-tip');
+        }
+      }, 2800);
+    }
+
+    // ทางเลือกแรกมีแค่ ซ้าย (ปกรณ์) กับ ขวา (ณริน)
+    function openScene6Choices() {
+      forceResetTransitionState();
+      btnLeft.style.display = 'block';
+      btnLeft.classList.remove('disabled');
+      btnRight.style.display = 'block';
+      btnRight.classList.toggle('disabled', narinRightLocked);
+      navButtons.classList.add('active');
+      currentStep = 'SCENE_6_BRANCH';
+      resetIdleTimer();
+    }
+
+    function handleLeftButtonClick(event) {
+      event.stopPropagation();
+      if (currentStep !== 'SCENE_6_BRANCH') return;
+      forceResetTransitionState();
+      isTransitioning = true;
+      resetIdleTimer();
+
+      navButtons.classList.remove('active');
+      scene6.classList.add('zoom-out-fade');
+
+      setTimeout(() => {
+        scene6.classList.remove('active');
+        scene6.classList.remove('zoom-out-fade');
+        sceneLeft1.classList.add('active');
+
+        btnTalk.classList.add('visible-disabled');
+
+        currentStep = 'LEFT_BRANCH_START';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 500);
+    }
+
+    function handleRightButtonClick(event) {
+      event.stopPropagation();
+      if (
+        currentStep !== 'SCENE_6_BRANCH' &&
+        currentStep !== 'POST_ENDING_DONE' &&
+        currentStep !== 'PAKORN_WIN_RIGHT_NAV'
+      ) return;
+      if (currentStep === 'SCENE_6_BRANCH' && narinRightLocked) return;
+
+      forceResetTransitionState();
+      isTransitioning = true;
+      resetIdleTimer();
+
+      const isFromPakornEnd1 = currentStep === 'POST_ENDING_DONE';
+      const isFromPakornWin = currentStep === 'PAKORN_WIN_RIGHT_NAV';
+      navButtons.classList.remove('active');
+
+      // เอาแสงสีขาวออก: ตอนกดปุ่มขวาของปกรณ์ไปฉากรวมบรรจบ
+      if (isFromPakornWin) {
+        sceneLeft2.classList.remove('active');
+        openConvergenceScene();
+      } else if (isFromPakornEnd1) {
+        sceneLeft2.classList.remove('active');
+        if (narinRightLocked) {
+          openConvergenceScene();
+        } else {
+          sceneRight1.classList.add('active');
+          setTextboxImage('1eIDca9iZQgH56miSMP81_vSpcdLDtkh1');
+          textbox.classList.add('active');
+          currentStep = 'TXT_RIGHT_2';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }
+      } else {
+        scene6.classList.add('zoom-out-fade');
+        setTimeout(() => {
+          scene6.classList.remove('active');
+          scene6.classList.remove('zoom-out-fade');
+          sceneRight1.classList.add('active');
+
+          currentStep = 'RIGHT_BRANCH_START';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }, 500);
+      }
+    }
+
+    // เอาแสงสีขาวออก: หลังกดปุ่มตรงกลางไปฉากรวมบรรจบ
+    function handleCenterButtonClick(event) {
+      event.stopPropagation();
+      if (isTransitioning || currentStep !== 'NARIN_WIN_CENTER_NAV') return;
+      forceResetTransitionState();
+      isTransitioning = true;
+      resetIdleTimer();
+
+      centerNavOverlay.classList.remove('active');
+      sceneNarinWinNext.classList.remove('active');
+      openConvergenceScene();
+    }
+
+    function openConvergenceScene() {
+      sceneConvergence.classList.add('active');
+      btnTalkConvergence.classList.add('visible-disabled');
+      currentStep = 'CONVERGENCE_STAGE';
+      forceResetTransitionState();
+      resetIdleTimer();
+    }
+
+    function handleTalkButtonClick(event) {
+      event.stopPropagation();
+      if (currentStep !== 'TALK_BTN_READY') return;
+      forceResetTransitionState();
+      isTransitioning = true;
+      resetIdleTimer();
+
+      btnTalk.classList.remove('interactive');
+      btnTalk.classList.remove('visible-disabled');
+      sceneLeft1.classList.remove('active');
+
+      setTimeout(() => {
+        sceneLeft2.classList.add('active');
+
+        setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
+        charPakorn.classList.add('active');
+
+        currentStep = 'LEFT_BRANCH_2_START';
+        forceResetTransitionState();
+        resetIdleTimer();
+      }, 450);
+    }
+
+    function handleHomeButtonClick(event) {
+      if (event) event.stopPropagation();
+
+      currentStep = 'SCENE_0';
+      selectedGender = '';
+      isTransitioning = false;
+      completedChoice1 = false;
+      completedChoice2 = false;
+      activeChoiceBranch = 0;
+      currentBranchPath = 0;
+      knowledgeScore = 0;
+      minigamesWon = 0;
+      minigamesLost = 0;
+      pakornBranchCompleted = false;
       isHudPinned = false;
       isBattleActive = false;
       battleHearts = 2;
