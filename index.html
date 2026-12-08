@@ -1960,6 +1960,7 @@
     <div id="scene-convergence" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1JH1X1Yk4-Y-D0dh6diCeqnoKPOLvE6hQ'); cursor: pointer;"></div>
     <div id="scene-metha" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1SdCt-A7_Gud8Q-mywJ0aAEbPfzR-sFOs');"></div>
     <div id="scene-metha-2" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1ypHxJ_gT3dSIi1fax243RaXlTbec9f2Z'); cursor: pointer;"></div>
+    <div id="scene-metha-preminigame1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc'); cursor: pointer;"></div>
 
     <!-- ฉากเพิ่มเติมตามเนื้อเรื่อง -->
     <div id="scene-end1" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1d09NSfEhvtgQNhvawJia8pnquEam6v9m'); cursor: pointer;"></div>
@@ -2411,6 +2412,7 @@
     const sceneConvergence = document.getElementById('scene-convergence');
     const sceneMetha = document.getElementById('scene-metha');
     const sceneMetha2 = document.getElementById('scene-metha-2');
+    const sceneMethaPreMinigame1 = document.getElementById('scene-metha-preminigame1');
 
     // Endings & Battle Scenes
     const sceneEnd1 = document.getElementById('scene-end1');
@@ -2519,6 +2521,15 @@
     function setMethaImage(urlOrId, centered = false) {
       charMetha.classList.toggle('center-pos', !!centered);
       setImageWithFallback(charMetha, urlOrId);
+    }
+
+    function hideMethaSmoothly() {
+      charMetha.classList.remove('active');
+      setTimeout(() => {
+        if (!charMetha.classList.contains('active')) {
+          charMetha.classList.remove('center-pos');
+        }
+      }, 460);
     }
 
     function toggleHudDropdown(event) {
@@ -2680,6 +2691,7 @@
       'https://lh3.googleusercontent.com/d/1eR-fpEoBn2y825SJ9pP84xuuHf20JBoY',
       'https://lh3.googleusercontent.com/d/1G7ZFXnwD74VjDvC2FQxYsUOEGCHCUbyV',
       'https://lh3.googleusercontent.com/d/1ItANqsFWWPIpbFtbQONK9ZQk67XvP3tZ',
+      'https://lh3.googleusercontent.com/d/1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc',
       'https://lh3.googleusercontent.com/d/1EJwpN6UALqCHhBlQi7oXiuGnl0vbcwwE',
       'https://lh3.googleusercontent.com/d/1re7iK6f7YxZz-VTiX1iXDAJKN9IfOt-3',
       'https://lh3.googleusercontent.com/d/13-utiPmI1bHKQB_-4vKfr7rJ8g6Er16X'
@@ -2706,7 +2718,7 @@
         currentStep !== 'PRIVACY_PRE_TUTORIAL_STAGE' &&
         currentStep !== 'PREGAME_WARNING_STAGE' &&
         currentStep !== 'PREGAME_COUNTDOWN_STAGE' &&
-        currentStep !== 'METHA_NEXT_SCENE_HOLD' &&
+        currentStep !== 'METHA_PRE_MINIGAME1_HOLD' &&
         !isBattleActive &&
         !isNarinMinigameActive &&
         !isPrivacyMinigameActive
@@ -2955,19 +2967,23 @@
       resetIdleTimer();
     });
 
+    // ฉากก่อนเข้ามินิเกมที่ 1 ของฝั่งเมธา (1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc)
+    sceneMethaPreMinigame1.addEventListener('click', () => {
+      if (isTransitioning || currentStep !== 'METHA_PRE_MINIGAME1_HOLD') return;
+      resetIdleTimer();
+    });
+
     function handleMethaChoice(choiceNum) {
       if (isTransitioning || currentStep !== 'SHOW_METHA_CHOICES') return;
       methaBranchChoices.classList.remove('active');
 
       if (choiceNum === 1) {
-        // เลือกตัวเลือกแรก: ไม่ได้แต้มความรู้ -> เจอตัวละคร 15B4y8fOmwR6CZuMY9rfeVl39OTd4jWAp พร้อมแถบ 1tNWqw6EhzONP3H_2VCB9f6udHZ3IKBaP
         setMethaImage('15B4y8fOmwR6CZuMY9rfeVl39OTd4jWAp', false);
         charMetha.classList.add('active');
         setTextboxImage('1tNWqw6EhzONP3H_2VCB9f6udHZ3IKBaP');
         textbox.classList.add('active');
         currentStep = 'TXT_METHA_CHOICE1_1';
       } else if (choiceNum === 2) {
-        // เลือกตัวเลือกที่ 2: ได้แต้มความรู้ -> ข้ามไปฉากตัวละคร 1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq พร้อมแถบ 1MwHqD_uVrDfqBkAD3nbHY2RE7LzufYj1 ทันที
         updateKnowledgeBar(25);
         setMethaImage('1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq', false);
         charMetha.classList.add('active');
@@ -3430,24 +3446,28 @@
         setTextboxImage('1MwHqD_uVrDfqBkAD3nbHY2RE7LzufYj1');
         currentStep = 'METHA_FINAL_HOLD';
       } else if (currentStep === 'METHA_FINAL_HOLD') {
-        // กดแถบ 1MwHqD_uVrDfqBkAD3nbHY2RE7LzufYj1 -> ไปฉากโล่ง 1ypHxJ_gT3dSIi1fax243RaXlTbec9f2Z
         textbox.classList.remove('active');
-        charMetha.classList.remove('active');
-        charMetha.classList.remove('center-pos');
+        hideMethaSmoothly();
         sceneMetha.classList.remove('active');
         sceneMetha2.classList.add('active');
         currentStep = 'METHA_SCENE2_EMPTY_TAP';
       } else if (currentStep === 'TXT_METHA_SCENE2_CHAR_TEXT') {
-        // กดจอ -> ตัวละครกับแถบหายไป แล้วขึ้นภาพ 1G7ZFXnwD74VjDvC2FQxYsUOEGCHCUbyV
         textbox.classList.remove('active');
-        charMetha.classList.remove('active');
-        charMetha.classList.remove('center-pos');
+        hideMethaSmoothly();
         setImageWithFallback(itemShowcaseImg, '1G7ZFXnwD74VjDvC2FQxYsUOEGCHCUbyV');
         itemReceiveOverlay.classList.add('active');
         currentStep = 'SHOW_METHA_ITEM_G7Z';
       } else if (currentStep === 'METHA_NEXT_SCENE_HOLD') {
-        // กดแถบ 1ItANqsFWWPIpbFtbQONK9ZQk67XvP3tZ ค้างตามขอบเขตที่กำหนดไว้
-        return;
+        isTransitioning = true;
+        textbox.classList.remove('active');
+        sceneMetha2.classList.remove('active');
+        sceneMethaPreMinigame1.classList.add('active');
+
+        setTimeout(() => {
+          currentStep = 'METHA_PRE_MINIGAME1_HOLD';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }, 450);
       }
       resetIdleTimer();
     }
@@ -4485,7 +4505,8 @@
         sceneNarinMinigame, sceneNarinGameover, scenePrivacyMinigame,
         sceneNarinWinMale, sceneNarinWinFemale, sceneNarinWinNext,
         sceneNarinSkill1, sceneNarinSkill2, sceneConvergence, sceneMetha, sceneMetha2,
-        sceneEnd1, scenePost1, scenePost2, sceneBattle, sceneCutsceneMale, sceneCutsceneFemale
+        sceneMethaPreMinigame1, sceneEnd1, scenePost1, scenePost2, sceneBattle,
+        sceneCutsceneMale, sceneCutsceneFemale
       ];
       allScenes.forEach(sc => {
         sc.classList.remove('active', 'zoom-out-fade', 'instant-change');
