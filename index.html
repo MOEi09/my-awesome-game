@@ -3013,6 +3013,33 @@
     const methaTimerText = document.getElementById('metha-timer-text');
     const methaFeedbackToast = document.getElementById('metha-feedback-toast');
 
+    // ตัวช่วยตรวจสอบการโหลดรูปภาพและผูก error handler
+    function preloadImageUrl(url, label = '') {
+      return new Promise((resolve) => {
+        if (!url) return resolve(false);
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => {
+          console.warn(`[Image failed to load] ${label || 'asset'}: ${url}`);
+          resolve(false);
+        };
+        img.src = url;
+      });
+    }
+
+    [
+      homeBtn, btnMale, btnFemale, charPakorn, charNarin, charMetha,
+      itemShowcaseImg, appIconAi, appIconChat, appIconSocial, appIconBrowser,
+      choiceBtn1, choiceBtn2, choiceBtn3, textboxImg,
+      navBtnLeft, navBtnRight, centerNavBtn, talkBtn,
+      alrAvatarPost, alrAvatarMenu, alrLightboxImg
+    ].forEach((imgEl) => {
+      if (!imgEl) return;
+      imgEl.addEventListener('error', () => {
+        console.warn(`[IMG error] id="${imgEl.id || imgEl.className}" src="${imgEl.src}"`);
+      });
+    });
+
     // =========================================================
     // ตัวแปรสถานะเกม
     // =========================================================
@@ -3082,7 +3109,7 @@
     let methaTimeLeft = 5.0;
     const METHA_TURN_DURATION = 5.0;
     let methaTimerInterval = null;
-    let methaActiveClouds = [null, null, null]; // { id, text, category: 'dont' | 'should' }
+    let methaActiveClouds = [null, null, null];
     let methaUsedStatementIds = new Set();
     let methaDraggingSlot = null;
     let methaDragPointerId = null;
@@ -3090,10 +3117,9 @@
     let methaDragOffsetY = 0;
     let methaIsLocked = false;
     let methaToastTimeout = null;
-    let methaEndChoiceState = null; // 'win_choice' หรือ 'lose_choice'
+    let methaEndChoiceState = null;
 
     const METHA_AI_STATEMENTS = [
-      // ไม่ควรบอก AI (ข้อมูลส่วนตัว / ข้อมูลละเอียดอ่อน)
       { id: 'd1', text: 'เลขบัตรประจำตัวประชาชน', category: 'dont' },
       { id: 'd2', text: 'รหัสผ่านและรหัส OTP', category: 'dont' },
       { id: 'd3', text: 'ที่อยู่บ้านและเบอร์โทรส่วนตัว', category: 'dont' },
@@ -3101,8 +3127,6 @@
       { id: 'd5', text: 'ข้อมูลสุขภาพหรือความลับครอบครัว', category: 'dont' },
       { id: 'd6', text: 'ตารางเวลาอยู่บ้านคนเดียว', category: 'dont' },
       { id: 'd7', text: 'รูปถ่ายบัตรหรือเอกสารสำคัญ', category: 'dont' },
-
-      // ควรบอก AI (บริบท / เป้าหมาย / เงื่อนไขการใช้งานที่ปลอดภัย)
       { id: 's1', text: 'หัวข้อหรือโจทย์ที่ต้องการให้ช่วย', category: 'should' },
       { id: 's2', text: 'ระดับชั้นหรือพื้นฐานความรู้ของเรา', category: 'should' },
       { id: 's3', text: 'รูปแบบคำตอบที่อยากได้ เช่น สรุป/ตัวอย่าง', category: 'should' },
@@ -3297,16 +3321,40 @@
     }
 
     // =========================================================
-    // ฟังก์ชันตัวช่วยเปลี่ยนฉาก
+    // ฟังก์ชันตัวช่วยเปลี่ยนฉาก (รวม sceneBg click ไว้ที่เดียว)
     // =========================================================
     function setBackgroundInstant(url) {
       sceneBg.classList.add('instant-change');
-      sceneBg.style.backgroundImage = `url('${url}')`;
+      sceneBg.style.backgroundImage = `url("${url}")`;
       sceneBg.classList.remove('zoom-out-fade');
       sceneBg.classList.add('active');
       void sceneBg.offsetWidth;
       sceneBg.classList.remove('instant-change');
+      preloadImageUrl(url, `scene:${currentScene}`);
     }
+
+    sceneBg.addEventListener('click', () => {
+      if (isTransitioning) return;
+      if (currentScene === 'start') {
+        SoundFX.tap();
+        goToGenderSelect();
+      } else if (currentScene === 'battle_outcome') {
+        SoundFX.tap();
+        const won = battleOutcomeType === 'win';
+        battleOutcomeType = null;
+        if (won) {
+          startDialogueSequence(18, 18, () => goToReturnPath());
+        } else {
+          startDialogueSequence(19, 19, () => goToReturnPath());
+        }
+      } else if (currentScene === 'metha_win_cutscene' && !isShowingChoices) {
+        SoundFX.tap();
+        showMethaEndChoices('win');
+      } else if (currentScene === 'metha_lose_cutscene' && !isShowingChoices) {
+        SoundFX.tap();
+        showMethaEndChoices('lose');
+      }
+    });
 
     function hideAllInteractiveUI() {
       clearIdleHint();
@@ -3353,7 +3401,8 @@
 
     function showTutorialScreen(bgUrl, onContinue) {
       clearIdleHint();
-      tutorialOverlay.style.backgroundImage = `url('${bgUrl}')`;
+      tutorialOverlay.style.backgroundImage = `url("${bgUrl}")`;
+      preloadImageUrl(bgUrl, 'tutorial');
       tutorialCallback = onContinue;
       tutorialOverlay.classList.add('active');
     }
@@ -3460,13 +3509,6 @@
       updateHomeButtonVisibility();
       setBackgroundInstant(ASSETS.startBg);
     }
-
-    sceneBg.addEventListener('click', () => {
-      if (currentScene === 'start' && !isTransitioning) {
-        SoundFX.tap();
-        goToGenderSelect();
-      }
-    });
 
     homeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3743,7 +3785,8 @@
       currentOpenApp = null;
       currentPopupState = null;
       popupScreen.classList.remove('active');
-      phoneScreenOverlay.style.backgroundImage = `url('${getSceneAsset('phoneBg')}')`;
+      phoneScreenOverlay.style.backgroundImage = `url("${getSceneAsset('phoneBg')}")`;
+      preloadImageUrl(getSceneAsset('phoneBg'), 'phoneBg');
       phoneScreenOverlay.classList.add('active');
       resetIdleHintTimer();
       phoneScreenOverlay.dataset.context = context;
@@ -3758,19 +3801,19 @@
       openedApps[appName] = true;
 
       if (appName === 'chat') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupChat}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupChat}")`;
         currentPopupState = 'chat';
         popupScreen.classList.add('active');
       } else if (appName === 'social') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupSocial}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupSocial}")`;
         currentPopupState = 'social';
         popupScreen.classList.add('active');
       } else if (appName === 'browser') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupBrowser}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupBrowser}")`;
         currentPopupState = 'browser';
         popupScreen.classList.add('active');
       } else if (appName === 'ai') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupAi1}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupAi1}")`;
         currentPopupState = 'ai_1';
         popupScreen.classList.add('active');
       }
@@ -3787,11 +3830,11 @@
       SoundFX.tap();
 
       if (currentPopupState === 'ai_1') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupAi2}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupAi2}")`;
         currentPopupState = 'ai_2';
         return;
       } else if (currentPopupState === 'ai_2') {
-        popupScreen.style.backgroundImage = `url('${ASSETS.popupAi3}')`;
+        popupScreen.style.backgroundImage = `url("${ASSETS.popupAi3}")`;
         currentPopupState = 'ai_3';
         return;
       }
@@ -3985,19 +4028,6 @@
       }
       resetIdleHintTimer();
     }
-
-    sceneBg.addEventListener('click', () => {
-      if (currentScene === 'battle_outcome' && !isTransitioning) {
-        SoundFX.tap();
-        const won = battleOutcomeType === 'win';
-        battleOutcomeType = null;
-        if (won) {
-          startDialogueSequence(18, 18, () => goToReturnPath());
-        } else {
-          startDialogueSequence(19, 19, () => goToReturnPath());
-        }
-      }
-    });
 
     // =========================================================
     // ฉากคุยกับณริน + มินิเกม 2 + มินิเกม 3
@@ -4811,17 +4841,6 @@
         ]);
       }
     }
-
-    sceneBg.addEventListener('click', () => {
-      if (isTransitioning) return;
-      if (currentScene === 'metha_win_cutscene' && !isShowingChoices) {
-        SoundFX.tap();
-        showMethaEndChoices('win');
-      } else if (currentScene === 'metha_lose_cutscene' && !isShowingChoices) {
-        SoundFX.tap();
-        showMethaEndChoices('lose');
-      }
-    });
 
     // =========================================================
     // ระบบตัวเลือกคำตอบ
