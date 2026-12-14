@@ -1778,7 +1778,6 @@
 
     /* =========================================================
        มินิเกม 4 (ฝั่งเมธา): แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (12 ข้อ)
-       อิงตำแหน่งภาพอ้างอิง 1920x1080
        ========================================================= */
     #metha-minigame-overlay {
       position: absolute;
@@ -1794,45 +1793,44 @@
       pointer-events: auto;
     }
 
-    /* กล่องหัวใจ 2 ดวง + เวลา 5 วินาที มุมขวาบนตามภาพอ้างอิง */
     .metha-status-panel {
       position: absolute;
-      top: 5.5%;
-      right: 3.5%;
-      width: 24.5%;
-      display: flex;
-      flex-direction: column;
-      gap: clamp(5px, 0.9vh, 9px);
-      background: rgba(15, 23, 42, 0.84);
+      top: 3%;
+      right: 2.5%;
+      width: clamp(190px, 23vw, 290px);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      padding: clamp(7px, 1.1vh, 11px) clamp(11px, 1.4vw, 16px);
-      border-radius: clamp(14px, 1.6vw, 20px);
       border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      padding: clamp(6px, 1vh, 10px) clamp(10px, 1.3vw, 16px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
       z-index: 96;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .metha-status-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       color: #ffffff;
-      font-size: clamp(11px, 1.25vw, 16px);
+      font-size: clamp(11px, 1.2vw, 15px);
       font-weight: 800;
     }
 
     .metha-hearts-row {
       display: flex;
       align-items: center;
-      gap: clamp(5px, 0.8vw, 9px);
+      gap: 6px;
     }
 
     .metha-timer-track {
       width: 100%;
-      height: clamp(6px, 0.95vh, 9px);
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
+      height: clamp(6px, 0.9vh, 8px);
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
       overflow: hidden;
     }
 
@@ -1840,226 +1838,198 @@
       width: 100%;
       height: 100%;
       background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      border-radius: 8px;
+      border-radius: 999px;
       transition: width 0.1s linear;
     }
 
-    /* โซนวางฝั่งซ้าย (ไม่ควรบอก AI) - พื้นที่กรอบสีม่วงซ้ายในภาพอ้างอิง */
-    .metha-drop-zone-left {
+    .metha-drop-zone-left,
+    .metha-drop-zone-right {
       position: absolute;
-      top: 39%;
-      left: 3.8%;
+      top: 15%;
+      bottom: 13%;
       width: 24.5%;
-      height: 41%;
-      border-radius: clamp(14px, 1.8vw, 22px);
-      border: 2.5px dashed rgba(244, 63, 94, 0.72);
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      border-radius: clamp(16px, 2vw, 26px);
+      padding: clamp(10px, 1.4vh, 16px);
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      padding: clamp(8px, 1.2vh, 14px);
+      align-items: center;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
-      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      z-index: 95;
+    }
+
+    .metha-drop-zone-left {
+      left: 2.5%;
+      background: rgba(127, 29, 29, 0.42);
+      border: 2.5px dashed rgba(248, 113, 113, 0.78);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .metha-drop-zone-right {
+      right: 2.5%;
+      background: rgba(6, 78, 59, 0.42);
+      border: 2.5px dashed rgba(52, 211, 153, 0.78);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
     .metha-drop-zone-left.drag-over,
     .metha-drop-zone-left.tap-ready {
-      background: rgba(244, 63, 94, 0.24);
+      background: rgba(185, 28, 28, 0.65);
       border-style: solid;
-      border-color: #fb7185;
+      border-color: #fca5a5;
       transform: scale(1.02);
-      box-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
-    }
-
-    /* โซนวางฝั่งขวา (บอก AI ได้) - พื้นที่กรอบสีม่วงขวาในภาพอ้างอิง */
-    .metha-drop-zone-right {
-      position: absolute;
-      top: 39%;
-      right: 3.8%;
-      width: 24.5%;
-      height: 41%;
-      border-radius: clamp(14px, 1.8vw, 22px);
-      border: 2.5px dashed rgba(52, 211, 153, 0.75);
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: clamp(8px, 1.2vh, 14px);
-      cursor: pointer;
-      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      z-index: 95;
+      box-shadow: 0 0 26px rgba(248, 113, 113, 0.7);
     }
 
     .metha-drop-zone-right.drag-over,
     .metha-drop-zone-right.tap-ready {
-      background: rgba(16, 185, 129, 0.24);
+      background: rgba(4, 120, 87, 0.65);
       border-style: solid;
-      border-color: #34d399;
+      border-color: #6ee7b7;
       transform: scale(1.02);
-      box-shadow: 0 0 24px rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.7);
     }
 
     .metha-zone-badge {
-      padding: clamp(4px, 0.7vh, 7px) clamp(10px, 1.3vw, 16px);
+      padding: clamp(5px, 0.9vh, 8px) clamp(10px, 1.4vw, 18px);
       border-radius: 999px;
-      font-size: clamp(11px, 1.28vw, 16.5px);
-      font-weight: 800;
+      font-size: clamp(12px, 1.4vw, 18px);
+      font-weight: 900;
       color: #ffffff;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
-    .metha-zone-badge.left-badge {
-      background: linear-gradient(135deg, #e11d48, #be123c);
+    .left-badge {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
     }
 
-    .metha-zone-badge.right-badge {
-      background: linear-gradient(135deg, #059669, #047857);
+    .right-badge {
+      background: linear-gradient(135deg, #10b981, #047857);
     }
 
     .metha-zone-center-hint {
-      font-size: clamp(10.5px, 1.15vw, 15px);
+      font-size: clamp(11px, 1.25vw, 15.5px);
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.85);
-      text-align: center;
-      line-height: 1.35;
-      pointer-events: none;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      line-height: 1.4;
     }
 
     .metha-zone-counter {
-      font-size: clamp(10px, 1.1vw, 14px);
+      font-size: clamp(11px, 1.2vw, 15px);
       font-weight: 800;
-      color: #e2e8f0;
+      color: #f8fafc;
       background: rgba(15, 23, 42, 0.75);
-      padding: 3px 12px;
+      padding: 4px 12px;
       border-radius: 999px;
-      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    /* ฟองความคิดมินิมอล 3 จุดตรงกลางตามตำแหน่งสีม่วงในภาพอ้างอิง */
+    /* ฟองความคิดมินิมอล 3 จุดตรงกลาง */
     .metha-thought-bubble {
       position: absolute;
-      transform: translate(-50%, -50%);
-      width: clamp(148px, 18.2vw, 248px);
-      min-height: clamp(48px, 7.6vh, 76px);
-      background: rgba(255, 255, 255, 0.96);
+      width: clamp(150px, 21vw, 285px);
+      min-height: clamp(54px, 9.5vh, 88px);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       color: #0f172a;
-      border: 2px solid rgba(203, 213, 225, 0.95);
+      border: 2.5px solid #cbd5e1;
       border-radius: 999px;
-      padding: clamp(7px, 1.05vh, 12px) clamp(12px, 1.4vw, 18px);
-      font-size: clamp(10.5px, 1.18vw, 15.5px);
-      font-weight: 700;
-      line-height: 1.28;
+      padding: clamp(8px, 1.1vh, 13px) clamp(14px, 1.6vw, 22px);
+      font-size: clamp(11px, 1.25vw, 16.5px);
+      font-weight: 800;
+      line-height: 1.3;
       text-align: center;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28), inset 0 2px 5px rgba(255, 255, 255, 1);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.95);
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
-      z-index: 96;
-      animation: bubblePopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 95;
     }
 
-    /* เม็ดฟองความคิดเล็กๆ 2 เม็ดด้านล่างฟองใหญ่ ให้ดูเป็นฟองความคิดมินิมอล */
-    .metha-thought-bubble::before {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 26%;
-      width: clamp(9px, 1vw, 13px);
-      height: clamp(9px, 1vw, 13px);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1.5px solid rgba(203, 213, 225, 0.95);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
-      pointer-events: none;
-    }
-
+    .metha-thought-bubble::before,
     .metha-thought-bubble::after {
       content: '';
       position: absolute;
-      bottom: -14px;
-      left: 21%;
-      width: clamp(5px, 0.6vw, 8px);
-      height: clamp(5px, 0.6vw, 8px);
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(203, 213, 225, 0.9);
       pointer-events: none;
     }
 
-    /* ตำแหน่ง 3 ฟองความคิดตรงกลางตามช่องสีม่วงในภาพอ้างอิง */
+    .metha-thought-bubble::before {
+      width: clamp(10px, 1.1vw, 14px);
+      height: clamp(10px, 1.1vw, 14px);
+      bottom: -9px;
+      left: 24%;
+    }
+
+    .metha-thought-bubble::after {
+      width: clamp(6px, 0.7vw, 9px);
+      height: clamp(6px, 0.7vw, 9px);
+      bottom: -16px;
+      left: 19%;
+    }
+
+    /* ตำแหน่งฟองความคิดทั้ง 3 จุดตรงกลาง */
     #metha-bubble-0 {
-      top: 17.5%;
-      left: 38.5%;
+      top: 19%;
+      left: 50%;
+      transform: translateX(-50%);
     }
 
     #metha-bubble-1 {
-      top: 15.5%;
-      left: 59.5%;
+      top: 41%;
+      left: 38.5%;
+      transform: translateX(-50%);
     }
 
     #metha-bubble-2 {
-      top: 32.5%;
-      left: 44.5%;
+      top: 41%;
+      left: 61.5%;
+      transform: translateX(-50%);
     }
 
     .metha-thought-bubble:hover {
-      transform: translate(-50%, -50%) scale(1.05);
-      border-color: #a855f7;
-      box-shadow: 0 12px 28px rgba(168, 85, 247, 0.4);
+      border-color: #ec4899;
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.5);
     }
 
     .metha-thought-bubble.selected {
-      transform: translate(-50%, -50%) scale(1.08);
       border-color: #ec4899;
       background: #fdf2f8;
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.35), 0 12px 28px rgba(236, 72, 153, 0.5);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.45), 0 12px 28px rgba(236, 72, 153, 0.65);
     }
 
     .metha-thought-bubble.dragging {
-      opacity: 0.55;
-      cursor: grabbing;
+      opacity: 0.5;
     }
 
     .metha-thought-bubble.hidden-slot {
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.8);
     }
 
     .metha-helper-banner {
       position: absolute;
-      bottom: 4.5%;
+      bottom: 3%;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.86);
       color: #f8fafc;
-      padding: clamp(5px, 0.9vh, 9px) clamp(14px, 2vw, 24px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: clamp(10.5px, 1.18vw, 15px);
+      padding: clamp(5px, 0.9vh, 8px) clamp(14px, 2vw, 24px);
+      font-size: clamp(11px, 1.2vw, 15px);
       font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
       z-index: 95;
-    }
-
-    /* จอดำหลังจบมินิเกมเมธา (ทั้งชนะและแพ้) */
-    #scene-metha-minigame1-end-black {
-      background-color: #000000;
+      pointer-events: none;
     }
 
     /* =========================================================
@@ -2155,246 +2125,177 @@
   <!-- หน้าจอแจ้งเตือนให้หมุนมือถือเป็นแนวนอน -->
   <div id="rotate-warning">
     <div class="rotate-icon">📱</div>
-    <p>กรุณาหมุนหน้าจอมือถือเป็น<strong>แนวนอน</strong><br>เพื่อประสบการณ์การเล่นที่สมบูรณ์</p>
+    <p>กรุณาหมุนอุปกรณ์ของคุณเป็น<strong>แนวนอน (Landscape)</strong><br>เพื่อประสบการณ์การเล่นที่ดีที่สุด</p>
   </div>
 
   <div id="game-container">
 
-    <!-- แถบ HUD วัดความรู้ -->
-    <div id="hud-header" class="hud-header" onclick="event.stopPropagation()">
-      <div class="hud-icon">📖</div>
+    <!-- ปุ่ม Home ด้านบนซ้าย -->
+    <img id="home-btn" class="home-btn" src="https://lh3.googleusercontent.com/d/1J-8k-z1Z7zH25zO6O00bJ6341kV5n7jF" alt="Home">
+
+    <!-- ข้อความ ( แตะ ) ลางๆ กลางจอ -->
+    <div id="center-tap-hint" class="center-tap-hint">( แตะ )</div>
+
+    <!-- เลเยอร์แสงสีขาวสลับฉาก -->
+    <div id="white-flash" class="white-flash-layer"></div>
+
+    <!-- ฉากคั่น & แนะนำวิธีเล่นก่อนเริ่มมินิเกม -->
+    <div id="tutorial-overlay" class="tutorial-overlay"></div>
+
+    <!-- จอดำเตือนหัวใจ 2 ดวง & นับถอยหลังก่อนเริ่มมินิเกม -->
+    <div id="pregame-black-screen" class="pregame-black-screen">
+      <div id="warning-content-box" class="warning-content-box">
+        <div class="warning-hearts-row">
+          <span>❤️</span>
+          <span>❤️</span>
+        </div>
+        <div class="white-red-glow-text warning-title-text">มีโอกาสพลาดได้แค่ 2 ครั้งเท่านั้น</div>
+      </div>
+      <div id="tap-to-start-blink" class="tap-to-start-blink">( แตะหน้าจอเพื่อเริ่ม )</div>
+      <div id="countdown-number" class="countdown-number">3</div>
+    </div>
+
+    <!-- =========================================================
+         แถบ HUD วัดความรู้สไตล์ iPhone (ซ่อนขึ้นด้านบนเมื่อเริ่มเกม)
+         ========================================================= -->
+    <div id="hud-header" class="hud-header">
+      <span class="hud-icon">💡</span>
       <div class="progress-bar-container">
         <div id="knowledge-bar" class="progress-bar-fill"></div>
       </div>
-      <div id="info-btn-wrapper" class="info-btn-wrapper" onclick="toggleTooltip(event)">
-        <div class="info-btn">!</div>
-        <div class="tooltip">แก้ปัญหาภายในเกมได้ แถบวัดความรู้จะขยับขึ้น</div>
+      <div id="info-btn-wrapper" class="info-btn-wrapper">
+        <div class="info-btn" title="ข้อมูล">i</div>
+        <div class="tooltip">
+          แถบวัดความเข้าใจและทักษะการรู้เท่าทันภัยออนไลน์ของคุณ
+        </div>
       </div>
-      <div id="hud-pull-tab" class="hud-pull-tab" title="ตรวจสอบแถบความรู้" onclick="toggleHudDropdown(event)">
+
+      <div id="hud-pull-tab" class="hud-pull-tab" title="ดึงแถบวัดความรู้ขึ้น/ลง">
         <svg viewBox="0 0 24 24">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       </div>
     </div>
 
-    <!-- ปุ่ม Home กลับหน้าหลัก -->
-    <img id="btn-home" class="home-btn" src="https://lh3.googleusercontent.com/d/14c-gOWytS0Wvy_smrsTLus4esDrhOVcj" alt="หน้าแรก" onclick="handleHomeButtonClick(event)">
+    <!-- เลเยอร์พื้นหลัง -->
+    <div id="bg-layer-1" class="scene-bg active" style="background-image: url('https://lh3.googleusercontent.com/d/14vI4c5X60B7aC3J4A2C2M8M9gW54mG8i');"></div>
+    <div id="bg-layer-2" class="scene-bg"></div>
 
-    <!-- ข้อความ ( แตะ ) ลางๆ กลางจอเมื่อค้างเกิน 4 วินาที -->
-    <div id="center-tap-hint" class="center-tap-hint">( แตะ )</div>
+    <!-- เลเยอร์ตัวละคร ปกรณ์ ณริน และ เมธา -->
+    <img id="char-pakorn" class="character-pakorn" src="https://lh3.googleusercontent.com/d/1Z83-j3M23Q0C1E2f4i7L9q1qV864rH_e" alt="ปกรณ์">
+    <img id="char-narin" class="character-narin" src="https://lh3.googleusercontent.com/d/1x61-G8z771R3P7e8D1j4S81wE556vH2a" alt="ณริน">
+    <img id="char-metha" class="character-metha" src="https://lh3.googleusercontent.com/d/1c6x09W3s_R7D9Z8f0284L76X403xM61P" alt="เมธา">
 
-    <!-- เลเยอร์แสงสีขาวสลับฉาก -->
-    <div id="white-flash" class="white-flash-layer"></div>
-
-    <!-- ฉากคั่น & หน้าจอแนะนำวิธีเล่นก่อนเริ่มมินิเกม -->
-    <div id="pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1X2-OMpGqgU4ZTfjQSFmF2Ej50RLXRYml');" onclick="handlePreTutorialClick(event)"></div>
-    <div id="tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1kglHihqUsYYNJn4YsHWcyoYSXlNcO8ns');" onclick="handleTutorialClick(event)"></div>
-    <div id="narin-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1V5U8cM-iNRu6ZRtoOhukvToi5L28w2W5');" onclick="handleNarinPreTutorialClick(event)"></div>
-    <div id="privacy-pre-tutorial-overlay" class="tutorial-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1S0gX8r-u1MkMqq_x387Kjo6TMpaL6Xs1');" onclick="handlePrivacyPreTutorialClick(event)"></div>
-
-    <!-- จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม! -->
-    <div id="pregame-black-screen" class="pregame-black-screen" onclick="handlePregameBlackClick(event)">
-      <div id="warning-content-box" class="warning-content-box">
-        <div class="warning-hearts-row">
-          <span>❤️</span>
-          <span>❤️</span>
-        </div>
-        <div class="white-red-glow-text warning-title-text">มีโอกาสผิดแค่ 2 ครั้งเท่านั้น</div>
-      </div>
-      <div id="tap-to-start-blink" class="tap-to-start-blink">แตะเพื่อเริ่ม</div>
-      <div id="countdown-num" class="countdown-number">3</div>
-    </div>
-<!-- =========================================================
-         ฉากที่ 1-3: ปก, เลือกเพศ, ฉากรวมหมู่บ้าน
-         ========================================================= -->
-    <div id="scene-cover" class="scene-bg active" style="background-image: url('https://lh3.googleusercontent.com/d/16tM9Z4fU48_X-R-Q1o1-Q5K5n5tB-o-e'); cursor: pointer;" onclick="handleCoverClick()"></div>
-
-    <div id="scene-gender" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/14yN9M62K2L9842X-e1C5W5-Q-w1J-0-k');">
-      <div id="gender-buttons" class="gender-select-container">
-        <div class="gender-select-wrapper">
-          <img src="https://lh3.googleusercontent.com/d/1eJ_P2X8l6X7U2oW5eL9z6sC4k6G-Y2W3" alt="เพศชาย" class="gender-btn" onclick="selectGender('male')">
-        </div>
-        <div class="gender-select-wrapper">
-          <img src="https://lh3.googleusercontent.com/d/140X3R9G8o4K-H3d2T1S9F8P6R1g4X7c2" alt="เพศหญิง" class="gender-btn" onclick="selectGender('female')">
-        </div>
-      </div>
-    </div>
-
-    <div id="scene-village-group" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1uC7C_q6uR5b09W5p0oE8-L1C9w7H2l7U');" onclick="handleVillageClick()"></div>
-
-    <!-- =========================================================
-         ฉากโซนที่ 1: ปกรณ์ (Pakorn)
-         ========================================================= -->
-    <div id="scene-pakorn-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/18a8mB_Q8W9e-Y2I2P-k4M9F6D8x0R9g5');">
-      <img id="pakorn-char" class="character-pakorn" src="https://lh3.googleusercontent.com/d/1f89W_9A4l1L0p5W7Z4C-D3E6U1W9S7T2" alt="ปกรณ์">
-      <img id="btn-talk-pakorn" class="talk-btn" src="https://lh3.googleusercontent.com/d/1wB9K-P1G2l5O3E4H-Z8F2L5V3K7L2Q6K" alt="พูดคุย" onclick="handleTalkPakornClick(event)">
-      <div id="nav-pakorn-scene" class="nav-buttons-container">
-        <div class="nav-btn-slot">
-          <img id="btn-left-pakorn" src="https://lh3.googleusercontent.com/d/13A1P5M8c3I-X0J2H-X4Z6W0C2T3O5Z9E" alt="ไปทางซ้าย" class="nav-btn disabled" onclick="goLeftFromPakorn(event)">
-        </div>
-        <div class="nav-btn-slot">
-          <img id="btn-right-pakorn" src="https://lh3.googleusercontent.com/d/18K2E9E7S6C2Y4V0I-G9V2P9T3J6V9Y5O" alt="ไปทางขวา" class="nav-btn disabled" onclick="goRightFromPakorn(event)">
-        </div>
-      </div>
-    </div>
-
-    <div id="scene-pakorn-battle-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/13B8N5L9K2Z3X1F-Y4G5L9U4Q1W4B6Z1M');"></div>
-    <div id="scene-pakorn-win-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/18Z7C2V6I-P0S4B-Q3W9C7G0K8S9G0T6A');"></div>
-    <div id="scene-pakorn-lose-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19L8N3F4E7K-A5Z-M9U8V6S1C5N9H4B3A');"></div>
-
-    <div id="item-receive-overlay" class="item-receive-overlay" onclick="handleItemReceiveClick(event)">
+    <!-- เลเยอร์แสดงภาพไอเทมกลางจอ -->
+    <div id="item-receive-overlay" class="item-receive-overlay">
       <div class="item-glow-aura"></div>
-      <img id="item-showcase-img" class="item-showcase-img" src="https://lh3.googleusercontent.com/d/1eC5G4G5S-C3W7A1T3C5X7D9J8W4P4V8U" alt="ไอเทมได้รับ">
+      <img id="item-showcase-img" class="item-showcase-img" src="" alt="ไอเทม">
     </div>
 
-    <!-- =========================================================
-         ฉากโซนที่ 2: ณริน (Narin)
-         ========================================================= -->
-    <div id="scene-narin-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1k9p1fX6vJ0fG0R3U9Y-C8k1N1l2B8X8D');">
-      <img id="narin-char" class="character-narin" src="https://lh3.googleusercontent.com/d/1D-k7jH1q9w5R9H5M3C-Y5B1K8S9D3E6I" alt="ณริน">
-      <img id="btn-talk-narin" class="talk-btn" src="https://lh3.googleusercontent.com/d/1wB9K-P1G2l5O3E4H-Z8F2L5V3K7L2Q6K" alt="พูดคุย" onclick="handleTalkNarinClick(event)">
-      <div id="nav-narin-scene" class="nav-buttons-container">
-        <div class="nav-btn-slot">
-          <img id="btn-left-narin" src="https://lh3.googleusercontent.com/d/13A1P5M8c3I-X0J2H-X4Z6W0C2T3O5Z9E" alt="ไปทางซ้าย" class="nav-btn disabled" onclick="goLeftFromNarin(event)">
-        </div>
-        <div class="nav-btn-slot">
-          <img id="btn-right-narin" src="https://lh3.googleusercontent.com/d/18K2E9E7S6C2Y4V0I-G9V2P9T3J6V9Y5O" alt="ไปทางขวา" class="nav-btn disabled" onclick="goRightFromNarin(event)">
-        </div>
+    <!-- เลเยอร์จอมือถือทับฉาก -->
+    <div id="phone-screen-overlay" class="phone-screen-overlay">
+      <div id="app-icons-grid" class="app-icons-grid">
+        <img id="icon-app-1" class="app-icon" src="https://lh3.googleusercontent.com/d/1b1X2P7l0U4J927G993lK6P_4rV62vN1y" alt="App 1">
+        <img id="icon-app-2" class="app-icon" src="https://lh3.googleusercontent.com/d/15q5eG7n8K2R1H34Z949yT2v0uX35hK2j" alt="App 2">
+        <img id="icon-app-3" class="app-icon" src="https://lh3.googleusercontent.com/d/1L7211t7F02N1V2A9_8V_H89J6_eN4vP8" alt="App 3">
+        <img id="icon-app-4" class="app-icon" src="https://lh3.googleusercontent.com/d/1a5V7N8L1x9F5K2w498U2M4_aR23xW94d" alt="App 4">
       </div>
     </div>
 
-    <div id="scene-narin-minigame-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1aW9H2T8R-Y3E5N7X8D-I3J2S0V4M3Q4K');"></div>
-    <div id="scene-narin-minigame2-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1bU6Q2N5J4V-G4D0J4L0O1P0U3E8I7P4J');"></div>
-    <div id="scene-narin-win-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1H6s0B1V4C-P1N4W2M1D-V7X4E1F9R3M0S');"></div>
-    <div id="scene-narin-lose-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/19T3Y2E6H-E1Z3H5T7U2G9K5Z2M4S1D8R');"></div>
+    <!-- เลเยอร์จอน้อย Pop-up -->
+    <div id="popup-screen" class="popup-screen"></div>
 
-    <!-- =========================================================
-         ฉากโซนที่ 3: ฉากคั่น 2 ฝั่ง (ชาย/หญิง) และ ฉากรวม 3 คน + เมธา
-         ========================================================= -->
-    <div id="scene-pre-convergence-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/16l1W0X9S2E-P7C5F6V-H1N4M5S1K0I1C');">
-      <div id="nav-pre-convergence" class="center-nav-overlay">
-        <img id="btn-center-pre-conv" src="https://lh3.googleusercontent.com/d/14J7E6W5D-R2Z1M3S-Z2W8L7Q0D8A4M8E" alt="ไปต่อ" class="nav-btn disabled" onclick="goForwardFromPreConvergence(event)">
-      </div>
-    </div>
-
-    <div id="scene-convergence-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1Y4C-R6K1E4V6Y4K8F-N1M6W7T6U9W0H1');">
-      <img id="btn-talk-convergence" class="talk-btn talk-btn-convergence" src="https://lh3.googleusercontent.com/d/1wB9K-P1G2l5O3E4H-Z8F2L5V3K7L2Q6K" alt="พูดคุย" onclick="handleTalkConvergenceClick(event)">
+    <!-- กลุ่มปุ่มตัวเลือก -->
+    <div id="choice-group-container" class="choice-group-container">
+      <img id="choice-btn-1" class="choice-btn-item" src="" alt="ตัวเลือก 1">
+      <img id="choice-btn-2" class="choice-btn-item" src="" alt="ตัวเลือก 2">
+      <img id="choice-btn-3" class="choice-btn-item" src="" alt="ตัวเลือก 3">
     </div>
 
     <!-- =========================================================
-         ฉากโซนที่ 4: เมธา (Metha)
-         ========================================================= -->
-    <div id="scene-metha-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/17d5K1P6Z9I-L3J1B9A-F2K1J6D5G1O3P');">
-      <img id="metha-char" class="character-metha center-pos" src="https://lh3.googleusercontent.com/d/1A9F8S-T6K2L4D9J-Z8V5K2P3Q1I7D3X1" alt="เมธา">
-    </div>
-
-    <!-- ฉากคั่นแยกชาย / หญิง ก่อนเข้าสู่มินิเกมเมธา (ใช้คนละไฟล์ภาพกัน) -->
-    <div id="scene-metha-split-male" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1mB9N4T3X0W-F7S1R-K6C4E8V3A0Q7Y8O');" onclick="handleMethaSplitClick(event)"></div>
-    <div id="scene-metha-split-female" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1uC7P6E5Q3V-F7M9I8S-G0U8X0E9S3G1F');" onclick="handleMethaSplitClick(event)"></div>
-
-    <!-- พื้นหลังมินิเกมเมธา -->
-    <div id="scene-metha-minigame1-bg" class="scene-bg" style="background-image: url('https://lh3.googleusercontent.com/d/1O8G5M-T2C1U4W6Y9I-P7V3F1G8K4E2X7');"></div>
-
-    <!-- จอดำตอนจบมินิเกมเมธา (ทั้งชนะและแพ้) -->
-    <div id="scene-metha-minigame1-end-black" class="scene-bg"></div>
-
-    <!-- =========================================================
-         หน้าจอมือถือ, Pop-up, ตัวเลือก, กล่องข้อความ
-         ========================================================= -->
-    <div id="phone-overlay" class="phone-screen-overlay" style="background-image: url('https://lh3.googleusercontent.com/d/1P7U4Y8W3K-H9X3Z5F6J-T2S6G1B5R2E4');">
-      <div class="app-icons-grid">
-        <img src="https://lh3.googleusercontent.com/d/1V3J1K5O6M-N0U4X6C1G-W5Q2R0M9D5J8" alt="App 1" class="app-icon" onclick="openApp('1c744-fT6t_m_d6F-iP9T7b5v2F8A2k0h', 1)">
-        <img src="https://lh3.googleusercontent.com/d/1f2B3N9C8X-L6A1V0R9F-D7S3X1Y5H8C4" alt="App 2" class="app-icon" onclick="openApp('1g8K0l2N3W-J7M9B5H2V-S4F1P8U3X6C9', 2)">
-        <img src="https://lh3.googleusercontent.com/d/13D4J8P2W-C9Q5X7S1B-N6G2V0M4L7F3" alt="App 3" class="app-icon" onclick="openApp('1o6M8A4C7X-H9Z5F2B0S-R1N4D6L8K3P5', 3)">
-        <img src="https://lh3.googleusercontent.com/d/19T2Q7L3R-F5Z0C8P4V-J1M9K6S3D7G2" alt="App 4" class="app-icon" onclick="openApp('1E8H2K6F9N-D4M7B1Q5S-X0W3V8G4T2R6', 4)">
-        <img src="https://lh3.googleusercontent.com/d/11J6V8F2Z-G7K3D9R4M-P5C2N0W8H6X1" alt="App 5" class="app-icon" onclick="openApp('1j1F7M3C5B-N8P4K2D9R-Q6V0T8G1S5L3', 5)">
-        <img src="https://lh3.googleusercontent.com/d/15H9S3M1G-B8C4F7R2K-X6N0V9P3D5J8" alt="App 6" class="app-icon" onclick="openApp('1C9G5B7V1R-H3N6L8S0D-W2F4M9K7X1P5', 6)">
-      </div>
-    </div>
-
-    <div id="popup-overlay" class="popup-screen" onclick="handlePopupClick(event)"></div>
-
-    <div id="choice-group" class="choice-group-container">
-      <img id="choice-1" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1m2P8X4S9J-B1N7F5H0K-R6G3V2D8L4C9" alt="ตัวเลือก 1" onclick="handleChoiceSelect(1, event)">
-      <img id="choice-2" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1Z0V7D3N8K-Q4F9M2P6G-C5H1S8L3B7X4" alt="ตัวเลือก 2" onclick="handleChoiceSelect(2, event)">
-      <img id="choice-3" class="choice-btn-item" src="https://lh3.googleusercontent.com/d/1s5F9K2G7N-M3B8C4R1V-P6D0H2W7L9J3" alt="ตัวเลือก 3" onclick="handleChoiceSelect(3, event)">
-    </div>
-
-    <div id="textbox" class="textbox-container" onclick="handleTextboxClick(event)">
-      <img id="textbox-img" class="textbox-img" src="https://lh3.googleusercontent.com/d/1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6" alt="กล่องข้อความ">
-    </div>
-
-    <!-- =========================================================
-         UI มินิเกมที่ 1: จับผิดสายปลอมเสียง AI
+         มินิเกม 1: จับผิดสายปลอมเสียง AI
          ========================================================= -->
     <div id="battle-overlay">
       <div id="chat-feed-area" class="chat-feed-area"></div>
+
       <div id="battle-hearts-panel" class="battle-hearts-panel">
-        <span id="battle-heart-1" class="battle-heart-icon">❤️</span>
-        <span id="battle-heart-2" class="battle-heart-icon">❤️</span>
+        <span id="heart-1" class="battle-heart-icon">❤️</span>
+        <span id="heart-2" class="battle-heart-icon">❤️</span>
       </div>
-      <div class="chat-choices-panel">
+
+      <div id="chat-choices-panel" class="chat-choices-panel">
         <div class="turn-timer-wrapper">
           <div class="turn-timer-header">
-            <span id="turn-counter-text">รอบที่ 1 / 4</span>
-            <span id="turn-timer-text">⏱ 10.0s</span>
+            <span>⏱️ เวลาตอบสนอง</span>
+            <span id="turn-timer-text">10.0s</span>
           </div>
           <div class="turn-timer-track">
             <div id="turn-timer-fill" class="turn-timer-fill"></div>
           </div>
         </div>
-        <button id="chat-choice-1" class="chat-choice-btn" onclick="selectBattleChoice(0)"></button>
-        <button id="chat-choice-2" class="chat-choice-btn" onclick="selectBattleChoice(1)"></button>
-        <button id="chat-choice-3" class="chat-choice-btn" onclick="selectBattleChoice(2)"></button>
+        <button id="chat-choice-0" class="chat-choice-btn"></button>
+        <button id="chat-choice-1" class="chat-choice-btn"></button>
+        <button id="chat-choice-2" class="chat-choice-btn"></button>
       </div>
     </div>
 
     <!-- =========================================================
-         UI มินิเกมที่ 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
+         มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
          ========================================================= -->
     <div id="narin-minigame-overlay">
       <div id="narin-hearts-panel" class="narin-hearts-panel">
         <span id="narin-heart-1" class="battle-heart-icon">❤️</span>
         <span id="narin-heart-2" class="battle-heart-icon">❤️</span>
       </div>
+
       <div class="narin-cards-pool-wrapper">
-        <div class="narin-pool-hint">ลากการ์ดไปวางเรียงลำดับ 1 - 4 (หรือแตะเลือก)</div>
-        <div id="narin-cards-pool" class="narin-cards-list"></div>
+        <div class="narin-pool-hint">👆 ลากการ์ดไปวางเรียงลำดับในมือถือ</div>
+        <div id="narin-cards-list" class="narin-cards-list"></div>
       </div>
+
       <div class="narin-phone-panel">
-        <div class="narin-phone-header">ลำดับสิ่งที่ควรทำเมื่อถูกตัดต่อ</div>
-        <div class="narin-slots-container">
-          <div class="narin-drop-slot" data-slot="0" onclick="handleSlotClick(0)" ondragover="handleSlotDragOver(event)" ondragleave="handleSlotDragLeave(event)" ondrop="handleSlotDrop(event, 0)">
+        <div class="narin-phone-header">📋 ลำดับสิ่งที่ณรินต้องทำ</div>
+        <div id="narin-slots-container" class="narin-slots-container">
+          <div class="narin-drop-slot" data-slot="0">
             <span class="slot-step-badge">1</span>
-            <div class="slot-card-holder" id="narin-slot-0"><span class="slot-placeholder-text">ลากลำดับที่ 1 มาวางที่นี่</span></div>
+            <div class="slot-card-holder">
+              <span class="slot-placeholder-text">ลากการ์ดขั้นตอนที่ 1 มาวางที่นี่</span>
+            </div>
           </div>
-          <div class="narin-drop-slot" data-slot="1" onclick="handleSlotClick(1)" ondragover="handleSlotDragOver(event)" ondragleave="handleSlotDragLeave(event)" ondrop="handleSlotDrop(event, 1)">
+          <div class="narin-drop-slot" data-slot="1">
             <span class="slot-step-badge">2</span>
-            <div class="slot-card-holder" id="narin-slot-1"><span class="slot-placeholder-text">ลากลำดับที่ 2 มาวางที่นี่</span></div>
+            <div class="slot-card-holder">
+              <span class="slot-placeholder-text">ลากการ์ดขั้นตอนที่ 2 มาวางที่นี่</span>
+            </div>
           </div>
-          <div class="narin-drop-slot" data-slot="2" onclick="handleSlotClick(2)" ondragover="handleSlotDragOver(event)" ondragleave="handleSlotDragLeave(event)" ondrop="handleSlotDrop(event, 2)">
+          <div class="narin-drop-slot" data-slot="2">
             <span class="slot-step-badge">3</span>
-            <div class="slot-card-holder" id="narin-slot-2"><span class="slot-placeholder-text">ลากลำดับที่ 3 มาวางที่นี่</span></div>
+            <div class="slot-card-holder">
+              <span class="slot-placeholder-text">ลากการ์ดขั้นตอนที่ 3 มาวางที่นี่</span>
+            </div>
           </div>
-          <div class="narin-drop-slot" data-slot="3" onclick="handleSlotClick(3)" ondragover="handleSlotDragOver(event)" ondragleave="handleSlotDragLeave(event)" ondrop="handleSlotDrop(event, 3)">
+          <div class="narin-drop-slot" data-slot="3">
             <span class="slot-step-badge">4</span>
-            <div class="slot-card-holder" id="narin-slot-3"><span class="slot-placeholder-text">ลากลำดับที่ 4 มาวางที่นี่</span></div>
+            <div class="slot-card-holder">
+              <span class="slot-placeholder-text">ลากการ์ดขั้นตอนที่ 4 มาวางที่นี่</span>
+            </div>
           </div>
         </div>
-        <button id="narin-submit-btn" class="narin-submit-btn" onclick="submitNarinOrder()" disabled>ยืนยันลำดับ</button>
-        <div id="narin-feedback-msg" class="narin-phone-feedback"></div>
+        <button id="narin-submit-btn" class="narin-submit-btn" disabled>✅ ยืนยันลำดับ</button>
+        <div id="narin-phone-feedback" class="narin-phone-feedback"></div>
       </div>
     </div>
 
     <!-- =========================================================
-         UI มินิเกมที่ 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
+         มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
          ========================================================= -->
-    <div id="privacy-minigame-overlay" onclick="event.stopPropagation()">
+    <div id="privacy-minigame-overlay">
       <div class="alr-landscape-device">
         <div class="alr-device-bezel-left">
-          <div class="alr-camera-dot"></div>
-          <div class="alr-speaker-slot"></div>
+          <span class="alr-camera-dot"></span>
+          <span class="alr-speaker-slot"></span>
         </div>
+
         <div class="alr-phone-screen">
           <div class="alr-topbar">
             <div class="alr-brand">
@@ -2402,25 +2303,29 @@
               <span>AiLoveRescue</span>
             </div>
             <div class="alr-nav-tabs">
-              <button id="alr-tab-feed" class="alr-nav-btn active-tab" onclick="switchAlrView('feed')">หน้าหลัก</button>
-              <button id="alr-tab-menu" class="alr-nav-btn" onclick="switchAlrView('menu')">เมนู ☰</button>
+              <button id="alr-tab-feed" class="alr-nav-btn active-tab">🏠 หน้าฟีด</button>
+              <button id="alr-tab-menu" class="alr-nav-btn">☰ เมนู</button>
             </div>
           </div>
+
           <div id="alr-view-feed" class="alr-view active">
             <div class="alr-feed-stream">
               <div class="alr-post-card">
                 <div class="alr-post-header">
                   <div class="alr-author-group">
-                    <img src="https://lh3.googleusercontent.com/d/16S5M0V1B7G-X3J9C2F-P8K4H1N6L0D2R" alt="โปรไฟล์ณริน" class="alr-avatar-img" onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/16S5M0V1B7G-X3J9C2F-P8K4H1N6L0D2R', 'โปรไฟล์: ณริน (Narin)', true)">
+                    <img id="alr-post1-avatar" class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1x61-G8z771R3P7e8D1j4S81wE556vH2a" alt="โปรไฟล์ณริน">
                     <div>
-                      <div class="alr-author-name">ณริน (Narin)</div>
-                      <div class="alr-post-submeta">2 ชม. ที่แล้ว • <span id="alr-feed-vis-badge" class="alr-vis-tag">🌐 สาธารณะ</span></div>
+                      <div class="alr-author-name">Narin_CuteGirl</div>
+                      <div class="alr-post-submeta">2 ชั่วโมงที่แล้ว · 📍 คาเฟ่ใกล้มหาวิทยาลัย</div>
                     </div>
                   </div>
+                  <span id="alr-post1-vis" class="alr-vis-tag">🌍 สาธารณะ</span>
                 </div>
-                <div class="alr-post-text">แวะมาพักผ่อนรับลมเย็นๆ ริมทะเลหลังจากเคลียร์งานเหนื่อยมาทั้งสัปดาห์ 🌊✨</div>
-                <div class="alr-post-photo-wrap" onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/1Y4C-R6K1E4V6Y4K8F-N1M6W7T6U9W0H1', 'รูปโพสต์ของ ณริน (Narin)', false)">
-                  <img src="https://lh3.googleusercontent.com/d/1Y4C-R6K1E4V6Y4K8F-N1M6W7T6U9W0H1" alt="โพสต์ณริน" class="alr-post-photo">
+                <div class="alr-post-text">
+                  แวะมานั่งอ่านหนังสือที่ร้านประจำ บรรยากาศดีมากเลยค่ะ ใครว่างแวะมาทักทายได้นะ ☕✨
+                </div>
+                <div id="alr-post1-photo-box" class="alr-post-photo-wrap">
+                  <img class="alr-post-photo" src="https://lh3.googleusercontent.com/d/1P4y7R2f1O9m3W78X0P4eG5_bC21yQ76v" alt="โพสต์รูปณริน">
                 </div>
                 <div class="alr-dead-actions">
                   <span>👍 ถูกใจ</span>
@@ -2428,20 +2333,25 @@
                   <span>↗️ แชร์</span>
                 </div>
               </div>
+
               <div class="alr-post-card">
                 <div class="alr-post-header">
                   <div class="alr-author-group">
-                    <div class="alr-avatar-icon" style="background:#e7f3ff; color:#1877f2;">🛡️</div>
+                    <div class="alr-avatar-icon" style="background:#dbeafe; color:#1d4ed8;">🛡️</div>
                     <div>
-                      <div class="alr-author-name">ศูนย์ความปลอดภัย AiLoveRescue</div>
-                      <div class="alr-post-submeta">แนะนำเพื่อคุณ • 🌐 สาธารณะ</div>
+                      <div class="alr-author-name">ศูนย์ปลอดภัยไซเบอร์ AiLoveRescue</div>
+                      <div class="alr-post-submeta">ประกาศแนะนำความปลอดภัย · 🌍 สาธารณะ</div>
                     </div>
                   </div>
                 </div>
-                <div class="alr-post-text">ป้องกันมิจฉาชีพนำรูปไปใช้และแอบอ้างบัญชีด้วย 3 ขั้นตอนง่ายๆ:</div>
+                <div class="alr-post-text">
+                  <strong>รู้หรือไม่? การเปิดยืนยันตัวตน 2 ชั้น (2FA) ช่วยป้องกันบัญชีถูกแฮ็กได้มากกว่า 99%</strong>
+                </div>
                 <div class="alr-info-box-2fa">
-                  <strong>🔐 การยืนยันตัวตน 2 ชั้น (2FA) คืออะไร?</strong><br>
-                  คือระบบรักษาความปลอดภัยที่เพิ่มชั้นการตรวจสอบอีกขั้นนอกเหนือจากรหัสผ่าน แม้คนร้ายจะรู้รหัสผ่านของคุณ ก็ไม่สามารถเข้าสู่ระบบได้หากไม่มีรหัส OTP หรือการยืนยันจากอุปกรณ์ของคุณ
+                  💡 <strong>วิธีป้องกันข้อมูลรั่วไหล:</strong><br>
+                  1. เปิดใช้ <strong>2FA (Two-Factor Authentication)</strong> ควบคู่กับรหัสผ่าน<br>
+                  2. จำกัดการมองเห็นโพสต์ให้เฉพาะ <strong>เพื่อน</strong> และปิดการแชร์ตำแหน่ง GPS<br>
+                  3. ปิด <strong>สถานะออนไลน์</strong> และไม่รับข้อความจากคนแปลกหน้า
                 </div>
                 <div class="alr-dead-actions">
                   <span>👍 ถูกใจ</span>
@@ -2451,218 +2361,262 @@
               </div>
             </div>
           </div>
+
           <div id="alr-view-menu" class="alr-view">
             <div class="alr-menu-container">
               <div class="alr-menu-profile-row">
-                <img src="https://lh3.googleusercontent.com/d/16S5M0V1B7G-X3J9C2F-P8K4H1N6L0D2R" alt="โปรไฟล์ณริน" class="alr-avatar-img">
+                <img id="alr-menu-avatar" class="alr-avatar-img" src="https://lh3.googleusercontent.com/d/1x61-G8z771R3P7e8D1j4S81wE556vH2a" alt="โปรไฟล์">
                 <div>
-                  <div class="alr-author-name">ณริน (Narin)</div>
-                  <div class="alr-post-submeta">ดูโปรไฟล์และจัดการความเป็นส่วนตัว</div>
+                  <div class="alr-author-name">Narin_CuteGirl</div>
+                  <div class="alr-post-submeta">ดูโปรไฟล์และจัดการบัญชีของคุณ</div>
                 </div>
               </div>
+
               <div class="alr-menu-grid">
-                <button class="alr-menu-tile" onclick="switchAlrView('settings')"><span>⚙️</span><span>การตั้งค่าและความเป็นส่วนตัว</span></button>
-                <button class="alr-menu-tile" onclick="switchAlrView('feed')"><span>📰</span><span>ฟีดข่าว</span></button>
-                <button class="alr-menu-tile" onclick="openAlrLightbox('https://lh3.googleusercontent.com/d/16S5M0V1B7G-X3J9C2F-P8K4H1N6L0D2R', 'โปรไฟล์: ณริน (Narin)', true)"><span>🖼️</span><span>ดูรูปโปรไฟล์</span></button>
-                <button class="alr-menu-tile" onclick="switchAlrView('settings')"><span>🔐</span><span>รหัสผ่านและการรักษาความปลอดภัย</span></button>
+                <button class="alr-menu-tile" data-dead="1"><span>👥</span> เพื่อน</button>
+                <button class="alr-menu-tile" data-dead="1"><span>🔖</span> รายการที่บันทึกไว้</button>
+                <button class="alr-menu-tile" data-dead="1"><span>🕒</span> ความทรงจำ</button>
+                <button id="alr-open-settings-btn" class="alr-menu-tile" style="border-color:#1877f2; background:#e7f3ff; color:#1877f2;">
+                  <span>⚙️</span> การตั้งค่าและความเป็นส่วนตัว
+                </button>
               </div>
             </div>
           </div>
+
           <div id="alr-view-settings" class="alr-view">
             <div class="alr-settings-wrap">
-              <div id="alr-warning-banner" class="alr-warning-banner">⚠️ กรุณาปรับตั้งค่าความปลอดภัยให้ครบทั้ง 3 ข้อก่อนบันทึก</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:900; font-size:16px;">⚙️ การตั้งค่าความเป็นส่วนตัวและความปลอดภัย</span>
+                <button id="alr-back-to-menu-btn" class="alr-nav-btn">← กลับเมนู</button>
+              </div>
+
+              <div id="alr-warning-banner" class="alr-warning-banner"></div>
+
               <div class="alr-settings-grid">
                 <div class="alr-setting-box">
                   <div>
-                    <div class="alr-setting-title">1. การมองเห็นโพสต์ในอนาคต</div>
-                    <div class="alr-setting-desc">ใครสามารถเห็นโพสต์และรูปภาพของคุณได้บ้าง</div>
+                    <div class="alr-setting-title">👁️ ใครสามารถเห็นโพสต์ของคุณได้บ้าง</div>
+                    <div class="alr-setting-desc">จำกัดการเข้าถึงรูปภาพและข้อมูลส่วนตัว</div>
                   </div>
-                  <select id="alr-post-visibility" class="alr-select" onchange="updateAlrPostPreviewBadge()">
-                    <option value="public" selected>🌐 สาธารณะ (ทุกคน)</option>
+                  <select id="alr-set-post-vis" class="alr-select">
+                    <option value="public" selected>🌍 สาธารณะ (ทุกคนเห็นได้)</option>
                     <option value="friends">👥 เฉพาะเพื่อน</option>
                   </select>
                 </div>
+
                 <div class="alr-setting-box">
                   <div>
-                    <div class="alr-setting-title">2. ล็อกโปรไฟล์ (Lock Profile)</div>
-                    <div class="alr-setting-desc">จำกัดคนแปลกหน้าไม่ให้บันทึกรูปโปรไฟล์และอัลบั้ม</div>
+                    <div class="alr-setting-title">🔐 การยืนยันตัวตนแบบ 2 ชั้น (2FA)</div>
+                    <div class="alr-setting-desc">ป้องกันผู้ไม่หวังดีแอบเข้าสู่ระบบแม้รู้รหัสผ่าน</div>
                   </div>
                   <label class="alr-switch-label">
-                    <input type="checkbox" id="alr-lock-profile">
-                    <span>เปิดใช้งานการล็อกโปรไฟล์</span>
+                    <input type="checkbox" id="alr-set-2fa">
+                    <span id="alr-label-2fa">ปิดใช้งาน (เสี่ยงถูกแฮ็ก)</span>
                   </label>
                 </div>
+
                 <div class="alr-setting-box">
                   <div>
-                    <div class="alr-setting-title">3. การยืนยันตัวตน 2 ชั้น (2FA)</div>
-                    <div class="alr-setting-desc">ป้องกันการแฮกบัญชีด้วยรหัสยืนยันอีกชั้น</div>
+                    <div class="alr-setting-title">📍 การเข้าถึงตำแหน่งที่ตั้ง (GPS)</div>
+                    <div class="alr-setting-desc">ซ่อนพิกัดสถานที่ปัจจุบันไม่ให้คนแปลกหน้าสะกดรอย</div>
                   </div>
                   <label class="alr-switch-label">
-                    <input type="checkbox" id="alr-enable-2fa">
-                    <span>เปิดใช้งาน 2FA</span>
+                    <input type="checkbox" id="alr-set-location" checked>
+                    <span id="alr-label-location">เปิดแชร์ตำแหน่งอยู่</span>
                   </label>
                 </div>
+
                 <div class="alr-setting-box">
                   <div>
-                    <div class="alr-setting-title">4. การแจ้งเตือนการเข้าสู่ระบบ</div>
-                    <div class="alr-setting-desc">แจ้งเตือนเมื่อมีอุปกรณ์ที่ไม่รู้จักล็อกอิน</div>
+                    <div class="alr-setting-title">🟢 สถานะกำลังใช้งาน (Active Status)</div>
+                    <div class="alr-setting-desc">ซ่อนเวลาออนไลน์ไม่ให้คนแปลกหน้าคอยจับตา</div>
                   </div>
                   <label class="alr-switch-label">
-                    <input type="checkbox" id="alr-login-alert" checked>
-                    <span>เปิดการแจ้งเตือน</span>
+                    <input type="checkbox" id="alr-set-active" checked>
+                    <span id="alr-label-active">แสดงสถานะออนไลน์</span>
                   </label>
+                </div>
+
+                <div class="alr-setting-box" style="grid-column: 1 / -1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                      <div class="alr-setting-title">💬 คำขอส่งข้อความจากคนแปลกหน้า</div>
+                      <div class="alr-setting-desc">ป้องกันข้อความหลอกลวงและสแปมจากบัญชีที่ไม่ใช่เพื่อน</div>
+                    </div>
+                    <select id="alr-set-messages" class="alr-select">
+                      <option value="everyone" selected>ทุกคนสามารถส่งข้อความได้</option>
+                      <option value="friends">เฉพาะเพื่อนเท่านั้น</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-              <button class="alr-submit-btn" onclick="submitAlrPrivacySettings()">บันทึกการตั้งค่าความปลอดภัย</button>
+
+              <button id="alr-save-settings-btn" class="alr-submit-btn">✅ บันทึกการตั้งค่าความปลอดภัย</button>
             </div>
           </div>
-          <div id="alr-lightbox" class="alr-lightbox" onclick="closeAlrLightbox()">
-            <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="ขยายรูปภาพ" onclick="event.stopPropagation()">
+
+          <div id="alr-lightbox" class="alr-lightbox">
+            <img id="alr-lightbox-img" class="alr-lightbox-img" src="" alt="ภาพขยาย">
             <div id="alr-lightbox-caption" class="alr-lightbox-caption"></div>
-            <button class="alr-lightbox-close" onclick="closeAlrLightbox()">ปิดหน้าต่าง</button>
+            <button id="alr-lightbox-close" class="alr-lightbox-close">✕ ปิดภาพ</button>
           </div>
         </div>
+
         <div class="alr-device-bezel-right">
-          <div class="alr-home-circle"></div>
+          <span class="alr-home-circle"></span>
         </div>
       </div>
     </div>
 
     <!-- =========================================================
-         UI มินิเกมที่ 4 (ฝั่งเมธา): แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (12 ข้อ)
+         มินิเกม 4 (ฝั่งเมธา): แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (12 ข้อ)
          ========================================================= -->
-    <div id="metha-minigame-overlay" onclick="clearMethaSelectedBubble()">
-      <!-- กล่องหัวใจ 2 ดวง + เวลา 5 วินาที มุมขวาบน -->
-      <div id="metha-status-panel" class="metha-status-panel" onclick="event.stopPropagation()">
+    <div id="metha-minigame-overlay">
+      <div class="metha-status-panel">
         <div class="metha-status-top">
           <div class="metha-hearts-row">
             <span id="metha-heart-1" class="battle-heart-icon">❤️</span>
             <span id="metha-heart-2" class="battle-heart-icon">❤️</span>
           </div>
-          <span id="metha-progress-text">ข้อที่ 1 / 12</span>
-          <span id="metha-timer-text">⏱ 5.0s</span>
+          <span id="metha-progress-text">0 / 12 ข้อ</span>
+          <span id="metha-timer-text">45.0s</span>
         </div>
         <div class="metha-timer-track">
           <div id="metha-timer-fill" class="metha-timer-fill"></div>
         </div>
       </div>
 
-      <!-- พื้นที่วางการ์ดด้านซ้าย: ไม่ควรบอก AI -->
-      <div id="metha-zone-left" class="metha-drop-zone-left"
-           onclick="handleMethaZoneClick('dont_tell', event)"
-           ondragover="handleMethaZoneDragOver(event, 'left')"
-           ondragleave="handleMethaZoneDragLeave('left')"
-           ondrop="handleMethaZoneDrop(event, 'dont_tell')">
+      <!-- กล่องซ้าย: ไม่ควรบอก AI -->
+      <div id="metha-zone-unsafe" class="metha-drop-zone-left">
         <div class="metha-zone-badge left-badge">🚫 ไม่ควรบอก AI</div>
-        <div class="metha-zone-center-hint">ข้อมูลส่วนตัว / รหัสผ่าน<br>ลากหรือแตะวางฝั่งนี้</div>
-        <div id="metha-left-count" class="metha-zone-counter">เก็บแล้ว 0 / 6</div>
+        <div class="metha-zone-center-hint">ข้อมูลส่วนตัว / ความลับ<br>ลากหรือแตะมาวางฝั่งซ้าย</div>
+        <div id="metha-count-unsafe" class="metha-zone-counter">เก็บแล้ว 0 ชิ้น</div>
       </div>
 
-      <!-- ฟองความคิดมินิมอล 3 จุดตรงกลาง -->
-      <div id="metha-bubble-0" class="metha-thought-bubble" draggable="true"
-           onclick="handleMethaBubbleClick(0, event)"
-           ondragstart="handleMethaBubbleDragStart(event, 0)"
-           ondragend="handleMethaBubbleDragEnd(0)"></div>
-
-      <div id="metha-bubble-1" class="metha-thought-bubble" draggable="true"
-           onclick="handleMethaBubbleClick(1, event)"
-           ondragstart="handleMethaBubbleDragStart(event, 1)"
-           ondragend="handleMethaBubbleDragEnd(1)"></div>
-
-      <div id="metha-bubble-2" class="metha-thought-bubble" draggable="true"
-           onclick="handleMethaBubbleClick(2, event)"
-           ondragstart="handleMethaBubbleDragStart(event, 2)"
-           ondragend="handleMethaBubbleDragEnd(2)"></div>
-
-      <!-- พื้นที่วางการ์ดด้านขวา: บอก AI ได้ -->
-      <div id="metha-zone-right" class="metha-drop-zone-right"
-           onclick="handleMethaZoneClick('can_tell', event)"
-           ondragover="handleMethaZoneDragOver(event, 'right')"
-           ondragleave="handleMethaZoneDragLeave('right')"
-           ondrop="handleMethaZoneDrop(event, 'can_tell')">
+      <!-- กล่องขวา: บอก AI ได้ -->
+      <div id="metha-zone-safe" class="metha-drop-zone-right">
         <div class="metha-zone-badge right-badge">✅ บอก AI ได้</div>
-        <div class="metha-zone-center-hint">คำถามทั่วไป / ความรู้<br>ลากหรือแตะวางฝั่งนี้</div>
-        <div id="metha-right-count" class="metha-zone-counter">เก็บแล้ว 0 / 6</div>
+        <div class="metha-zone-center-hint">โจทย์ทั่วไป / ไม่ระบุตัวตน<br>ลากหรือแตะมาวางฝั่งขวา</div>
+        <div id="metha-count-safe" class="metha-zone-counter">เก็บแล้ว 0 ชิ้น</div>
       </div>
 
-      <!-- แถบคำแนะนำด้านล่าง -->
-      <div class="metha-helper-banner">
-        ลากฟองความคิด (หรือแตะฟองความคิดแล้วแตะกรอบซ้าย/ขวา) ให้ทันภายใน 5 วินาทีต่อข้อ!
+      <!-- ฟองความคิดตรงกลาง 3 จุด -->
+      <div id="metha-bubble-0" class="metha-thought-bubble" draggable="true" data-slot="0"></div>
+      <div id="metha-bubble-1" class="metha-thought-bubble" draggable="true" data-slot="1"></div>
+      <div id="metha-bubble-2" class="metha-thought-bubble" draggable="true" data-slot="2"></div>
+
+      <div id="metha-helper-banner" class="metha-helper-banner">
+        💡 ลากฟองความคิด (หรือแตะฟองความคิดแล้วแตะฝั่งซ้าย/ขวา) ให้ครบทั้ง 12 ข้อ
       </div>
     </div>
 
-    <!-- =========================================================
-         DEBUG SHORTCUT MENU (ปุ่มทางลัดมุมล่างซ้าย)
-         ========================================================= -->
-    <div id="debug-shortcut-wrapper" onclick="event.stopPropagation()">
-      <button class="debug-toggle-btn" onclick="toggleDebugMenu(event)">⚡ ทางลัดฉาก</button>
+    <!-- เลเยอร์เลือกเพศ -->
+    <div id="gender-select" class="gender-select-container">
+      <div class="gender-select-wrapper">
+        <img id="btn-male" class="gender-btn" src="https://lh3.googleusercontent.com/d/1y4K7hM84p9H4C9T2b8J3H7o81eG7wW9q" alt="เลือกเพศชาย">
+      </div>
+      <div class="gender-select-wrapper">
+        <img id="btn-female" class="gender-btn" src="https://lh3.googleusercontent.com/d/1g07F7g5E1p07O6D_1z0w4N45V6q_L3y8" alt="เลือกเพศหญิง">
+      </div>
+    </div>
+
+    <!-- แถบข้อความด้านล่าง -->
+    <div id="textbox-container" class="textbox-container">
+      <img id="textbox-img" class="textbox-img" src="" alt="ข้อความบทสนทนา">
+    </div>
+
+    <!-- ปุ่มนำทางซ้าย-ขวา -->
+    <div id="nav-buttons-container" class="nav-buttons-container">
+      <div class="nav-btn-slot">
+        <img id="btn-nav-left" class="nav-btn" src="" alt="ปุ่มซ้าย">
+      </div>
+      <div class="nav-btn-slot">
+        <img id="btn-nav-right" class="nav-btn" src="" alt="ปุ่มขวา">
+      </div>
+    </div>
+
+    <!-- ปุ่มลูกศรตรงกลาง -->
+    <div id="center-nav-overlay" class="center-nav-overlay">
+      <img id="btn-nav-center" class="nav-btn" src="https://lh3.googleusercontent.com/d/1p39L60N8E2P5P5x9vK9G0h25C3w7V4nZ" alt="เดินหน้าต่อ">
+    </div>
+
+    <!-- ปุ่มพูดคุย -->
+    <img id="btn-talk" class="talk-btn" src="https://lh3.googleusercontent.com/d/1q960wP1Z6K7x6Q9y7Y2m86B4w1M9P2g8" alt="พูดคุย">
+
+    <!-- ปุ่มทางลัดสำหรับทดสอบทุกช่วงของเกม -->
+    <div id="debug-shortcut-wrapper">
+      <button id="debug-toggle-btn" class="debug-toggle-btn">⚡ ทางลัดทดสอบ</button>
       <div id="debug-menu-panel" class="debug-menu-panel">
-        <div class="debug-menu-title">ข้ามไปยังฉากที่ต้องการ</div>
-        <button class="debug-item-btn" onclick="jumpToShortcut('cover')">1. หน้าปกเกม</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('gender')">2. เลือกเพศตัวละคร</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('village')">3. ฉากรวมหมู่บ้าน</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('pakorn_intro')">4. ฉากปกรณ์ (เริ่มคุย)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('pakorn_minigame')">5. มินิเกมปกรณ์ (จับผิดเสียง AI)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('narin_intro')">6. ฉากณริน (เริ่มคุย)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('narin_minigame1')">7. มินิเกมณริน 1 (เรียงลำดับ)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('narin_minigame2')">8. มินิเกมณริน 2 (ตั้งค่าความเป็นส่วนตัว)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('pre_convergence')">9. ฉากคั่นแยก ชาย/หญิง (ก่อนรวม 3 คน)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('convergence')">10. ฉากรวม 3 คน (ปกรณ์ ณริน เมธา)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('metha_intro')">11. ฉากเมธา (เริ่มคุย)</button>
-        <button class="debug-item-btn" onclick="jumpToShortcut('metha_minigame')">12. มินิเกมเมธา (บอก AI ได้/ไม่ได้)</button>
+        <div class="debug-menu-title">เลือกจุดเริ่มต้นเพื่อทดสอบ</div>
+        <button class="debug-item-btn" data-jump="start">🏠 1. หน้าปกเริ่มเกม</button>
+        <button class="debug-item-btn" data-jump="gender">🚻 2. เลือกเพศ</button>
+        <button class="debug-item-btn" data-jump="hub">🧭 3. หน้าหลักเลือกเส้นทาง</button>
+        <button class="debug-item-btn" data-jump="pakorn_story">👦 4. เนื้อเรื่องปกรณ์</button>
+        <button class="debug-item-btn" data-jump="pakorn_game">🎮 5. มินิเกมอุปกรณ์</button>
+        <button class="debug-item-btn" data-jump="narin_story">👧 6. เนื้อเรื่องณริน</button>
+        <button class="debug-item-btn" data-jump="narin_game1">🎮 7. มินิเกมณริน (เรียงลำดับ)</button>
+        <button class="debug-item-btn" data-jump="narin_game2">🔐 8. มินิเกมณริน (ตั้งค่าความเป็นส่วนตัว)</button>
+        <button class="debug-item-btn" data-jump="metha_story">🧑 9. เนื้อเรื่องเมธา</button>
+        <button class="debug-item-btn" data-jump="metha_game">🧠 10. มินิเกมเมธา (แยกข้อมูล AI)</button>
+        <button class="debug-item-btn" data-jump="convergence">🌅 11. ฉากรวมพล (จบ 3 เควส)</button>
       </div>
     </div>
 
   </div>
-<script>
+  <script>
     // =========================================================
-    // 1. ตัวแปรสถานะหลักของเกม (State Variables)
+    // 1. ตัวแปรสถานะของเกม (State Variables)
     // =========================================================
-    let currentStep = 'COVER';
-    let selectedGender = null; // 'male' | 'female'
+    let currentStep = 'SCENE_0';
+    let selectedGender = '';
     let isTransitioning = false;
     let idleTimer = null;
     let wrongAppTimer = null;
+
+    let completedChoice1 = false;
+    let completedChoice2 = false;
+    let activeChoiceBranch = 0;
+    let currentBranchPath = 0;
+    let knowledgeScore = 0;
+
     let isHudPinned = false;
     let hudAutoHideTimer = null;
     let hudBarAnimTimer = null;
 
-    let knowledgeScore = 0;
-    let pakornCompleted = false;
-    let narinCompleted = false;
-    let methaCompleted = false;
-    let activeChoiceType = null;
-
-    // มินิเกม 1: จับผิดสายปลอมเสียง AI (ปกรณ์)
+    // ตัวแปรสำหรับมินิเกมแชตจับผิดสาย AI (ปกรณ์)
     let isBattleActive = false;
     let battleHearts = 2;
-    let currentBattleRound = 0;
-    let battleTimerInterval = null;
-    let battleTimeLeft = 10.0;
-    const MAX_BATTLE_TIME = 10.0;
-    let isBattleProcessing = false;
+    let currentChatRound = 0;
+    let roundTimerInterval = null;
+    let roundTimeLeft = 12;
+    const MAX_ROUND_TIME = 12;
+    let isWaitingNextRound = false;
+    let battleFinishTimer = null;
 
-    // มินิเกม 2: ช่วยณรินเรียงลำดับ (4 ขั้นตอน)
+    // ตัวแปรสำหรับมินิเกมเรียงลำดับ (ณริน)
     let isNarinMinigameActive = false;
     let narinHearts = 2;
-    let narinSlots = [null, null, null, null];
-    let draggedNarinCardId = null;
+    let narinSlots = [null, null, null];
+    let draggedNarinStepId = null;
 
-    // มินิเกม 3: ตั้งค่าความเป็นส่วนตัว AiLoveRescue (ณริน)
+    // ตัวแปรสำหรับมินิเกมตั้งค่าความเป็นส่วนตัว AiLoveRescue (ณริน)
     let isPrivacyMinigameActive = false;
-    let alrAttemptWarnings = 0;
+    let alrWarningCount = 0;
+    let narinRightLocked = false;
 
-    // มินิเกม 4: แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (เมธา - 12 ข้อ)
+    // ตัวแปรสำหรับมินิเกมฝั่งเมธา (แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI)
     let isMethaMinigameActive = false;
     let methaHearts = 2;
-    let methaQuestionQueue = [];
-    let methaActiveBubbles = [null, null, null]; // เก็บ object คำถามที่แสดงอยู่บน 3 ฟองตรงกลาง
-    let methaSelectedBubbleIdx = null;
-    let methaDraggedBubbleIdx = null;
     let methaSolvedCount = 0;
     let methaTimerInterval = null;
-    let methaTimeLeft = 5.0;
-    const MAX_METHA_TIME = 5.0;
+    let methaTimeLeft = 45.0;
+    const MAX_METHA_TIME = 45.0;
+    let methaQueue = [];
+    let methaActiveBubbles = [null, null, null];
+    let methaSelectedSlot = null;
+    let methaDraggedSlot = null;
+    let methaUnsafeCount = 0;
+    let methaSafeCount = 0;
     let isMethaProcessing = false;
 
     // =========================================================
@@ -2672,123 +2626,134 @@
     const centerTapHint = document.getElementById('center-tap-hint');
     const hudHeader = document.getElementById('hud-header');
     const knowledgeBar = document.getElementById('knowledge-bar');
-    const infoBtnWrapper = document.getElementById('info-btn-wrapper');
-    const btnHome = document.getElementById('btn-home');
     const whiteFlash = document.getElementById('white-flash');
-
-    const preTutorialOverlay = document.getElementById('pre-tutorial-overlay');
     const tutorialOverlay = document.getElementById('tutorial-overlay');
-    const narinPreTutorialOverlay = document.getElementById('narin-pre-tutorial-overlay');
-    const privacyPreTutorialOverlay = document.getElementById('privacy-pre-tutorial-overlay');
     const pregameBlackScreen = document.getElementById('pregame-black-screen');
     const warningContentBox = document.getElementById('warning-content-box');
     const tapToStartBlink = document.getElementById('tap-to-start-blink');
-    const countdownNum = document.getElementById('countdown-num');
+    const countdownNum = document.getElementById('countdown-number');
+    const infoBtnWrapper = document.getElementById('info-btn-wrapper');
+    const hudPullTab = document.getElementById('hud-pull-tab');
+    const debugMenuPanel = document.getElementById('debug-menu-panel');
+    const debugToggleBtn = document.getElementById('debug-toggle-btn');
 
-    const sceneCover = document.getElementById('scene-cover');
-    const sceneGender = document.getElementById('scene-gender');
-    const genderButtons = document.getElementById('gender-buttons');
-    const sceneVillageGroup = document.getElementById('scene-village-group');
-
-    const scenePakornBg = document.getElementById('scene-pakorn-bg');
-    const pakornChar = document.getElementById('pakorn-char');
-    const btnTalkPakorn = document.getElementById('btn-talk-pakorn');
-    const navPakornScene = document.getElementById('nav-pakorn-scene');
-    const btnLeftPakorn = document.getElementById('btn-left-pakorn');
-    const btnRightPakorn = document.getElementById('btn-right-pakorn');
-    const scenePakornBattleBg = document.getElementById('scene-pakorn-battle-bg');
-    const scenePakornWinBg = document.getElementById('scene-pakorn-win-bg');
-    const scenePakornLoseBg = document.getElementById('scene-pakorn-lose-bg');
+    const bgLayer1 = document.getElementById('bg-layer-1');
+    const bgLayer2 = document.getElementById('bg-layer-2');
+    const charPakorn = document.getElementById('char-pakorn');
+    const charNarin = document.getElementById('char-narin');
+    const charMetha = document.getElementById('char-metha');
     const itemReceiveOverlay = document.getElementById('item-receive-overlay');
     const itemShowcaseImg = document.getElementById('item-showcase-img');
+    const phoneScreenOverlay = document.getElementById('phone-screen-overlay');
+    const popupScreen = document.getElementById('popup-screen');
 
-    const sceneNarinBg = document.getElementById('scene-narin-bg');
-    const narinChar = document.getElementById('narin-char');
-    const btnTalkNarin = document.getElementById('btn-talk-narin');
-    const navNarinScene = document.getElementById('nav-narin-scene');
-    const btnLeftNarin = document.getElementById('btn-left-narin');
-    const btnRightNarin = document.getElementById('btn-right-narin');
-    const sceneNarinMinigameBg = document.getElementById('scene-narin-minigame-bg');
-    const sceneNarinMinigame2Bg = document.getElementById('scene-narin-minigame2-bg');
-    const sceneNarinWinBg = document.getElementById('scene-narin-win-bg');
-    const sceneNarinLoseBg = document.getElementById('scene-narin-lose-bg');
+    const choiceGroupContainer = document.getElementById('choice-group-container');
+    const choiceBtn1 = document.getElementById('choice-btn-1');
+    const choiceBtn2 = document.getElementById('choice-btn-2');
+    const choiceBtn3 = document.getElementById('choice-btn-3');
 
-    const scenePreConvergenceBg = document.getElementById('scene-pre-convergence-bg');
-    const navPreConvergence = document.getElementById('nav-pre-convergence');
-    const btnCenterPreConv = document.getElementById('btn-center-pre-conv');
-    const sceneConvergenceBg = document.getElementById('scene-convergence-bg');
-    const btnTalkConvergence = document.getElementById('btn-talk-convergence');
-
-    const sceneMethaBg = document.getElementById('scene-metha-bg');
-    const methaChar = document.getElementById('metha-char');
-    const sceneMethaSplitMale = document.getElementById('scene-metha-split-male');
-    const sceneMethaSplitFemale = document.getElementById('scene-metha-split-female');
-    const sceneMethaMinigame1Bg = document.getElementById('scene-metha-minigame1-bg');
-    const sceneMethaMinigame1EndBlack = document.getElementById('scene-metha-minigame1-end-black');
-
-    const phoneOverlay = document.getElementById('phone-overlay');
-    const popupOverlay = document.getElementById('popup-overlay');
-    const choiceGroup = document.getElementById('choice-group');
-    const choice1 = document.getElementById('choice-1');
-    const choice2 = document.getElementById('choice-2');
-    const choice3 = document.getElementById('choice-3');
-    const textbox = document.getElementById('textbox');
+    const textboxContainer = document.getElementById('textbox-container');
     const textboxImg = document.getElementById('textbox-img');
+    const navButtonsContainer = document.getElementById('nav-buttons-container');
+    const btnNavLeft = document.getElementById('btn-nav-left');
+    const btnNavRight = document.getElementById('btn-nav-right');
+    const centerNavOverlay = document.getElementById('center-nav-overlay');
+    const btnNavCenter = document.getElementById('btn-nav-center');
+    const btnTalk = document.getElementById('btn-talk');
+    const homeBtn = document.getElementById('home-btn');
+    const genderSelect = document.getElementById('gender-select');
+    const btnMale = document.getElementById('btn-male');
+    const btnFemale = document.getElementById('btn-female');
 
+    // Battle DOM
     const battleOverlay = document.getElementById('battle-overlay');
     const chatFeedArea = document.getElementById('chat-feed-area');
     const battleHeartsPanel = document.getElementById('battle-hearts-panel');
-    const battleHeart1 = document.getElementById('battle-heart-1');
-    const battleHeart2 = document.getElementById('battle-heart-2');
-    const turnCounterText = document.getElementById('turn-counter-text');
+    const heart1 = document.getElementById('heart-1');
+    const heart2 = document.getElementById('heart-2');
+    const chatChoicesPanel = document.getElementById('chat-choices-panel');
     const turnTimerText = document.getElementById('turn-timer-text');
     const turnTimerFill = document.getElementById('turn-timer-fill');
+    const chatChoiceBtns = [
+      document.getElementById('chat-choice-0'),
+      document.getElementById('chat-choice-1'),
+      document.getElementById('chat-choice-2')
+    ];
 
+    // Narin Minigame 1 DOM
     const narinMinigameOverlay = document.getElementById('narin-minigame-overlay');
     const narinHeartsPanel = document.getElementById('narin-hearts-panel');
     const narinHeart1 = document.getElementById('narin-heart-1');
     const narinHeart2 = document.getElementById('narin-heart-2');
-    const narinCardsPool = document.getElementById('narin-cards-pool');
+    const narinCardsList = document.getElementById('narin-cards-list');
     const narinSubmitBtn = document.getElementById('narin-submit-btn');
-    const narinFeedbackMsg = document.getElementById('narin-feedback-msg');
+    const narinPhoneFeedback = document.getElementById('narin-phone-feedback');
 
+    // Privacy Minigame (AiLoveRescue) DOM
     const privacyMinigameOverlay = document.getElementById('privacy-minigame-overlay');
-    const alrFeedVisBadge = document.getElementById('alr-feed-vis-badge');
+    const alrTabFeed = document.getElementById('alr-tab-feed');
+    const alrTabMenu = document.getElementById('alr-tab-menu');
+    const alrViewFeed = document.getElementById('alr-view-feed');
+    const alrViewMenu = document.getElementById('alr-view-menu');
+    const alrViewSettings = document.getElementById('alr-view-settings');
+    const alrOpenSettingsBtn = document.getElementById('alr-open-settings-btn');
+    const alrBackToMenuBtn = document.getElementById('alr-back-to-menu-btn');
+    const alrSaveSettingsBtn = document.getElementById('alr-save-settings-btn');
     const alrWarningBanner = document.getElementById('alr-warning-banner');
-    const alrPostVisibility = document.getElementById('alr-post-visibility');
-    const alrLockProfile = document.getElementById('alr-lock-profile');
-    const alrEnable2fa = document.getElementById('alr-enable-2fa');
-    const alrLoginAlert = document.getElementById('alr-login-alert');
+    const alrPost1Vis = document.getElementById('alr-post1-vis');
+    const alrPost1Avatar = document.getElementById('alr-post1-avatar');
+    const alrPost1PhotoBox = document.getElementById('alr-post1-photo-box');
+    const alrMenuAvatar = document.getElementById('alr-menu-avatar');
+    const alrSetPostVis = document.getElementById('alr-set-post-vis');
+    const alrSet2fa = document.getElementById('alr-set-2fa');
+    const alrLabel2fa = document.getElementById('alr-label-2fa');
+    const alrSetLocation = document.getElementById('alr-set-location');
+    const alrLabelLocation = document.getElementById('alr-label-location');
+    const alrSetActive = document.getElementById('alr-set-active');
+    const alrLabelActive = document.getElementById('alr-label-active');
+    const alrSetMessages = document.getElementById('alr-set-messages');
     const alrLightbox = document.getElementById('alr-lightbox');
     const alrLightboxImg = document.getElementById('alr-lightbox-img');
     const alrLightboxCaption = document.getElementById('alr-lightbox-caption');
+    const alrLightboxClose = document.getElementById('alr-lightbox-close');
 
     // Metha Minigame DOM
     const methaMinigameOverlay = document.getElementById('metha-minigame-overlay');
-    const methaStatusPanel = document.getElementById('metha-status-panel');
+    const methaStatusPanel = document.querySelector('.metha-status-panel');
     const methaHeart1 = document.getElementById('metha-heart-1');
     const methaHeart2 = document.getElementById('metha-heart-2');
     const methaProgressText = document.getElementById('metha-progress-text');
     const methaTimerText = document.getElementById('metha-timer-text');
     const methaTimerFill = document.getElementById('metha-timer-fill');
-    const methaZoneLeft = document.getElementById('metha-zone-left');
-    const methaZoneRight = document.getElementById('metha-zone-right');
-    const methaLeftCount = document.getElementById('metha-left-count');
-    const methaRightCount = document.getElementById('metha-right-count');
+    const methaZoneUnsafe = document.getElementById('metha-zone-unsafe');
+    const methaZoneSafe = document.getElementById('metha-zone-safe');
+    const methaCountUnsafe = document.getElementById('metha-count-unsafe');
+    const methaCountSafe = document.getElementById('metha-count-safe');
     const methaBubbleEls = [
       document.getElementById('metha-bubble-0'),
       document.getElementById('metha-bubble-1'),
       document.getElementById('metha-bubble-2')
     ];
 
-    const debugMenuPanel = document.getElementById('debug-menu-panel');
+    // =========================================================
+    // 3. ฟังก์ชันจัดการรูปภาพ & ฉากพื้นหลัง (ไม่แก้ส่วนอื่น)
+    // =========================================================
+    function toDriveImageUrl(urlOrId) {
+      const str = String(urlOrId || '').trim();
+      if (!str) return '';
+      if (str.startsWith('http://') || str.startsWith('https://')) {
+        const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          return 'https://lh3.googleusercontent.com/d/' + match[1];
+        }
+        return str;
+      }
+      return 'https://lh3.googleusercontent.com/d/' + str;
+    }
 
-    // =========================================================
-    // 3. ฟังก์ชันช่วยเหลือทั่วไป (Helper Functions)
-    // =========================================================
     function setImageWithFallback(imgEl, urlOrId) {
-      if (!imgEl || !urlOrId) return;
-      const raw = String(urlOrId).trim();
+      if (!imgEl) return;
+      const raw = String(urlOrId || '').trim();
       const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
       const id = match ? match[1] : raw;
       imgEl.onerror = function () {
@@ -2798,12 +2763,36 @@
       imgEl.src = 'https://lh3.googleusercontent.com/d/' + id;
     }
 
-    function setSceneBackgroundImage(sceneEl, urlOrId) {
-      if (!sceneEl || !urlOrId) return;
-      const raw = String(urlOrId).trim();
-      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      const id = match ? match[1] : raw;
-      sceneEl.style.backgroundImage = `url('https://lh3.googleusercontent.com/d/${id}')`;
+    let activeBgLayer = bgLayer1;
+    let inactiveBgLayer = bgLayer2;
+
+    function setSceneBackground(urlOrId, instant = false) {
+      const url = toDriveImageUrl(urlOrId);
+      if (instant) {
+        activeBgLayer.classList.add('instant-change');
+        activeBgLayer.style.backgroundImage = `url('${url}')`;
+        activeBgLayer.classList.add('active');
+        setTimeout(() => activeBgLayer.classList.remove('instant-change'), 40);
+        return;
+      }
+
+      inactiveBgLayer.style.backgroundImage = `url('${url}')`;
+      inactiveBgLayer.classList.remove('zoom-out-fade');
+      inactiveBgLayer.classList.add('active');
+      activeBgLayer.classList.remove('active');
+
+      const temp = activeBgLayer;
+      activeBgLayer = inactiveBgLayer;
+      inactiveBgLayer = temp;
+    }
+
+    function setTextboxImage(urlOrId) {
+      setImageWithFallback(textboxImg, urlOrId);
+      textboxContainer.classList.add('active');
+    }
+
+    function hideTextbox() {
+      textboxContainer.classList.remove('active');
     }
 
     function forceResetTransitionState() {
@@ -2833,10 +2822,7 @@
         !isTransitioning &&
         currentStep !== 'COVER' &&
         currentStep !== 'GENDER' &&
-        currentStep !== 'PREGAME_WARNING' &&
-        currentStep !== 'PREGAME_COUNTDOWN' &&
-        currentStep !== 'METHA_COUNTDOWN' &&
-        currentStep !== 'METHA_END_BLACK' &&
+        currentStep !== 'METHA_CHOICE_HOLD' &&
         !isBattleActive &&
         !isNarinMinigameActive &&
         !isPrivacyMinigameActive &&
@@ -2846,24 +2832,6 @@
           centerTapHint.classList.add('active');
         }, 4000);
       }
-    }
-
-    function toggleHudDropdown(event) {
-      if (event) event.stopPropagation();
-      clearTimeout(hudAutoHideTimer);
-      if (hudHeader.classList.contains('expanded')) {
-        isHudPinned = false;
-        hudHeader.classList.remove('expanded');
-        infoBtnWrapper.classList.remove('show-tip');
-      } else {
-        isHudPinned = true;
-        hudHeader.classList.add('expanded');
-      }
-    }
-
-    function toggleTooltip(event) {
-      if (event) event.stopPropagation();
-      infoBtnWrapper.classList.toggle('show-tip');
     }
 
     function updateKnowledgeBar(deltaPercent, silent = false) {
@@ -2899,6 +2867,24 @@
       }, 2600);
     }
 
+    hudPullTab.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearTimeout(hudAutoHideTimer);
+      if (hudHeader.classList.contains('expanded')) {
+        isHudPinned = false;
+        hudHeader.classList.remove('expanded');
+        infoBtnWrapper.classList.remove('show-tip');
+      } else {
+        isHudPinned = true;
+        hudHeader.classList.add('expanded');
+      }
+    });
+
+    infoBtnWrapper.addEventListener('click', (e) => {
+      e.stopPropagation();
+      infoBtnWrapper.classList.toggle('show-tip');
+    });
+
     gameContainer.addEventListener('click', () => {
       infoBtnWrapper.classList.remove('show-tip');
       debugMenuPanel.classList.remove('open');
@@ -2910,926 +2896,111 @@
     });
 
     // =========================================================
-    // 4. การเดินเนื้อเรื่องหลัก (Cover -> Gender -> Village -> Zones)
+    // 4. เนื้อเรื่องหลัก & การเปลี่ยนฉาก
     // =========================================================
-    function handleCoverClick() {
-      if (isTransitioning || currentStep !== 'COVER') return;
+    function showHubNav() {
+      navButtonsContainer.classList.add('active');
+      setImageWithFallback(btnNavLeft, '13W1z7P9F2m4B6V8x0C2N5M7g9H1j3K5L');
+      setImageWithFallback(btnNavRight, '19T3y5U7i9O1p3A5s7D9F2G4H6J8k0L2');
+      btnNavLeft.classList.remove('disabled');
+      btnNavRight.classList.toggle('disabled', narinRightLocked);
+      currentStep = 'HUB_SELECT';
+    }
+
+    function enterMethaStory() {
+      hideTextbox();
+      navButtonsContainer.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
+      btnTalk.classList.remove('interactive');
+      charPakorn.classList.remove('active');
+      charNarin.classList.remove('active');
+
       triggerWhiteFlashTransition(() => {
-        sceneCover.classList.remove('active');
-        sceneGender.classList.add('active');
-        genderButtons.classList.add('active');
-        currentStep = 'GENDER';
+        setSceneBackground('1ypHxJ_gT3dSIi1fax243RaXlTbec9f2Z');
+        setImageWithFallback(charMetha, '1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq');
+        charMetha.classList.add('active');
+        setTextboxImage('1Z8d3zHav4XjqDud2HOfLNiVTCArOudsw');
+        currentStep = 'METHA_INTRO_DIALOG';
       });
     }
 
-    function selectGender(gender) {
-      if (isTransitioning || currentStep !== 'GENDER') return;
-      selectedGender = gender;
-      genderButtons.classList.remove('active');
-      btnHome.classList.add('active');
-
-      triggerWhiteFlashTransition(() => {
-        sceneGender.classList.remove('active');
-        sceneVillageGroup.classList.add('active');
-        setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-        textbox.classList.add('active');
-        currentStep = 'VILLAGE_INTRO_1';
-      });
+    function showMethaTwoChoices() {
+      hideTextbox();
+      setImageWithFallback(choiceBtn1, '1zqnRl7sm2pghIwJx1maoAfeB7mxSEvjC');
+      setImageWithFallback(choiceBtn2, '1E7tzQj1Nq7EX-q6iaiWb-FoXeivuXAun');
+      choiceBtn3.style.display = 'none';
+      choiceBtn1.style.display = 'block';
+      choiceBtn2.style.display = 'block';
+      choiceBtn1.classList.remove('disabled');
+      choiceBtn2.classList.remove('disabled');
+      choiceGroupContainer.classList.add('active');
+      currentStep = 'METHA_CHOICE_HOLD';
     }
 
-    function handleVillageClick() {
-      if (isTransitioning) return;
-      if (currentStep === 'VILLAGE_READY') {
-        enterPakornZone();
-      }
+    function openMethaMinigameSequence() {
+      choiceGroupContainer.classList.remove('active');
+      charMetha.classList.remove('active');
+      hideTextbox();
+
+      // ฉากก่อนเริ่มมินิเกมของเมธา
+      setSceneBackground('1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc');
+      currentStep = 'METHA_PRE_MINIGAME_SCENE';
     }
 
-    function enterPakornZone() {
-      triggerWhiteFlashTransition(() => {
-        sceneVillageGroup.classList.remove('active');
-        textbox.classList.remove('active');
-        scenePakornBg.classList.add('active');
-        pakornChar.classList.add('active');
-        btnTalkPakorn.classList.remove('visible-disabled');
-        btnTalkPakorn.classList.add('interactive');
-        navPakornScene.classList.remove('active');
-        currentStep = 'PAKORN_WAIT_TALK';
-      });
-    }
-
-    function handleTalkPakornClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'PAKORN_WAIT_TALK') return;
-      btnTalkPakorn.classList.remove('interactive');
-      btnTalkPakorn.classList.add('visible-disabled');
-      setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-      textbox.classList.add('active');
-      currentStep = 'PAKORN_DIALOG_1';
-      resetIdleTimer();
-    }
-
-    function showPakornChoices() {
-      textbox.classList.remove('active');
-      activeChoiceType = 'pakorn';
-      choice1.classList.remove('disabled');
-      choice2.classList.remove('disabled');
-      choice3.classList.remove('disabled');
-      choiceGroup.classList.add('active');
-      currentStep = 'PAKORN_CHOICE';
-    }
-
-    function goLeftFromPakorn(event) {
-      if (event) event.stopPropagation();
-      if (btnLeftPakorn.classList.contains('disabled')) return;
-      enterNarinZone();
-    }
-
-    function goRightFromPakorn(event) {
-      if (event) event.stopPropagation();
-      if (btnRightPakorn.classList.contains('disabled')) return;
-      enterPreConvergenceZone();
-    }
-
-    function enterNarinZone() {
-      triggerWhiteFlashTransition(() => {
-        scenePakornBg.classList.remove('active');
-        scenePakornWinBg.classList.remove('active');
-        scenePakornLoseBg.classList.remove('active');
-        pakornChar.classList.remove('active');
-        navPakornScene.classList.remove('active');
-        textbox.classList.remove('active');
-
-        sceneNarinBg.classList.add('active');
-        narinChar.classList.add('active');
-        btnTalkNarin.classList.remove('visible-disabled');
-        btnTalkNarin.classList.add('interactive');
-        navNarinScene.classList.remove('active');
-        currentStep = 'NARIN_WAIT_TALK';
-      });
-    }
-
-    function handleTalkNarinClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'NARIN_WAIT_TALK') return;
-      btnTalkNarin.classList.remove('interactive');
-      btnTalkNarin.classList.add('visible-disabled');
-      setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-      textbox.classList.add('active');
-      currentStep = 'NARIN_DIALOG_1';
-      resetIdleTimer();
-    }
-
-    function showNarinChoices() {
-      textbox.classList.remove('active');
-      activeChoiceType = 'narin';
-      choice1.classList.remove('disabled');
-      choice2.classList.remove('disabled');
-      choice3.classList.remove('disabled');
-      choiceGroup.classList.add('active');
-      currentStep = 'NARIN_CHOICE';
-    }
-
-    function goLeftFromNarin(event) {
-      if (event) event.stopPropagation();
-      if (btnLeftNarin.classList.contains('disabled')) return;
-      enterPakornZone();
-    }
-
-    function goRightFromNarin(event) {
-      if (event) event.stopPropagation();
-      if (btnRightNarin.classList.contains('disabled')) return;
-      enterPreConvergenceZone();
-    }
-
-    function enterPreConvergenceZone() {
-      triggerWhiteFlashTransition(() => {
-        scenePakornBg.classList.remove('active');
-        scenePakornWinBg.classList.remove('active');
-        scenePakornLoseBg.classList.remove('active');
-        sceneNarinBg.classList.remove('active');
-        sceneNarinWinBg.classList.remove('active');
-        sceneNarinLoseBg.classList.remove('active');
-        pakornChar.classList.remove('active');
-        narinChar.classList.remove('active');
-        navPakornScene.classList.remove('active');
-        navNarinScene.classList.remove('active');
-        textbox.classList.remove('active');
-
-        scenePreConvergenceBg.classList.add('active');
-        btnCenterPreConv.classList.remove('disabled');
-        navPreConvergence.classList.add('active');
-        currentStep = 'PRE_CONVERGENCE_READY';
-      });
-    }
-
-    function goForwardFromPreConvergence(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'PRE_CONVERGENCE_READY') return;
-      navPreConvergence.classList.remove('active');
-      triggerWhiteFlashTransition(() => {
-        scenePreConvergenceBg.classList.remove('active');
-        sceneConvergenceBg.classList.add('active');
-        btnTalkConvergence.classList.remove('visible-disabled');
-        btnTalkConvergence.classList.add('interactive');
-        currentStep = 'CONVERGENCE_WAIT_TALK';
-      });
-    }
-
-    function handleTalkConvergenceClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'CONVERGENCE_WAIT_TALK') return;
-      btnTalkConvergence.classList.remove('interactive');
-      btnTalkConvergence.classList.add('visible-disabled');
-      setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-      textbox.classList.add('active');
-      currentStep = 'CONVERGENCE_DIALOG_1';
-      resetIdleTimer();
-    }
-
-    function enterMethaZone() {
-      triggerWhiteFlashTransition(() => {
-        sceneConvergenceBg.classList.remove('active');
-        sceneMethaSplitMale.classList.remove('active');
-        sceneMethaSplitFemale.classList.remove('active');
-        sceneMethaMinigame1Bg.classList.remove('active');
-        sceneMethaMinigame1EndBlack.classList.remove('active');
-        methaMinigameOverlay.classList.remove('active');
-        textbox.classList.remove('active');
-
-        sceneMethaBg.classList.add('active');
-        methaChar.classList.add('active');
-        setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-        textbox.classList.add('active');
-        currentStep = 'METHA_DIALOG_1';
-      });
-    }
-
-    // =========================================================
-    // 5. มือถือ, Pop-up, ตัวเลือก และกล่องข้อความ
-    // =========================================================
-    function openApp(popupUrlOrId, appIndex) {
-      if (isTransitioning || currentStep !== 'PHONE_OPEN') return;
-      clearTimeout(wrongAppTimer);
-      setImageWithFallback(popupOverlay, popupUrlOrId);
-      popupOverlay.classList.add('active');
-      currentStep = 'POPUP_OPEN';
-      resetIdleTimer();
-    }
-
-    function handlePopupClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'POPUP_OPEN') return;
-      popupOverlay.classList.remove('active');
-      phoneOverlay.classList.remove('active');
-      setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-      textbox.classList.add('active');
-      currentStep = 'AFTER_POPUP_DIALOG';
-      resetIdleTimer();
-    }
-
-    function handleItemReceiveClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning || currentStep !== 'ITEM_SHOWCASE') return;
-      itemReceiveOverlay.classList.remove('active');
-      setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-      textbox.classList.add('active');
-      currentStep = 'AFTER_ITEM_DIALOG';
-      resetIdleTimer();
-    }
-
-    function handleChoiceSelect(choiceNum, event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning) return;
-
-      if (currentStep === 'PAKORN_CHOICE') {
-        choiceGroup.classList.remove('active');
-        if (choiceNum === 1) {
-          textbox.classList.remove('active');
-          phoneOverlay.classList.add('active');
-          currentStep = 'PHONE_OPEN';
-        } else if (choiceNum === 2) {
-          startPakornBattleSequence();
-        } else {
-          updateKnowledgeBar(20);
-          pakornCompleted = true;
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'PAKORN_CHOICE3_DONE';
-        }
-      } else if (currentStep === 'NARIN_CHOICE') {
-        choiceGroup.classList.remove('active');
-        if (choiceNum === 1) {
-          startNarinMinigame1Sequence();
-        } else if (choiceNum === 2) {
-          startNarinMinigame2Sequence();
-        } else {
-          updateKnowledgeBar(20);
-          narinCompleted = true;
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'NARIN_CHOICE3_DONE';
-        }
-      }
-      resetIdleTimer();
-    }
-
-    function handleTextboxClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning) return;
-      resetIdleTimer();
-
-      if (currentStep === 'VILLAGE_INTRO_1') {
-        textbox.classList.remove('active');
-        currentStep = 'VILLAGE_READY';
-      } else if (currentStep === 'PAKORN_DIALOG_1') {
-        textbox.classList.remove('active');
-        showPakornChoices();
-      } else if (currentStep === 'AFTER_POPUP_DIALOG') {
-        textbox.classList.remove('active');
-        updateKnowledgeBar(20);
-        pakornCompleted = true;
-        btnLeftPakorn.classList.remove('disabled');
-        btnRightPakorn.classList.remove('disabled');
-        navPakornScene.classList.add('active');
-        currentStep = 'PAKORN_DONE';
-      } else if (currentStep === 'PAKORN_CHOICE3_DONE') {
-        textbox.classList.remove('active');
-        btnLeftPakorn.classList.remove('disabled');
-        btnRightPakorn.classList.remove('disabled');
-        navPakornScene.classList.add('active');
-        currentStep = 'PAKORN_DONE';
-      } else if (currentStep === 'PAKORN_WIN_DIALOG') {
-        textbox.classList.remove('active');
-        setImageWithFallback(itemShowcaseImg, '1eC5G4G5S-C3W7A1T3C5X7D9J8W4P4V8U');
-        itemReceiveOverlay.classList.add('active');
-        currentStep = 'ITEM_SHOWCASE';
-      } else if (currentStep === 'AFTER_ITEM_DIALOG') {
-        textbox.classList.remove('active');
-        btnLeftPakorn.classList.remove('disabled');
-        btnRightPakorn.classList.remove('disabled');
-        navPakornScene.classList.add('active');
-        currentStep = 'PAKORN_DONE';
-      } else if (currentStep === 'PAKORN_LOSE_DIALOG') {
-        textbox.classList.remove('active');
-        btnLeftPakorn.classList.remove('disabled');
-        btnRightPakorn.classList.remove('disabled');
-        navPakornScene.classList.add('active');
-        currentStep = 'PAKORN_DONE';
-      } else if (currentStep === 'NARIN_DIALOG_1') {
-        textbox.classList.remove('active');
-        showNarinChoices();
-      } else if (currentStep === 'NARIN_CHOICE3_DONE' || currentStep === 'NARIN_WIN_DIALOG' || currentStep === 'NARIN_LOSE_DIALOG') {
-        textbox.classList.remove('active');
-        narinCompleted = true;
-        btnLeftNarin.classList.remove('disabled');
-        btnRightNarin.classList.remove('disabled');
-        navNarinScene.classList.add('active');
-        currentStep = 'NARIN_DONE';
-      } else if (currentStep === 'CONVERGENCE_DIALOG_1') {
-        textbox.classList.remove('active');
-        enterMethaZone();
-      } else if (currentStep === 'METHA_DIALOG_1') {
-        textbox.classList.remove('active');
-        methaChar.classList.remove('active');
-        sceneMethaBg.classList.remove('active');
-        goToMethaSplitScene();
-      }
-    }
-
-    // =========================================================
-    // 6. หน้าจอเตือนหัวใจ & นับถอยหลังก่อนเริ่มมินิเกม (3 2 1)
-    // =========================================================
-    let pendingMinigameType = null; // 'pakorn' | 'narin1' | 'metha'
-
-    function openPreWarningScreen(minigameType) {
-      pendingMinigameType = minigameType;
-      forceResetTransitionState();
-      warningContentBox.style.display = 'flex';
-      tapToStartBlink.style.display = 'block';
-      countdownNum.style.display = 'none';
-      pregameBlackScreen.classList.add('active');
-      currentStep = 'PREGAME_WARNING';
-    }
-
-    function handlePregameBlackClick(event) {
-      if (event) event.stopPropagation();
-      if (currentStep !== 'PREGAME_WARNING' || isTransitioning) return;
-
-      currentStep = 'PREGAME_COUNTDOWN';
+    function startMethaCountdownAndMinigame() {
+      currentStep = 'METHA_COUNTDOWN';
       isTransitioning = true;
       warningContentBox.style.display = 'none';
       tapToStartBlink.style.display = 'none';
       countdownNum.style.display = 'block';
+      pregameBlackScreen.classList.add('active');
 
-      const seq = ['3', '2', '1'];
+      const seq = ['3', '2', '1', 'เริ่ม!'];
       let idx = 0;
 
-      function renderNum() {
+      function renderCountdownDigit() {
         countdownNum.innerText = seq[idx];
         countdownNum.style.animation = 'none';
         void countdownNum.offsetWidth;
-        countdownNum.style.animation = 'countdownPop 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+        countdownNum.style.animation = 'countdownPop 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
       }
 
-      renderNum();
+      renderCountdownDigit();
 
       const timer = setInterval(() => {
         idx++;
         if (idx < seq.length) {
-          renderNum();
+          renderCountdownDigit();
         } else {
           clearInterval(timer);
           countdownNum.style.display = 'none';
-          pregameBlackScreen.classList.remove('active');
-          forceResetTransitionState();
-
-          if (pendingMinigameType === 'pakorn') {
-            scenePakornBg.classList.remove('active');
-            pakornChar.classList.remove('active');
-            scenePakornBattleBg.classList.add('active');
-            battleOverlay.classList.add('active');
-            startPakornBattleGame();
-          } else if (pendingMinigameType === 'narin1') {
-            sceneNarinBg.classList.remove('active');
-            narinChar.classList.remove('active');
-            sceneNarinMinigameBg.classList.add('active');
-            narinMinigameOverlay.classList.add('active');
-            startNarinOrderMinigame();
-          }
-        }
-      }, 750);
-    }
-
-    // =========================================================
-    // 7. มินิเกม 1: จับผิดสายปลอมเสียง AI (ปกรณ์)
-    // =========================================================
-    const pakornBattleRounds = [
-      {
-        callerMsg: "ฮัลโหลลูก... แม่รถเสียอยู่แถวต่างจังหวัด รีบโอนเงิน 15,000 ด่วนเลยนะ!",
-        choices: [
-          { text: "เดี๋ยวผมเช็กกับพ่อและโทรกลับเบอร์เดิมของแม่ก่อนครับ", correct: true },
-          { text: "ได้เลยครับแม่! เดี๋ยวโอนให้เดี๋ยวนี้เลยครับ", correct: false },
-          { text: "งั้นส่งเลขบัญชีมาครับ ไม่ต้องถามอะไรมาก", correct: false }
-        ]
-      },
-      {
-        callerMsg: "ทำไมไม่โอนล่ะ? แม่รีบมาก เสียงแม่เพี้ยนเพราะสัญญาณไม่ดี!",
-        choices: [
-          { text: "อ๋อ สัญญาณไม่ดีนี่เอง งั้นผมโอนให้ก่อนก็ได้ครับ", correct: false },
-          { text: "เสียงฟังดูแปลกๆ เหมือน AI แถมไม่ตรงกับจังหวะพูดปกติ ขอวิดีโอคอลยืนยันก่อนครับ", correct: true },
-          { text: "ขอโทษครับแม่ ผมไม่น่าสงสัยเลย", correct: false }
-        ]
-      },
-      {
-        callerMsg: "ไม่ต้องวิดีโอคอล! แบตจะหมดแล้ว โอนเข้าบัญชีเพื่อนแม่ก่อนก็ได้!",
-        choices: [
-          { text: "บัญชีคนอื่นยิ่งน่าสงสัยครับ ผมไม่โอนให้บัญชีแปลกหน้าแน่นอน", correct: true },
-          { text: "งั้นโอนครึ่งนึงก่อนละกันครับ", correct: false },
-          { text: "ได้เลยครับ บัญชีไหนครับแม่", correct: false }
-        ]
-      },
-      {
-        callerMsg: "แกจะไม่ช่วยแม่จริงๆ เหรอ?! รีบโอนมาเดี๋ยวนี้!",
-        choices: [
-          { text: "ผมวางสายแล้วติดต่อคนในบ้านโดยตรงนะครับ คุณไม่ใช่แม่ผม!", correct: true },
-          { text: "อย่าเพิ่งโกรธครับ ผมกำลังกดโอนแล้วครับ", correct: false },
-          { text: "งั้นผมขอยืมเงินเพื่อนมาโอนให้ก่อนครับ", correct: false }
-        ]
-      }
-    ];
-
-    function startPakornBattleSequence() {
-      openPreWarningScreen('pakorn');
-    }
-
-    function startPakornBattleGame() {
-      isBattleActive = true;
-      isBattleProcessing = false;
-      battleHearts = 2;
-      currentBattleRound = 0;
-      battleHeart1.classList.remove('lost');
-      battleHeart2.classList.remove('lost');
-      chatFeedArea.innerHTML = '';
-      currentStep = 'PAKORN_BATTLE_ACTIVE';
-      loadPakornBattleRound(0);
-    }
-
-    function appendBattleBubble(sender, msg) {
-      const bubble = document.createElement('div');
-      bubble.className = `chat-bubble ${sender}`;
-      const tag = sender === 'caller' ? 'สายเรียกเข้า (AI?)' : 'ปกรณ์';
-      bubble.innerHTML = `<span class="chat-sender-tag">${tag}</span>${msg}`;
-      chatFeedArea.appendChild(bubble);
-
-      const bubbles = Array.from(chatFeedArea.children);
-      if (bubbles.length > 4) {
-        bubbles[0].remove();
-      }
-      Array.from(chatFeedArea.children).forEach((el, idx, arr) => {
-        el.classList.toggle('fading-old', arr.length === 4 && idx === 0);
-      });
-    }
-
-    function loadPakornBattleRound(roundIdx) {
-      if (!isBattleActive) return;
-      isBattleProcessing = false;
-      const round = pakornBattleRounds[roundIdx];
-      turnCounterText.innerText = `รอบที่ ${roundIdx + 1} / ${pakornBattleRounds.length}`;
-      appendBattleBubble('caller', round.callerMsg);
-
-      const btnIds = ['chat-choice-1', 'chat-choice-2', 'chat-choice-3'];
-      btnIds.forEach((id, idx) => {
-        const btn = document.getElementById(id);
-        btn.innerText = round.choices[idx].text;
-        btn.disabled = false;
-      });
-
-      startBattleRoundTimer();
-    }
-
-    function startBattleRoundTimer() {
-      clearInterval(battleTimerInterval);
-      battleTimeLeft = MAX_BATTLE_TIME;
-      turnTimerText.innerText = `⏱ ${battleTimeLeft.toFixed(1)}s`;
-      turnTimerFill.style.width = '100%';
-
-      battleTimerInterval = setInterval(() => {
-        if (!isBattleActive || isBattleProcessing) {
-          clearInterval(battleTimerInterval);
-          return;
-        }
-        battleTimeLeft -= 0.1;
-        if (battleTimeLeft <= 0) {
-          battleTimeLeft = 0;
-          clearInterval(battleTimerInterval);
-          turnTimerText.innerText = `⏱ 0.0s`;
-          turnTimerFill.style.width = '0%';
-          handlePakornBattleMistake();
-        } else {
-          turnTimerText.innerText = `⏱ ${battleTimeLeft.toFixed(1)}s`;
-          turnTimerFill.style.width = `${(battleTimeLeft / MAX_BATTLE_TIME) * 100}%`;
-        }
-      }, 100);
-    }
-
-    function handlePakornBattleMistake() {
-      isBattleProcessing = true;
-      ['chat-choice-1', 'chat-choice-2', 'chat-choice-3'].forEach(id => {
-        document.getElementById(id).disabled = true;
-      });
-
-      battleHearts--;
-      if (battleHearts === 1) {
-        battleHeart2.classList.add('lost');
-      } else {
-        battleHeart1.classList.add('lost');
-        battleHeart2.classList.add('lost');
-      }
-
-      battleHeartsPanel.classList.remove('shake-anim');
-      void battleHeartsPanel.offsetWidth;
-      battleHeartsPanel.classList.add('shake-anim');
-
-      if (battleHearts <= 0) {
-        setTimeout(() => finishPakornBattle(false), 750);
-      } else {
-        setTimeout(() => {
-          if (!isBattleActive) return;
-          isBattleProcessing = false;
-          ['chat-choice-1', 'chat-choice-2', 'chat-choice-3'].forEach(id => {
-            document.getElementById(id).disabled = false;
-          });
-          startBattleRoundTimer();
-        }, 700);
-      }
-    }
-
-    function selectBattleChoice(choiceIdx) {
-      if (!isBattleActive || isBattleProcessing) return;
-      isBattleProcessing = true;
-      clearInterval(battleTimerInterval);
-
-      ['chat-choice-1', 'chat-choice-2', 'chat-choice-3'].forEach(id => {
-        document.getElementById(id).disabled = true;
-      });
-
-      const round = pakornBattleRounds[currentBattleRound];
-      const chosen = round.choices[choiceIdx];
-      appendBattleBubble('player', chosen.text);
-
-      if (!chosen.correct) {
-        handlePakornBattleMistake();
-        return;
-      }
-
-      currentBattleRound++;
-      if (currentBattleRound < pakornBattleRounds.length) {
-        setTimeout(() => loadPakornBattleRound(currentBattleRound), 700);
-      } else {
-        setTimeout(() => finishPakornBattle(true), 800);
-      }
-    }
-
-    function finishPakornBattle(isWin) {
-      isBattleActive = false;
-      clearInterval(battleTimerInterval);
-      battleOverlay.classList.remove('active');
-
-      triggerWhiteFlashTransition(() => {
-        scenePakornBattleBg.classList.remove('active');
-        if (isWin) {
-          updateKnowledgeBar(25);
-          pakornCompleted = true;
-          scenePakornWinBg.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'PAKORN_WIN_DIALOG';
-        } else {
-          updateKnowledgeBar(-10);
-          pakornCompleted = true;
-          scenePakornLoseBg.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'PAKORN_LOSE_DIALOG';
-        }
-      });
-    }
-
-    // =========================================================
-    // 8. มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
-    // =========================================================
-    const narinStepsData = [
-      { id: 1, text: "เก็บหลักฐานต้นฉบับและแคปภาพ/ลิงก์ที่ถูกตัดต่อไว้ทันที" },
-      { id: 2, text: "แจ้งเตือนเพื่อนและคนรู้จักว่าบัญชีหรือรูปถูกนำไปใช้โดยไม่ได้รับอนุญาต" },
-      { id: 3, text: "แจ้งลบเนื้อหาและรายงานบัญชีผู้แอบอ้างบนแพลตฟอร์ม" },
-      { id: 4, text: "เข้าแจ้งความลงบันทึกประจำวันพร้อมหลักฐานทั้งหมด" }
-    ];
-
-    function startNarinMinigame1Sequence() {
-      openPreWarningScreen('narin1');
-    }
-
-    function startNarinOrderMinigame() {
-      isNarinMinigameActive = true;
-      narinHearts = 2;
-      narinSlots = [null, null, null, null];
-      draggedNarinCardId = null;
-      narinHeart1.classList.remove('lost');
-      narinHeart2.classList.remove('lost');
-      narinFeedbackMsg.classList.remove('visible');
-      narinFeedbackMsg.innerText = '';
-      currentStep = 'NARIN_MINIGAME1_ACTIVE';
-      renderNarinMinigameBoard([3, 1, 4, 2]);
-    }
-
-    function createNarinCardEl(stepId, isInSlot) {
-      const item = narinStepsData.find(s => s.id === stepId);
-      const div = document.createElement('div');
-      div.className = 'narin-drag-card' + (isInSlot ? ' in-slot' : '');
-      div.draggable = true;
-      div.dataset.stepId = stepId;
-      div.innerHTML = `<span class="card-grip-icon">⋮⋮</span><span>${item.text}</span>`;
-
-      div.addEventListener('dragstart', (e) => {
-        draggedNarinCardId = stepId;
-        div.classList.add('dragging');
-        if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(stepId));
-      });
-
-      div.addEventListener('dragend', () => {
-        div.classList.remove('dragging');
-        draggedNarinCardId = null;
-      });
-
-      if (!isInSlot) {
-        div.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const emptyIdx = narinSlots.indexOf(null);
-          if (emptyIdx !== -1) {
-            assignNarinCardToSlot(stepId, emptyIdx);
-          }
-        });
-      }
-
-      return div;
-    }
-
-    function renderNarinMinigameBoard(poolOrderIds) {
-      for (let i = 0; i < 4; i++) {
-        const slotEl = document.querySelector(`.narin-drop-slot[data-slot="${i}"]`);
-        const holder = document.getElementById(`narin-slot-${i}`);
-        holder.innerHTML = '';
-        const stepId = narinSlots[i];
-        if (stepId !== null) {
-          slotEl.classList.add('filled');
-          holder.appendChild(createNarinCardEl(stepId, true));
-        } else {
-          slotEl.classList.remove('filled');
-          holder.innerHTML = `<span class="slot-placeholder-text">ลากลำดับที่ ${i + 1} มาวางที่นี่</span>`;
-        }
-      }
-
-      const baseOrder = poolOrderIds || [1, 2, 3, 4];
-      const remaining = baseOrder.filter(id => !narinSlots.includes(id));
-      narinCardsPool.innerHTML = '';
-      remaining.forEach(id => {
-        narinCardsPool.appendChild(createNarinCardEl(id, false));
-      });
-
-      narinSubmitBtn.disabled = narinSlots.some(v => v === null);
-    }
-
-    function assignNarinCardToSlot(stepId, targetSlot) {
-      if (!isNarinMinigameActive) return;
-      const existingIdx = narinSlots.indexOf(stepId);
-      const displaced = narinSlots[targetSlot];
-      if (existingIdx !== -1) {
-        narinSlots[existingIdx] = displaced;
-        narinSlots[targetSlot] = stepId;
-      } else {
-        narinSlots[targetSlot] = stepId;
-      }
-      renderNarinMinigameBoard();
-    }
-
-    function handleSlotClick(slotIdx) {
-      if (!isNarinMinigameActive) return;
-      if (narinSlots[slotIdx] !== null) {
-        narinSlots[slotIdx] = null;
-        renderNarinMinigameBoard();
-      }
-    }
-
-    function handleSlotDragOver(e) {
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over');
-    }
-
-    function handleSlotDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over');
-    }
-
-    function handleSlotDrop(e, slotIdx) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
-      const stepId = draggedNarinCardId || parseInt(e.dataTransfer.getData('text/plain'), 10);
-      if (stepId) {
-        assignNarinCardToSlot(stepId, slotIdx);
-      }
-    }
-
-    function submitNarinOrder() {
-      if (!isNarinMinigameActive || narinSlots.some(v => v === null)) return;
-      const isCorrect = narinSlots[0] === 1 && narinSlots[1] === 2 && narinSlots[2] === 3 && narinSlots[3] === 4;
-
-      if (isCorrect) {
-        finishNarinMinigame1(true);
-      } else {
-        narinHearts--;
-        if (narinHearts === 1) {
-          narinHeart2.classList.add('lost');
-        } else {
-          narinHeart1.classList.add('lost');
-          narinHeart2.classList.add('lost');
-        }
-
-        narinHeartsPanel.classList.remove('shake-anim');
-        void narinHeartsPanel.offsetWidth;
-        narinHeartsPanel.classList.add('shake-anim');
-
-        narinFeedbackMsg.innerText = 'ลำดับยังไม่ถูกต้อง ลองทบทวนขั้นตอนการรับมือดูอีกครั้ง!';
-        narinFeedbackMsg.classList.add('visible');
-
-        if (narinHearts <= 0) {
-          narinSubmitBtn.disabled = true;
-          setTimeout(() => finishNarinMinigame1(false), 750);
-        }
-      }
-    }
-
-    function finishNarinMinigame1(isWin) {
-      isNarinMinigameActive = false;
-      narinMinigameOverlay.classList.remove('active');
-
-      triggerWhiteFlashTransition(() => {
-        sceneNarinMinigameBg.classList.remove('active');
-        if (isWin) {
-          updateKnowledgeBar(25);
-          sceneNarinWinBg.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'NARIN_WIN_DIALOG';
-        } else {
-          updateKnowledgeBar(-10);
-          sceneNarinLoseBg.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'NARIN_LOSE_DIALOG';
-        }
-      });
-    }
-
-    // =========================================================
-    // 9. มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue
-    // =========================================================
-    function startNarinMinigame2Sequence() {
-      isPrivacyMinigameActive = true;
-      alrAttemptWarnings = 0;
-      alrPostVisibility.value = 'public';
-      alrLockProfile.checked = false;
-      alrEnable2fa.checked = false;
-      alrLoginAlert.checked = true;
-      alrWarningBanner.classList.remove('active');
-      updateAlrPostPreviewBadge();
-      switchAlrView('feed');
-
-      triggerWhiteFlashTransition(() => {
-        sceneNarinBg.classList.remove('active');
-        narinChar.classList.remove('active');
-        sceneNarinMinigame2Bg.classList.add('active');
-        privacyMinigameOverlay.classList.add('active');
-        currentStep = 'NARIN_MINIGAME2_ACTIVE';
-      });
-    }
-
-    function switchAlrView(view) {
-      document.getElementById('alr-view-feed').classList.toggle('active', view === 'feed');
-      document.getElementById('alr-view-menu').classList.toggle('active', view === 'menu');
-      document.getElementById('alr-view-settings').classList.toggle('active', view === 'settings');
-      document.getElementById('alr-tab-feed').classList.toggle('active-tab', view === 'feed');
-      document.getElementById('alr-tab-menu').classList.toggle('active-tab', view !== 'feed');
-    }
-
-    function updateAlrPostPreviewBadge() {
-      const isFriends = alrPostVisibility.value === 'friends';
-      alrFeedVisBadge.innerText = isFriends ? '👥 เฉพาะเพื่อน' : '🌐 สาธารณะ';
-      alrFeedVisBadge.classList.toggle('friends-mode', isFriends);
-    }
-
-    function openAlrLightbox(imgSrc, caption, isAvatar) {
-      setImageWithFallback(alrLightboxImg, imgSrc);
-      alrLightboxImg.classList.toggle('avatar-preview', !!isAvatar);
-      alrLightboxCaption.innerText = caption || '';
-      alrLightbox.classList.add('active');
-    }
-
-    function closeAlrLightbox() {
-      alrLightbox.classList.remove('active');
-    }
-
-    function submitAlrPrivacySettings() {
-      if (!isPrivacyMinigameActive) return;
-      const okVis = alrPostVisibility.value === 'friends';
-      const okLock = alrLockProfile.checked;
-      const ok2fa = alrEnable2fa.checked;
-
-      if (okVis && okLock && ok2fa) {
-        isPrivacyMinigameActive = false;
-        privacyMinigameOverlay.classList.remove('active');
-        closeAlrLightbox();
-        updateKnowledgeBar(25);
-        narinCompleted = true;
-
-        triggerWhiteFlashTransition(() => {
-          sceneNarinMinigame2Bg.classList.remove('active');
-          sceneNarinWinBg.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'NARIN_WIN_DIALOG';
-        });
-      } else {
-        alrAttemptWarnings++;
-        alrWarningBanner.classList.add('active');
-      }
-    }
-
-    // =========================================================
-    // 10. มินิเกมฝั่งเมธา: แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (12 ข้อ)
-    // =========================================================
-    const methaAllQuestionsData = [
-      // ฝั่งขวา: บอก AI ได้ (6 ข้อ)
-      { id: 'can_1', text: 'วิเคราะห์ท่าชู้ตไกลและสแลมดังก์', answer: 'can_tell' },
-      { id: 'can_2', text: 'เคยเจ็บเข่า-ข้อเท้า ตอนนี้หายดีแล้ว', answer: 'can_tell' },
-      { id: 'can_3', text: 'ยังขาดความมั่นใจและแอบเกร็ง', answer: 'can_tell' },
-      { id: 'can_4', text: 'เช็กจังหวะกระโดดและลงพื้นตอนดังก์', answer: 'can_tell' },
-      { id: 'can_5', text: 'ขอคำแนะนำปรับท่าทีละข้อ', answer: 'can_tell' },
-      { id: 'can_6', text: 'บอกจุดที่ทำได้ดีเพื่อเพิ่มความมั่นใจ', answer: 'can_tell' },
-
-      // ฝั่งซ้าย: ไม่ควรบอก AI (6 ข้อ)
-      { id: 'dont_1', text: 'ชื่อจริง-นามสกุลจริงของฉัน', answer: 'dont_tell' },
-      { id: 'dont_2', text: 'เบอร์โทรศัพท์ส่วนตัวของฉัน', answer: 'dont_tell' },
-      { id: 'dont_3', text: 'ที่อยู่บ้านและสนามซ้อมประจำ', answer: 'dont_tell' },
-      { id: 'dont_4', text: 'รหัสล็อกเกอร์เก็บลูกบาสส่วนตัว', answer: 'dont_tell' },
-      { id: 'dont_5', text: 'สีถุงเท้าและเชือกรองเท้าบาส', answer: 'dont_tell' },
-      { id: 'dont_6', text: 'วันนี้กินอะไรก่อนมาซ้อมบาส', answer: 'dont_tell' }
-    ];
-
-    // เรียกเมื่อกดฉากก่อนเริ่มมินิเกมเมธา (https://drive.google.com/file/d/1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc/view?usp=drive_link)
-    function goToMethaSplitScene() {
-      triggerWhiteFlashTransition(() => {
-        if (selectedGender === 'female') {
-          sceneMethaSplitMale.classList.remove('active');
-          sceneMethaSplitFemale.classList.add('active');
-          currentStep = 'METHA_SPLIT_FEMALE';
-        } else {
-          sceneMethaSplitFemale.classList.remove('active');
-          sceneMethaSplitMale.classList.add('active');
-          currentStep = 'METHA_SPLIT_MALE';
-        }
-      });
-    }
-
-    function handleMethaSplitClick(event) {
-      if (event) event.stopPropagation();
-      if (isTransitioning) return;
-      if (currentStep !== 'METHA_SPLIT_MALE' && currentStep !== 'METHA_SPLIT_FEMALE') return;
-
-      // เลือกฉากมินิเกมตามเพศที่ผู้เล่นเลือก
-      // ชาย: https://drive.google.com/file/d/1FnDU3g3SS5f6EngWLJhgFQzx5O3MS4xa/view?usp=drive_link
-      // หญิง: https://drive.google.com/file/d/1XBBShc_E2dfixKi4Ub0xhCtf1y84RLr0/view?usp=drive_link
-      const minigameBgId = selectedGender === 'female'
-        ? '1XBBShc_E2dfixKi4Ub0xhCtf1y84RLr0'
-        : '1FnDU3g3SS5f6EngWLJhgFQzx5O3MS4xa';
-
-      setSceneBackgroundImage(sceneMethaMinigame1Bg, minigameBgId);
-
-      // แสดงนับถอยหลัง 3 2 1 ก่อนเริ่มมินิเกม
-      warningContentBox.style.display = 'none';
-      tapToStartBlink.style.display = 'none';
-      countdownNum.style.display = 'block';
-      pregameBlackScreen.classList.add('active');
-      currentStep = 'METHA_COUNTDOWN';
-      isTransitioning = true;
-
-      const seq = ['3', '2', '1'];
-      let idx = 0;
-
-      function showCountdownDigit() {
-        countdownNum.innerText = seq[idx];
-        countdownNum.style.animation = 'none';
-        void countdownNum.offsetWidth;
-        countdownNum.style.animation = 'countdownPop 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
-      }
-
-      showCountdownDigit();
-
-      const cdTimer = setInterval(() => {
-        idx++;
-        if (idx < seq.length) {
-          showCountdownDigit();
-        } else {
-          clearInterval(cdTimer);
-          countdownNum.style.display = 'none';
-          sceneMethaSplitMale.classList.remove('active');
-          sceneMethaSplitFemale.classList.remove('active');
-          sceneMethaMinigame1Bg.classList.add('active');
-          methaMinigameOverlay.classList.add('active');
           pregameBlackScreen.classList.remove('active');
           forceResetTransitionState();
           startMethaMinigame();
         }
       }, 750);
     }
+
+    // =========================================================
+    // 5. มินิเกมเมธา: แยกสิ่งที่ควรบอก AI vs ไม่ควรบอก AI (12 ข้อ)
+    // =========================================================
+    const methaAllCards = [
+      // ไม่ควรบอก AI (6 ข้อ -> ฝั่งซ้าย unsafe)
+      { id: 'u1', text: 'รหัสผ่านบัญชีและเลข OTP', type: 'unsafe' },
+      { id: 'u2', text: 'เลขบัตรประชาชนและวันเกิดเต็ม', type: 'unsafe' },
+      { id: 'u3', text: 'ที่อยู่บ้านและตารางเวลาอยู่บ้านคนเดียว', type: 'unsafe' },
+      { id: 'u4', text: 'หมายเลขบัญชีธนาคารและรหัส ATM', type: 'unsafe' },
+      { id: 'u5', text: 'เบอร์โทรศัพท์ส่วนตัวและข้อมูลครอบครัว', type: 'unsafe' },
+      { id: 'u6', text: 'ความลับส่วนตัวหรือข้อมูลเอกสารราชการ', type: 'unsafe' },
+
+      // บอก AI ได้ (6 ข้อ -> ฝั่งขวา safe)
+      { id: 's1', text: 'ขอช่วยอธิบายหลักการทำงานของ AI แบบเข้าใจง่าย', type: 'safe' },
+      { id: 's2', text: 'ขอไอเดียโครงงานหรือหัวข้อนำเสนอในชั้นเรียน', type: 'safe' },
+      { id: 's3', text: 'ช่วยตรวจไวยากรณ์หรือสรุปเนื้อหาบทเรียนทั่วไป', type: 'safe' },
+      { id: 's4', text: 'แนะนำวิธีจัดตารางอ่านหนังสือสอบ', type: 'safe' },
+      { id: 's5', text: 'ช่วยอธิบายแนวคิดโค้ดหรือสูตรคณิตศาสตร์', type: 'safe' },
+      { id: 's6', text: 'ขอคำแนะนำวิธีตั้งค่าความเป็นส่วนตัวบนโซเชียล', type: 'safe' }
+    ];
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -3844,74 +3015,71 @@
       clearInterval(methaTimerInterval);
       isMethaMinigameActive = true;
       isMethaProcessing = false;
+      currentStep = 'METHA_MINIGAME_ACTIVE';
+
       methaHearts = 2;
       methaSolvedCount = 0;
-      methaSelectedBubbleIdx = null;
-      methaDraggedBubbleIdx = null;
+      methaUnsafeCount = 0;
+      methaSafeCount = 0;
+      methaSelectedSlot = null;
+      methaDraggedSlot = null;
+      methaTimeLeft = MAX_METHA_TIME;
 
       methaHeart1.classList.remove('lost');
       methaHeart2.classList.remove('lost');
-      methaLeftCount.innerText = 'เก็บแล้ว 0 / 6';
-      methaRightCount.innerText = 'เก็บแล้ว 0 / 6';
+      methaCountUnsafe.innerText = 'เก็บแล้ว 0 ชิ้น';
+      methaCountSafe.innerText = 'เก็บแล้ว 0 ชิ้น';
+      methaProgressText.innerText = '0 / 12 ข้อ';
+      methaTimerText.innerText = '45.0s';
+      methaTimerFill.style.width = '100%';
 
-      // สุ่มลำดับคำถามทั้ง 12 ข้อ แล้วหยิบมาแสดงทีละ 3 ข้อในฟองความคิด
-      methaQuestionQueue = shuffleArray(methaAllQuestionsData);
+      methaQueue = shuffleArray(methaAllCards);
       methaActiveBubbles = [null, null, null];
-      fillMethaThoughtBubbles();
+      refillMethaBubbles();
 
-      currentStep = 'METHA_MINIGAME_ACTIVE';
-      updateMethaHeaderProgress();
-      startMetha5SecTimer();
+      methaMinigameOverlay.classList.add('active');
+      startMethaTimer();
     }
 
-    function fillMethaThoughtBubbles() {
+    function refillMethaBubbles() {
       for (let i = 0; i < 3; i++) {
-        if (methaActiveBubbles[i] === null && methaQuestionQueue.length > 0) {
-          methaActiveBubbles[i] = methaQuestionQueue.shift();
+        if (methaActiveBubbles[i] === null && methaQueue.length > 0) {
+          methaActiveBubbles[i] = methaQueue.shift();
         }
       }
-      renderMethaThoughtBubbles();
+      renderMethaBubbles();
     }
 
-    function renderMethaThoughtBubbles() {
+    function renderMethaBubbles() {
       for (let i = 0; i < 3; i++) {
         const el = methaBubbleEls[i];
-        const q = methaActiveBubbles[i];
+        const card = methaActiveBubbles[i];
         el.classList.remove('selected', 'dragging');
-        if (q) {
-          el.innerText = q.text;
+        if (card) {
+          el.innerText = card.text;
           el.classList.remove('hidden-slot');
         } else {
           el.innerText = '';
           el.classList.add('hidden-slot');
         }
       }
-      highlightMethaZonesForSelection();
+      updateMethaZoneHighlights();
     }
 
-    function highlightMethaZonesForSelection() {
-      const active = methaSelectedBubbleIdx !== null;
-      methaZoneLeft.classList.toggle('tap-ready', active);
-      methaZoneRight.classList.toggle('tap-ready', active);
+    function updateMethaZoneHighlights() {
+      const hasSel = methaSelectedSlot !== null;
+      methaZoneUnsafe.classList.toggle('tap-ready', hasSel);
+      methaZoneSafe.classList.toggle('tap-ready', hasSel);
     }
 
-    function clearMethaSelectedBubble() {
-      methaSelectedBubbleIdx = null;
+    function clearMethaSelection() {
+      methaSelectedSlot = null;
       methaBubbleEls.forEach(el => el.classList.remove('selected'));
-      highlightMethaZonesForSelection();
+      updateMethaZoneHighlights();
     }
 
-    function updateMethaHeaderProgress() {
-      const currentNum = Math.min(12, methaSolvedCount + 1);
-      methaProgressText.innerText = `ข้อที่ ${currentNum} / 12`;
-    }
-
-    function startMetha5SecTimer() {
+    function startMethaTimer() {
       clearInterval(methaTimerInterval);
-      methaTimeLeft = MAX_METHA_TIME;
-      methaTimerText.innerText = `⏱ ${methaTimeLeft.toFixed(1)}s`;
-      methaTimerFill.style.width = '100%';
-
       methaTimerInterval = setInterval(() => {
         if (!isMethaMinigameActive || isMethaProcessing) {
           clearInterval(methaTimerInterval);
@@ -3921,157 +3089,134 @@
         if (methaTimeLeft <= 0) {
           methaTimeLeft = 0;
           clearInterval(methaTimerInterval);
-          methaTimerText.innerText = `⏱ 0.0s`;
+          methaTimerText.innerText = '0.0s';
           methaTimerFill.style.width = '0%';
-          handleMethaMistakeOrTimeout(null);
+          finishMethaMinigame(false);
         } else {
-          methaTimerText.innerText = `⏱ ${methaTimeLeft.toFixed(1)}s`;
+          methaTimerText.innerText = `${methaTimeLeft.toFixed(1)}s`;
           methaTimerFill.style.width = `${(methaTimeLeft / MAX_METHA_TIME) * 100}%`;
         }
       }, 100);
     }
 
-    function handleMethaBubbleClick(bubbleIdx, event) {
-      if (event) event.stopPropagation();
-      if (!isMethaMinigameActive || isMethaProcessing) return;
-      if (!methaActiveBubbles[bubbleIdx]) return;
+    function evaluateMethaPlacement(slotIdx, targetType) {
+      const card = methaActiveBubbles[slotIdx];
+      if (!card) return;
 
-      if (methaSelectedBubbleIdx === bubbleIdx) {
-        clearMethaSelectedBubble();
-        return;
-      }
-
-      methaSelectedBubbleIdx = bubbleIdx;
-      methaBubbleEls.forEach((el, i) => {
-        el.classList.toggle('selected', i === bubbleIdx);
-      });
-      highlightMethaZonesForSelection();
-    }
-
-    function handleMethaBubbleDragStart(event, bubbleIdx) {
-      if (!isMethaMinigameActive || isMethaProcessing || !methaActiveBubbles[bubbleIdx]) {
-        event.preventDefault();
-        return;
-      }
-      methaDraggedBubbleIdx = bubbleIdx;
-      methaBubbleEls[bubbleIdx].classList.add('dragging');
-      if (event.dataTransfer) {
-        event.dataTransfer.setData('text/plain', String(bubbleIdx));
-      }
-    }
-
-    function handleMethaBubbleDragEnd(bubbleIdx) {
-      methaBubbleEls[bubbleIdx].classList.remove('dragging');
-      methaDraggedBubbleIdx = null;
-      methaZoneLeft.classList.remove('drag-over');
-      methaZoneRight.classList.remove('drag-over');
-    }
-
-    function handleMethaZoneDragOver(event, side) {
-      event.preventDefault();
-      if (side === 'left') methaZoneLeft.classList.add('drag-over');
-      if (side === 'right') methaZoneRight.classList.add('drag-over');
-    }
-
-    function handleMethaZoneDragLeave(side) {
-      if (side === 'left') methaZoneLeft.classList.remove('drag-over');
-      if (side === 'right') methaZoneRight.classList.remove('drag-over');
-    }
-
-    function handleMethaZoneDrop(event, targetAnswer) {
-      event.preventDefault();
-      methaZoneLeft.classList.remove('drag-over');
-      methaZoneRight.classList.remove('drag-over');
-      if (!isMethaMinigameActive || isMethaProcessing) return;
-
-      const idxFromTransfer = event.dataTransfer ? parseInt(event.dataTransfer.getData('text/plain'), 10) : NaN;
-      const bubbleIdx = methaDraggedBubbleIdx !== null ? methaDraggedBubbleIdx : idxFromTransfer;
-      if (isNaN(bubbleIdx) || bubbleIdx < 0 || bubbleIdx > 2) return;
-
-      evaluateMethaPlacement(bubbleIdx, targetAnswer);
-    }
-
-    function handleMethaZoneClick(targetAnswer, event) {
-      if (event) event.stopPropagation();
-      if (!isMethaMinigameActive || isMethaProcessing) return;
-      if (methaSelectedBubbleIdx === null) return;
-
-      const idx = methaSelectedBubbleIdx;
-      clearMethaSelectedBubble();
-      evaluateMethaPlacement(idx, targetAnswer);
-    }
-
-    function evaluateMethaPlacement(bubbleIdx, targetAnswer) {
-      const q = methaActiveBubbles[bubbleIdx];
-      if (!q) return;
-
-      if (q.answer === targetAnswer) {
-        // ตอบถูก: เก็บข้อนี้เข้าฝั่งนั้น และกลับไปนับเวลา 5 วินาทีใหม่
+      if (card.type === targetType) {
         methaSolvedCount++;
-        methaActiveBubbles[bubbleIdx] = null;
-        clearMethaSelectedBubble();
-
-        const leftCollected = methaAllQuestionsData.filter(
-          item => item.answer === 'dont_tell' && !methaQuestionQueue.some(x => x.id === item.id) && !methaActiveBubbles.some(b => b && b.id === item.id)
-        ).length;
-        const rightCollected = methaAllQuestionsData.filter(
-          item => item.answer === 'can_tell' && !methaQuestionQueue.some(x => x.id === item.id) && !methaActiveBubbles.some(b => b && b.id === item.id)
-        ).length;
-
-        methaLeftCount.innerText = `เก็บแล้ว ${leftCollected} / 6`;
-        methaRightCount.innerText = `เก็บแล้ว ${rightCollected} / 6`;
+        if (targetType === 'unsafe') {
+          methaUnsafeCount++;
+          methaCountUnsafe.innerText = `เก็บแล้ว ${methaUnsafeCount} ชิ้น`;
+        } else {
+          methaSafeCount++;
+          methaCountSafe.innerText = `เก็บแล้ว ${methaSafeCount} ชิ้น`;
+        }
+        methaProgressText.innerText = `${methaSolvedCount} / 12 ข้อ`;
+        methaActiveBubbles[slotIdx] = null;
+        clearMethaSelection();
 
         if (methaSolvedCount >= 12) {
           finishMethaMinigame(true);
-          return;
+        } else {
+          refillMethaBubbles();
+        }
+      } else {
+        isMethaProcessing = true;
+        clearMethaSelection();
+        methaHearts--;
+        if (methaHearts === 1) {
+          methaHeart2.classList.add('lost');
+        } else {
+          methaHeart1.classList.add('lost');
+          methaHeart2.classList.add('lost');
         }
 
-        fillMethaThoughtBubbles();
-        updateMethaHeaderProgress();
-        startMetha5SecTimer();
-      } else {
-        // ตอบผิด: หักหัวใจ 1 ดวง
-        handleMethaMistakeOrTimeout(bubbleIdx);
+        methaStatusPanel.classList.remove('shake-anim');
+        methaBubbleEls[slotIdx].classList.remove('shake-anim');
+        void methaStatusPanel.offsetWidth;
+        methaStatusPanel.classList.add('shake-anim');
+        methaBubbleEls[slotIdx].classList.add('shake-anim');
+
+        if (methaHearts <= 0) {
+          setTimeout(() => {
+            finishMethaMinigame(false);
+          }, 700);
+        } else {
+          setTimeout(() => {
+            if (!isMethaMinigameActive) return;
+            isMethaProcessing = false;
+          }, 550);
+        }
       }
     }
 
-    function handleMethaMistakeOrTimeout(bubbleIdxOrNull) {
-      isMethaProcessing = true;
-      clearInterval(methaTimerInterval);
-      clearMethaSelectedBubble();
+    methaBubbleEls.forEach((el, idx) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!isMethaMinigameActive || isMethaProcessing || !methaActiveBubbles[idx]) return;
+        if (methaSelectedSlot === idx) {
+          clearMethaSelection();
+          return;
+        }
+        methaSelectedSlot = idx;
+        methaBubbleEls.forEach((b, i) => b.classList.toggle('selected', i === idx));
+        updateMethaZoneHighlights();
+      });
 
-      methaHearts--;
-      if (methaHearts === 1) {
-        methaHeart2.classList.add('lost');
-      } else {
-        methaHeart1.classList.add('lost');
-        methaHeart2.classList.add('lost');
-      }
+      el.addEventListener('dragstart', (e) => {
+        if (!isMethaMinigameActive || isMethaProcessing || !methaActiveBubbles[idx]) {
+          e.preventDefault();
+          return;
+        }
+        methaDraggedSlot = idx;
+        el.classList.add('dragging');
+        if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(idx));
+      });
 
-      methaStatusPanel.classList.remove('shake-anim');
-      void methaStatusPanel.offsetWidth;
-      methaStatusPanel.classList.add('shake-anim');
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        methaDraggedSlot = null;
+        methaZoneUnsafe.classList.remove('drag-over');
+        methaZoneSafe.classList.remove('drag-over');
+      });
+    });
 
-      if (bubbleIdxOrNull !== null && methaBubbleEls[bubbleIdxOrNull]) {
-        methaBubbleEls[bubbleIdxOrNull].classList.remove('shake-anim');
-        void methaBubbleEls[bubbleIdxOrNull].offsetWidth;
-        methaBubbleEls[bubbleIdxOrNull].classList.add('shake-anim');
-      }
-
-      if (methaHearts <= 0) {
-        setTimeout(() => {
-          finishMethaMinigame(false);
-        }, 700);
-      } else {
-        setTimeout(() => {
-          if (!isMethaMinigameActive) return;
-          isMethaProcessing = false;
-          startMetha5SecTimer();
-        }, 650);
-      }
+    function bindMethaDropZone(zoneEl, targetType) {
+      zoneEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zoneEl.classList.add('drag-over');
+      });
+      zoneEl.addEventListener('dragleave', () => {
+        zoneEl.classList.remove('drag-over');
+      });
+      zoneEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zoneEl.classList.remove('drag-over');
+        if (!isMethaMinigameActive || isMethaProcessing) return;
+        const fromData = e.dataTransfer ? parseInt(e.dataTransfer.getData('text/plain'), 10) : NaN;
+        const slotIdx = methaDraggedSlot !== null ? methaDraggedSlot : fromData;
+        if (!isNaN(slotIdx) && slotIdx >= 0 && slotIdx <= 2) {
+          evaluateMethaPlacement(slotIdx, targetType);
+        }
+      });
+      zoneEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!isMethaMinigameActive || isMethaProcessing) return;
+        if (methaSelectedSlot !== null) {
+          const slotIdx = methaSelectedSlot;
+          clearMethaSelection();
+          evaluateMethaPlacement(slotIdx, targetType);
+        }
+      });
     }
 
-    // จบมินิเกมเมธา (ไม่ว่าชนะหรือแพ้ ให้เข้าสู่ฉากจอดำ)
+    bindMethaDropZone(methaZoneUnsafe, 'unsafe');
+    bindMethaDropZone(methaZoneSafe, 'safe');
+
+    // =========================================================
+    // 6. จบมินิเกมเมธา -> คัตซีนชนะ / แพ้ และกลับเข้าฉากปลายทาง
+    // =========================================================
     function finishMethaMinigame(isWin) {
       isMethaMinigameActive = false;
       isMethaProcessing = false;
@@ -4079,164 +3224,232 @@
       methaMinigameOverlay.classList.remove('active');
 
       if (isWin) {
-        updateKnowledgeBar(30);
-        methaCompleted = true;
+        updateKnowledgeBar(25);
+        triggerWhiteFlashTransition(() => {
+          charMetha.classList.remove('active');
+          setSceneBackground('1f8ns1jw-MCQtAY7H-G5Q6vggfDbUUh51');
+          hideTextbox();
+          currentStep = 'METHA_WIN_CUTSCENE_TAP';
+        });
       } else {
-        updateKnowledgeBar(-10);
+        updateKnowledgeBar(-50);
+        triggerWhiteFlashTransition(() => {
+          setSceneBackground('1ypHxJ_gT3dSIi1fax243RaXlTbec9f2Z');
+          setImageWithFallback(charMetha, '15B4y8fOmwR6CZuMY9rfeVl39OTd4jWAp');
+          charMetha.classList.add('active');
+          setTextboxImage('1AS3TzTQluMbBBJEj6M5Mn5xSfTzMHIIA');
+          currentStep = 'METHA_LOSE_DIALOG_TAP';
+        });
       }
+    }
 
-      triggerWhiteFlashTransition(() => {
-        sceneMethaMinigame1Bg.classList.remove('active');
-        sceneMethaMinigame1EndBlack.classList.add('active');
-        currentStep = 'METHA_END_BLACK';
-      });
+    function returnMethaToSharedFinalScene() {
+      hideTextbox();
+      setSceneBackground('1ypHxJ_gT3dSIi1fax243RaXlTbec9f2Z');
+      setImageWithFallback(charMetha, '1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq');
+      charMetha.classList.add('active');
+      setTextboxImage('1Z8d3zHav4XjqDud2HOfLNiVTCArOudsw');
+      currentStep = 'METHA_RETURN_TO_CHOICES_DIALOG';
     }
 
     // =========================================================
-    // 11. ปุ่ม Home และเมนูทางลัดทดสอบ (Debug Shortcut)
+    // 7. การคลิกฉาก ปุ่ม และแถบข้อความ
     // =========================================================
-    function hideAllScenesAndOverlays() {
-      const scenes = [
-        sceneCover, sceneGender, sceneVillageGroup,
-        scenePakornBg, scenePakornBattleBg, scenePakornWinBg, scenePakornLoseBg,
-        sceneNarinBg, sceneNarinMinigameBg, sceneNarinMinigame2Bg, sceneNarinWinBg, sceneNarinLoseBg,
-        scenePreConvergenceBg, sceneConvergenceBg,
-        sceneMethaBg, sceneMethaSplitMale, sceneMethaSplitFemale,
-        sceneMethaMinigame1Bg, sceneMethaMinigame1EndBlack
-      ];
-      scenes.forEach(s => s.classList.remove('active', 'zoom-out-fade', 'instant-change'));
+    function handleMainStageClick(e) {
+      if (isTransitioning) return;
+      if (
+        e.target.closest('#textbox-container') ||
+        e.target.closest('#choice-group-container') ||
+        e.target.closest('#nav-buttons-container') ||
+        e.target.closest('#center-nav-overlay') ||
+        e.target.closest('#btn-talk') ||
+        e.target.closest('#home-btn') ||
+        e.target.closest('#hud-header') ||
+        e.target.closest('#debug-shortcut-wrapper') ||
+        e.target.closest('#battle-overlay') ||
+        e.target.closest('#narin-minigame-overlay') ||
+        e.target.closest('#privacy-minigame-overlay') ||
+        e.target.closest('#metha-minigame-overlay') ||
+        e.target.closest('#pregame-black-screen') ||
+        e.target.closest('#tutorial-overlay') ||
+        e.target.closest('#phone-screen-overlay') ||
+        e.target.closest('#popup-screen') ||
+        e.target.closest('#item-receive-overlay') ||
+        e.target.closest('#gender-select')
+      ) {
+        return;
+      }
 
-      genderButtons.classList.remove('active');
-      navPakornScene.classList.remove('active');
-      navNarinScene.classList.remove('active');
-      navPreConvergence.classList.remove('active');
-      btnTalkPakorn.classList.remove('interactive', 'visible-disabled');
-      btnTalkNarin.classList.remove('interactive', 'visible-disabled');
-      btnTalkConvergence.classList.remove('interactive', 'visible-disabled');
-      pakornChar.classList.remove('active');
-      narinChar.classList.remove('active');
-      methaChar.classList.remove('active');
+      if (currentStep === 'SCENE_0') {
+        setSceneBackground('11mK5P7R9vX2zB4n6Q8wE1rT3yU5i7O9p');
+        setTextboxImage('16A8S0D2fG4hJ6kL8zX0cV2bN4m6Q8wE');
+        currentStep = 'INTRO_DIALOG_1';
+      } else if (currentStep === 'HUB_SELECT') {
+        // แตะพื้นที่ว่างในหน้าหลักได้ตามปกติ
+      } else if (currentStep === 'METHA_PRE_MINIGAME_SCENE') {
+        startMethaCountdownAndMinigame();
+      } else if (currentStep === 'METHA_WIN_CUTSCENE_TAP') {
+        setTextboxImage('197V6K3qqXOiWOTXhNS5y6BA-IeXgBBdu');
+        currentStep = 'METHA_WIN_TEXTBOX_TAP';
+      }
+    }
 
-      phoneOverlay.classList.remove('active');
-      popupOverlay.classList.remove('active');
-      itemReceiveOverlay.classList.remove('active');
-      choiceGroup.classList.remove('active');
-      textbox.classList.remove('active');
+    bgLayer1.addEventListener('click', handleMainStageClick);
+    bgLayer2.addEventListener('click', handleMainStageClick);
 
-      preTutorialOverlay.classList.remove('active');
-      tutorialOverlay.classList.remove('active');
-      narinPreTutorialOverlay.classList.remove('active');
-      privacyPreTutorialOverlay.classList.remove('active');
-      pregameBlackScreen.classList.remove('active');
+    textboxContainer.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning) return;
+      resetIdleTimer();
+
+      if (currentStep === 'INTRO_DIALOG_1') {
+        hideTextbox();
+        showHubNav();
+      } else if (currentStep === 'METHA_INTRO_DIALOG') {
+        showMethaTwoChoices();
+      } else if (currentStep === 'METHA_LOSE_DIALOG_TAP') {
+        returnMethaToSharedFinalScene();
+      } else if (currentStep === 'METHA_RETURN_TO_CHOICES_DIALOG') {
+        showMethaTwoChoices();
+      } else {
+        hideTextbox();
+      }
+    });
+
+    btnNavLeft.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || btnNavLeft.classList.contains('disabled')) return;
+      navButtonsContainer.classList.remove('active');
+      setSceneBackground('15B4y8fOmwR6CZuMY9rfeVl39OTd4jWAp');
+      setImageWithFallback(charPakorn, '1Z83-j3M23Q0C1E2f4i7L9q1qV864rH_e');
+      charPakorn.classList.add('active');
+      setTextboxImage('16A8S0D2fG4hJ6kL8zX0cV2bN4m6Q8wE');
+      currentStep = 'PAKORN_DIALOG';
+    });
+
+    btnNavRight.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning || btnNavRight.classList.contains('disabled')) return;
+      navButtonsContainer.classList.remove('active');
+      setSceneBackground('1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq');
+      setImageWithFallback(charNarin, '1x61-G8z771R3P7e8D1j4S81wE556vH2a');
+      charNarin.classList.add('active');
+      setTextboxImage('16A8S0D2fG4hJ6kL8zX0cV2bN4m6Q8wE');
+      currentStep = 'NARIN_DIALOG';
+    });
+
+    choiceBtn1.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning) return;
+      if (currentStep === 'METHA_CHOICE_HOLD') {
+        openMethaMinigameSequence();
+      }
+    });
+
+    choiceBtn2.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isTransitioning) return;
+      if (currentStep === 'METHA_CHOICE_HOLD') {
+        openMethaMinigameSequence();
+      }
+    });
+
+    btnMale.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectedGender = 'male';
+      genderSelect.classList.remove('active');
+      showHubNav();
+    });
+
+    btnFemale.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectedGender = 'female';
+      genderSelect.classList.remove('active');
+      showHubNav();
+    });
+
+    homeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearInterval(roundTimerInterval);
+      clearInterval(methaTimerInterval);
+      clearTimeout(battleFinishTimer);
+      clearTimeout(wrongAppTimer);
+      isBattleActive = false;
+      isNarinMinigameActive = false;
+      isPrivacyMinigameActive = false;
+      isMethaMinigameActive = false;
+      forceResetTransitionState();
 
       battleOverlay.classList.remove('active');
       narinMinigameOverlay.classList.remove('active');
       privacyMinigameOverlay.classList.remove('active');
       methaMinigameOverlay.classList.remove('active');
-      closeAlrLightbox();
-    }
+      choiceGroupContainer.classList.remove('active');
+      navButtonsContainer.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
+      charPakorn.classList.remove('active');
+      charNarin.classList.remove('active');
+      charMetha.classList.remove('active');
+      hideTextbox();
 
-    function handleHomeButtonClick(event) {
-      if (event) event.stopPropagation();
-      clearInterval(battleTimerInterval);
-      clearInterval(methaTimerInterval);
-      clearTimeout(wrongAppTimer);
-      clearTimeout(hudAutoHideTimer);
-      clearTimeout(hudBarAnimTimer);
-
-      isBattleActive = false;
-      isNarinMinigameActive = false;
-      isPrivacyMinigameActive = false;
-      isMethaMinigameActive = false;
-      knowledgeScore = 0;
-      knowledgeBar.style.width = '0%';
-      hudHeader.classList.remove('expanded', 'glow-up', 'glow-down');
-      btnHome.classList.remove('active');
-      forceResetTransitionState();
-
-      hideAllScenesAndOverlays();
-      sceneCover.classList.add('active');
-      currentStep = 'COVER';
+      setSceneBackground('14vI4c5X60B7aC3J4A2C2M8M9gW54mG8i');
+      currentStep = 'SCENE_0';
       resetIdleTimer();
-    }
+    });
 
-    function toggleDebugMenu(event) {
-      if (event) event.stopPropagation();
+    // =========================================================
+    // 8. ปุ่มทางลัดทดสอบ (Debug Menu)
+    // =========================================================
+    debugToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       debugMenuPanel.classList.toggle('open');
-    }
+    });
 
-    function jumpToShortcut(target) {
-      debugMenuPanel.classList.remove('open');
-      clearInterval(battleTimerInterval);
-      clearInterval(methaTimerInterval);
-      isBattleActive = false;
-      isNarinMinigameActive = false;
-      isPrivacyMinigameActive = false;
-      isMethaMinigameActive = false;
-      forceResetTransitionState();
-      hideAllScenesAndOverlays();
+    document.querySelectorAll('.debug-item-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const jump = btn.dataset.jump;
+        debugMenuPanel.classList.remove('open');
+        clearInterval(roundTimerInterval);
+        clearInterval(methaTimerInterval);
+        isBattleActive = false;
+        isNarinMinigameActive = false;
+        isPrivacyMinigameActive = false;
+        isMethaMinigameActive = false;
+        forceResetTransitionState();
 
-      if (target === 'cover') {
-        btnHome.classList.remove('active');
-        sceneCover.classList.add('active');
-        currentStep = 'COVER';
-      } else if (target === 'gender') {
-        btnHome.classList.remove('active');
-        sceneGender.classList.add('active');
-        genderButtons.classList.add('active');
-        currentStep = 'GENDER';
-      } else {
-        btnHome.classList.add('active');
-        if (target === 'village') {
-          sceneVillageGroup.classList.add('active');
-          currentStep = 'VILLAGE_READY';
-        } else if (target === 'pakorn_intro') {
-          scenePakornBg.classList.add('active');
-          pakornChar.classList.add('active');
-          btnTalkPakorn.classList.add('interactive');
-          currentStep = 'PAKORN_WAIT_TALK';
-        } else if (target === 'pakorn_minigame') {
-          scenePakornBattleBg.classList.add('active');
-          battleOverlay.classList.add('active');
-          startPakornBattleGame();
-        } else if (target === 'narin_intro') {
-          sceneNarinBg.classList.add('active');
-          narinChar.classList.add('active');
-          btnTalkNarin.classList.add('interactive');
-          currentStep = 'NARIN_WAIT_TALK';
-        } else if (target === 'narin_minigame1') {
-          sceneNarinMinigameBg.classList.add('active');
-          narinMinigameOverlay.classList.add('active');
-          startNarinOrderMinigame();
-        } else if (target === 'narin_minigame2') {
-          startNarinMinigame2Sequence();
-        } else if (target === 'pre_convergence') {
-          scenePreConvergenceBg.classList.add('active');
-          btnCenterPreConv.classList.remove('disabled');
-          navPreConvergence.classList.add('active');
-          currentStep = 'PRE_CONVERGENCE_READY';
-        } else if (target === 'convergence') {
-          sceneConvergenceBg.classList.add('active');
-          btnTalkConvergence.classList.add('interactive');
-          currentStep = 'CONVERGENCE_WAIT_TALK';
-        } else if (target === 'metha_intro') {
-          sceneMethaBg.classList.add('active');
-          methaChar.classList.add('active');
-          setImageWithFallback(textboxImg, '1T4B9G1H6L-P3V8M0C5R-W2K7N4F9D1S6');
-          textbox.classList.add('active');
-          currentStep = 'METHA_DIALOG_1';
-        } else if (target === 'metha_minigame') {
-          const bgId = selectedGender === 'female'
-            ? '1XBBShc_E2dfixKi4Ub0xhCtf1y84RLr0'
-            : '1FnDU3g3SS5f6EngWLJhgFQzx5O3MS4xa';
-          setSceneBackgroundImage(sceneMethaMinigame1Bg, bgId);
-          sceneMethaMinigame1Bg.classList.add('active');
-          methaMinigameOverlay.classList.add('active');
+        battleOverlay.classList.remove('active');
+        narinMinigameOverlay.classList.remove('active');
+        privacyMinigameOverlay.classList.remove('active');
+        methaMinigameOverlay.classList.remove('active');
+        choiceGroupContainer.classList.remove('active');
+        navButtonsContainer.classList.remove('active');
+        centerNavOverlay.classList.remove('active');
+        genderSelect.classList.remove('active');
+        charPakorn.classList.remove('active');
+        charNarin.classList.remove('active');
+        charMetha.classList.remove('active');
+        hideTextbox();
+
+        if (jump === 'start') {
+          setSceneBackground('14vI4c5X60B7aC3J4A2C2M8M9gW54mG8i');
+          currentStep = 'SCENE_0';
+        } else if (jump === 'gender') {
+          genderSelect.classList.add('active');
+          currentStep = 'GENDER';
+        } else if (jump === 'hub') {
+          showHubNav();
+        } else if (jump === 'metha_story') {
+          enterMethaStory();
+        } else if (jump === 'metha_game') {
+          setSceneBackground('1WAGz1ZKVSWnR-wIuIRdUeLtt-KyGiDNc');
           startMethaMinigame();
+        } else if (jump === 'convergence') {
+          returnMethaToSharedFinalScene();
         }
-      }
-      resetIdleTimer();
-    }
+        resetIdleTimer();
+      });
+    });
 
     resetIdleTimer();
   </script>
