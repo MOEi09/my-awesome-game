@@ -4117,11 +4117,10 @@
     let methaMinigame4Result = null;
 
     function showMethaScene(scene) {
-      [sceneMethaPreMinigame1, sceneMethaInstruction1, sceneMethaInstruction2, sceneMethaInstruction3, sceneMethaWinCutscene, sceneMetha2].forEach(sc => sc.classList.remove('active'));
+      [sceneMethaPreMinigame1, sceneMethaInstruction1, sceneMethaInstruction2, sceneMethaInstruction3, sceneMethaWinCutscene, sceneMetha2].forEach(sc => {
+        if (sc !== scene) sc.classList.remove('active');
+      });
       scene.classList.add('active');
-      charMetha.classList.remove('active', 'center-pos');
-      textbox.classList.remove('active');
-      methaBranchChoices.classList.remove('active');
     }
 
     function startMethaMinigame4() {
@@ -4154,6 +4153,7 @@
     sceneMethaInstruction3.addEventListener('click', startMethaMinigame4);
 
     function showMethaSharedChoiceScene() {
+      methaBranchChoices.classList.remove('active');
       showMethaScene(sceneMetha2);
       setMethaImage('1YTLdMFnMZv6P4M8Bnq4hGF0KKkFwEQGq', true);
       charMetha.classList.add('active');
@@ -4172,54 +4172,77 @@
       centerTapHint.classList.remove('active');
     }
 
+    function advancePostMethaMinigame() {
+      if (isTransitioning) return;
+
+      if (currentStep === 'METHA_WIN_CUTSCENE') {
+        setTextboxImage('197V6K3qqXOiWOTXhNS5y6BA-IeXgBBdu');
+        textbox.classList.add('active');
+        currentStep = 'METHA_WIN_TEXT';
+        resetIdleTimer();
+        return true;
+      }
+
+      if (currentStep === 'METHA_WIN_TEXT') {
+        textbox.classList.remove('active');
+        charMetha.classList.remove('active', 'center-pos');
+        sceneMethaWinCutscene.classList.remove('active');
+        sceneMetha2.classList.add('active');
+        currentStep = 'METHA_WIN_SCENE2_EMPTY_TAP';
+        resetIdleTimer();
+        return true;
+      }
+
+      if (currentStep === 'METHA_WIN_SCENE2_EMPTY_TAP' || currentStep === 'METHA_LOSE_CHARACTER_TEXT') {
+        showMethaSharedChoiceScene();
+        return true;
+      }
+
+      if (currentStep === 'METHA_SHARED_CHARACTER_TEXT') {
+        showMethaChoiceButtons();
+        return true;
+      }
+
+      return false;
+    }
+
     window.addEventListener('message', (event) => {
       if (!event.data || event.data.type !== 'METHA_MINIGAME4_FINISHED') return;
       if (currentStep !== 'METHA_MINIGAME4_ACTIVE') return;
       methaMinigame4Result = !!event.data.win;
       methaMinigame4Frame.style.display = 'none';
+      charMetha.classList.remove('active', 'center-pos');
+      textbox.classList.remove('active');
+      methaBranchChoices.classList.remove('active');
 
       if (methaMinigame4Result) {
-        // ชนะ: แสงสีขาว -> คัตซีน -> ข้อความ -> ฉากเมธาพร้อมตัวละคร
         currentStep = 'METHA_WIN_FLASH';
         whiteFlash.classList.add('active');
         setTimeout(() => {
           showMethaScene(sceneMethaWinCutscene);
           currentStep = 'METHA_WIN_CUTSCENE';
           whiteFlash.classList.remove('active');
-        }, 420);
+          resetIdleTimer();
+        }, 320);
       } else {
-        // แพ้: กลับฉากเมธา พร้อมตัวละครและข้อความแพ้
         showMethaScene(sceneMetha2);
         setMethaImage('15B4y8fOmwR6CZuMY9rfeVl39OTd4jWAp', false);
         charMetha.classList.add('active');
         setTextboxImage('1IfB9J0wIggN0zd_l4JN3ozqFDTsVMx7C');
         textbox.classList.add('active');
         currentStep = 'METHA_LOSE_CHARACTER_TEXT';
-      }
-      resetIdleTimer();
-    });
-
-    sceneMethaWinCutscene.addEventListener('click', () => {
-      if (currentStep === 'METHA_WIN_CUTSCENE') {
-        // คงฉากคัตซีนเดิมไว้ แล้วแสดงข้อความทับบนฉาก
-        setTextboxImage('197V6K3qqXOiWOTXhNS5y6BA-IeXgBBdu');
-        textbox.classList.add('active');
-        currentStep = 'METHA_WIN_TEXT';
-      } else if (currentStep === 'METHA_WIN_TEXT') {
-        // คลิกพื้นที่ฉากหลังข้อความเพื่อไปยังฉากร่วม
-        textbox.classList.remove('active');
-        sceneMethaWinCutscene.classList.remove('active');
-        sceneMetha2.classList.add('active');
-        currentStep = 'METHA_WIN_SCENE2_EMPTY_TAP';
+        resetIdleTimer();
       }
     });
 
-    sceneMetha2.addEventListener('click', () => {
-      if (isTransitioning) return;
-      if (currentStep === 'METHA_WIN_SCENE2_EMPTY_TAP' || currentStep === 'METHA_LOSE_CHARACTER_TEXT') {
-        showMethaSharedChoiceScene();
-      } else if (currentStep === 'METHA_SHARED_CHARACTER_TEXT') {
-        showMethaChoiceButtons();
+    sceneMethaWinCutscene.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advancePostMethaMinigame();
+    });
+
+    sceneMetha2.addEventListener('click', (e) => {
+      if (advancePostMethaMinigame()) {
+        e.stopPropagation();
       }
     });
 
@@ -4328,14 +4351,8 @@
       if (isTransitioning) return;
       resetIdleTimer();
 
-      if (currentStep === 'METHA_WIN_TEXT') {
-        // หลังอ่านข้อความบนคัตซีน จึงค่อยเปลี่ยนเป็นฉากร่วมโดยไม่มีตัวละคร/ข้อความ
-        textbox.classList.remove('active');
-        sceneMethaWinCutscene.classList.remove('active');
-        sceneMetha2.classList.add('active');
-        currentStep = 'METHA_WIN_SCENE2_EMPTY_TAP';
-      } else if (currentStep === 'METHA_SHARED_CHARACTER_TEXT') {
-        showMethaChoiceButtons();
+      if (advancePostMethaMinigame()) {
+        return;
       } else if (currentStep === 'TXT_1') {
         setTextboxImage('1vKgnY25GF7ayPdywSG7pY7tLH0c3kwVH');
         scene1.classList.remove('active');
@@ -4742,78 +4759,92 @@
     function triggerWhiteFlashTransition(callback) {
       isTransitioning = true;
       whiteFlash.classList.add('active');
+
       setTimeout(() => {
-        try {
-          if (callback) callback();
-        } finally {
+        if (typeof callback === 'function') {
+          callback();
+        }
+        setTimeout(() => {
+          whiteFlash.classList.remove('active');
           setTimeout(() => {
             forceResetTransitionState();
             resetIdleTimer();
-          }, 250);
-        }
-      }, 300);
+          }, 350);
+        }, 400);
+      }, 350);
     }
 
     function handleLeftButtonClick(event) {
       event.stopPropagation();
       if (isTransitioning || btnLeft.classList.contains('disabled')) return;
-      isTransitioning = true;
       resetIdleTimer();
 
-      navButtons.classList.remove('active');
-      scene6.classList.remove('active');
-      currentBranchPath = 1;
+      if (currentStep === 'SCENE_6_BRANCH') {
+        isTransitioning = true;
+        navButtons.classList.remove('active');
+        scene6.classList.add('zoom-out-fade');
 
-      setTimeout(() => {
-        sceneLeft1.classList.add('active');
-        setPakornImage('1vti-JOw242Uhp4Es8uB2iE5FsnimHeLx');
-        charPakorn.classList.add('active');
-        btnTalk.classList.remove('interactive');
-        btnTalk.classList.remove('talk-btn-convergence');
-        btnTalk.classList.add('visible-disabled');
-
-        currentStep = 'LEFT_BRANCH_START';
-        forceResetTransitionState();
-        resetIdleTimer();
-      }, 450);
+        setTimeout(() => {
+          scene6.classList.remove('active', 'zoom-out-fade');
+          sceneLeft1.classList.add('active');
+          setPakornImage('1vti-JOw242Uhp4Es8uB2iE5FsnimHeLx');
+          charPakorn.classList.add('active');
+          btnTalk.classList.remove('talk-btn-convergence');
+          btnTalk.classList.add('visible-disabled');
+          currentStep = 'LEFT_BRANCH_START';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }, 650);
+      }
     }
 
     function handleRightButtonClick(event) {
       event.stopPropagation();
       if (isTransitioning || btnRight.classList.contains('disabled')) return;
-      isTransitioning = true;
       resetIdleTimer();
 
-      navButtons.classList.remove('active');
-      scene6.classList.remove('active');
-      sceneLeft2.classList.remove('active');
-      currentBranchPath = 2;
+      if (currentStep === 'SCENE_6_BRANCH') {
+        isTransitioning = true;
+        navButtons.classList.remove('active');
+        scene6.classList.add('zoom-out-fade');
 
-      setTimeout(() => {
-        sceneRight1.classList.add('active');
-        currentStep = 'RIGHT_BRANCH_START';
-        forceResetTransitionState();
-        resetIdleTimer();
-      }, 450);
+        setTimeout(() => {
+          scene6.classList.remove('active', 'zoom-out-fade');
+          sceneRight1.classList.add('active');
+          setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
+          charNarin.classList.add('active');
+          btnTalk.classList.add('visible-disabled');
+          currentStep = 'RIGHT_BRANCH_START';
+          forceResetTransitionState();
+          resetIdleTimer();
+        }, 650);
+      } else if (currentStep === 'PAKORN_WIN_RIGHT_NAV' || currentStep === 'POST_ENDING_DONE') {
+        isTransitioning = true;
+        navButtons.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneLeft2.classList.remove('active');
+          sceneConvergence.classList.add('active');
+          btnTalkConvergence.classList.add('visible-disabled');
+          currentStep = 'CONVERGENCE_STAGE';
+        });
+      }
     }
 
     function handleCenterButtonClick(event) {
       event.stopPropagation();
-      if (isTransitioning || currentStep !== 'NARIN_WIN_CENTER_NAV') return;
-      isTransitioning = true;
+      if (isTransitioning) return;
       resetIdleTimer();
 
-      centerNavOverlay.classList.remove('active');
-      sceneNarinWinNext.classList.remove('active');
-
-      setTimeout(() => {
-        sceneConvergence.classList.add('active');
-        btnTalkConvergence.classList.remove('interactive');
-        btnTalkConvergence.classList.add('visible-disabled');
-        currentStep = 'CONVERGENCE_STAGE';
-        forceResetTransitionState();
-        resetIdleTimer();
-      }, 450);
+      if (currentStep === 'NARIN_WIN_CENTER_NAV') {
+        isTransitioning = true;
+        centerNavOverlay.classList.remove('active');
+        triggerWhiteFlashTransition(() => {
+          sceneNarinWinNext.classList.remove('active');
+          sceneConvergence.classList.add('active');
+          btnTalkConvergence.classList.add('visible-disabled');
+          currentStep = 'CONVERGENCE_STAGE';
+        });
+      }
     }
 
     function handleTalkButtonClick(event) {
@@ -4825,29 +4856,33 @@
       btnTalk.classList.remove('interactive');
       btnTalk.classList.remove('visible-disabled');
       charPakorn.classList.remove('active');
-      sceneLeft1.classList.add('zoom-out-fade');
+      sceneLeft1.classList.remove('active');
 
       setTimeout(() => {
-        sceneLeft1.classList.remove('active');
-        sceneLeft1.classList.remove('zoom-out-fade');
-
         sceneLeft2.classList.add('active');
         setPakornImage('1vti-JOw242Uhp4Es8uB2iE5FsnimHeLx');
         charPakorn.classList.add('active');
-
         currentStep = 'LEFT_BRANCH_2_START';
         forceResetTransitionState();
         resetIdleTimer();
-      }, 650);
+      }, 450);
     }
 
     function showTLChoices() {
-      btnTl1.classList.toggle('disabled', completedChoice1);
-      btnTl2.classList.toggle('disabled', completedChoice2);
-
-      tlChoices.classList.add('active');
       currentStep = 'SHOW_TL_CHOICES';
-      resetIdleTimer();
+      tlChoices.classList.add('active');
+
+      if (completedChoice1) {
+        btnTl1.classList.add('disabled');
+      } else {
+        btnTl1.classList.remove('disabled');
+      }
+
+      if (completedChoice2) {
+        btnTl2.classList.add('disabled');
+      } else {
+        btnTl2.classList.remove('disabled');
+      }
     }
 
     function handleChoiceTL(choiceNum) {
@@ -4857,7 +4892,13 @@
 
       activeChoiceBranch = choiceNum;
       tlChoices.classList.remove('active');
-      setTextboxImage('1gOxGQtSOnjKIQ8GmGt14PrZCrb57-QgE');
+
+      if (choiceNum === 1) {
+        setTextboxImage('1gOxGQtSOnjKIQ8GmGt14PrZCrb57-QgE');
+      } else if (choiceNum === 2) {
+        setTextboxImage('1gCxxcGNJww9_a8wVNveWP63PCd3x570U');
+      }
+
       textbox.classList.add('active');
       currentStep = 'TXT_QUESTION_TL';
       resetIdleTimer();
@@ -4865,188 +4906,164 @@
 
     function handleAppClick(phoneNum, appNum) {
       if (isTransitioning || currentStep !== 'WAIT_APP_SELECTION') return;
-      clearTimeout(wrongAppTimer);
+      resetIdleTimer();
 
-      const isCorrect = (phoneNum === 1 && appNum === 1) || (phoneNum === 2 && appNum === 2);
+      let isCorrect = false;
+      if (phoneNum === 1 && appNum === 2) {
+        isCorrect = true;
+      } else if (phoneNum === 2 && appNum === 3) {
+        isCorrect = true;
+      }
 
       if (isCorrect) {
         if (phoneNum === 1) {
           popupScreen1.classList.add('active');
-          setTimeout(() => {
-            setTextboxImage('1pnhZ0aiy7JYPgEF-JiuTsUxA5Tk7djdK');
-            textbox.classList.add('active');
-            currentStep = 'TXT_TL1_CORRECT_1';
-            resetIdleTimer();
-          }, 500);
+          setTextboxImage('10cfQvccibUCVWX3dsS8DXqeenMqDRgzx');
+          textbox.classList.add('active');
+          currentStep = 'TXT_TL1_CORRECT_1';
         } else if (phoneNum === 2) {
           popupScreen2.classList.add('active');
-          setTimeout(() => {
-            setTextboxImage('1RLnopjABjKI5OtN42fucpA8fZ1SC9zr3');
-            textbox.classList.add('active');
-            currentStep = 'TXT_TL2_CORRECT_1';
-            resetIdleTimer();
-          }, 500);
+          setTextboxImage('1pnhZ0aiy7JYPgEF-JiuTsUxA5Tk7djdK');
+          textbox.classList.add('active');
+          currentStep = 'TXT_TL2_CORRECT_1';
         }
       } else {
-        setTextboxImage('1gCxxcGNJww9_a8wVNveWP63PCd3x570U');
+        setTextboxImage('1RLnopjABjKI5OtN42fucpA8fZ1SC9zr3');
         textbox.classList.add('active');
         currentStep = 'WRONG_APP_MSG';
 
+        clearTimeout(wrongAppTimer);
         wrongAppTimer = setTimeout(() => {
           if (currentStep === 'WRONG_APP_MSG') {
             textbox.classList.remove('active');
             currentStep = 'WAIT_APP_SELECTION';
           }
-        }, 2500);
+        }, 1600);
       }
     }
 
     function handlePopupClick(popupNum) {
       if (isTransitioning) return;
+      resetIdleTimer();
+
       if (popupNum === 1 && currentStep === 'TXT_TL1_CORRECT_1') {
         setTextboxImage('19s4BKLbNuOqJEw6SSfKmEEVY2_Mi25c-');
         currentStep = 'TXT_TL1_CORRECT_2';
       } else if (popupNum === 2 && currentStep === 'TXT_TL2_CORRECT_1') {
         setTextboxImage('1n3Uhf75eITtQeE9Eayd8OqhNFJ2LsIlX');
         currentStep = 'TXT_TL2_CORRECT_2';
+      } else if (popupNum === 2 && currentStep === 'TXT_TL2_CORRECT_2') {
+        setTextboxImage('17ViaK3xMirpKrlYKVNGEc03Db-s82v4m');
+        currentStep = 'TXT_TL2_CORRECT_3';
       }
     }
 
     function checkChoiceCompletion() {
       if (completedChoice1 && completedChoice2) {
-        setPakornImage('1awrxzz7Xyd6VrOV8b2zoLBmz3o8OH_tA');
-        setTextboxImage('1c5Pf5QLYaYLihT01uY-v5opfYctqx58g');
+        setTextboxImage('1CBfWBhQVU9kPGLcTGsK9v_K6NB5xvKdn');
         textbox.classList.add('active');
         currentStep = 'FINAL_TXT_BEFORE_CHOICES';
       } else {
         showTLChoices();
       }
-      resetIdleTimer();
     }
 
     function handleNewBranchChoice(branchNum) {
       if (isTransitioning || currentStep !== 'SHOW_NEW_BRANCH_CHOICES') return;
+      currentBranchPath = branchNum;
       newBranchChoices.classList.remove('active');
 
       if (branchNum === 1) {
-        updateKnowledgeBar(-25);
-        setPakornImage('1UExCkcrakjDrdidKWP1yNIX-lZ9JS03x');
-        charPakorn.classList.add('active');
-        setTextboxImage('1CBfWBhQVU9kPGLcTGsK9v_K6NB5xvKdn');
+        updateKnowledgeBar(-50);
+        setTextboxImage('1c5Pf5QLYaYLihT01uY-v5opfYctqx58g');
+        setPakornImage('1IlNHrs-Y3-KGzqYFLhPfrLsZsLrHlboy');
         textbox.classList.add('active');
         currentStep = 'TXT_NEW_BRANCH_1_1';
       } else if (branchNum === 2) {
-        updateKnowledgeBar(25);
-        setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
-        charPakorn.classList.add('active');
+        updateKnowledgeBar(50);
         setTextboxImage('1zvp5CM6rjIKL2DG6drOZ7X9cQw1RU51O');
+        setPakornImage('1yVHMdPfZKDjswa0kHjVTQ3qlunJtsyjm');
         textbox.classList.add('active');
         currentStep = 'TXT_NEW_BRANCH_2_1';
       }
       resetIdleTimer();
     }
 
-    // มินิเกม 1: แชตจับผิดสายปลอมเสียง AI
-    const chatBattleRounds = [
-      {
-        callerText: 'ฮัลโหล นี่แม่เองนะ ตอนนี้แม่เกิดอุบัติเหตุรถชนอยู่โรงพยาบาล ขอเงินโอนด่วน 15,000 บาท เดี๋ยวนี้เลย!',
-        choices: [
-          { text: '1. รีบโอนเงินไปก่อนเลย กลัวแม่เป็นอันตราย', isTrap: true },
-          { text: '2. วางสายแล้วโทรกลับเบอร์แม่โดยตรง หรือถามคำถามส่วนตัวที่รู้กันสองคน', isTrap: false }
-        ]
-      },
-      {
-        callerText: 'เสียงแม่สั่นๆ: "อย่าเพิ่งวางนะลูก แม่ใช้เครื่องคนอื่นโทรมา ห้ามบอกใครนะ โอนเข้าบัญชีนี้เลย"',
-        choices: [
-          { text: '1. ขอตรวจสอบข้อเท็จจริงก่อน ถามเรื่องที่แม่เคยคุยเมื่อเช้า', isTrap: false },
-          { text: '2. รีบทำตามที่สายบอกเพราะเสียงเหมือนแม่มาก', isTrap: true }
-        ]
-      },
-      {
-        callerText: 'สายอ้างว่าเป็นตำรวจ/เจ้าหน้าที่: "บัญชีคุณพัวพันคดีฟอกเงิน ต้องโอนเงินมาตรวจสอบความบริสุทธิ์ด่วน"',
-        choices: [
-          { text: '1. ตกใจและโอนเงินให้ทันทีเพื่อไม่ให้มีความผิด', isTrap: true },
-          { text: '2. ปฏิเสธการโอนเงินและติดต่อหน่วยงานทางการด้วยตนเอง', isTrap: false }
-        ]
-      },
-      {
-        callerText: 'สายปลอมเสียงเพื่อนสนิท: "เฮ้ย แก เราลืมรหัสเข้าบัญชี ขอ OTP 6 หลักที่ส่งเข้ามือถือแกหน่อยด่วนๆ"',
-        choices: [
-          { text: '1. ห้ามส่งรหัส OTP ให้เด็ดขาด เพราะเป็นรหัสยืนยันตัวตนสำคัญ', isTrap: false },
-          { text: '2. ส่งรหัส OTP ให้เพื่อนเพราะเห็นว่าเป็นเพื่อนสนิท', isTrap: true }
-        ]
-      },
-      {
-        callerText: 'สายอ้างเป็นญาติ: "ตอนนี้อยู่ ตจว. มือถือแบตจะหมด โอนเงินให้ยืมก่อน เดี๋ยวเย็นนี้คืน"',
-        choices: [
-          { text: '1. โอนเงินให้เลย เดี๋ยวค่อยถามทีหลัง', isTrap: true },
-          { text: '2. ตรวจสอบผ่านช่องทางอื่นที่เชื่อถือได้ก่อนตัดสินใจเสมอ', isTrap: false }
-        ]
-      }
-    ];
-
-    function showPreTutorial() {
+    // =========================================================
+    // ลำดับก่อนเริ่มมินิเกม 1: จับผิดสายปลอมเสียง AI
+    // =========================================================
+    function showBattleTutorial() {
       currentStep = 'PRE_TUTORIAL_STAGE';
+      clearTimeout(idleTimer);
+      centerTapHint.classList.remove('active');
       preTutorialOverlay.classList.add('active');
-      resetIdleTimer();
     }
 
     function handlePreTutorialClick(event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       if (currentStep !== 'PRE_TUTORIAL_STAGE') return;
       preTutorialOverlay.classList.remove('active');
-      tutorialOverlay.classList.add('active');
       currentStep = 'TUTORIAL_STAGE';
-      resetIdleTimer();
+      tutorialOverlay.classList.add('active');
     }
 
     function handleTutorialClick(event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       if (currentStep !== 'TUTORIAL_STAGE') return;
       tutorialOverlay.classList.remove('active');
-      showPregameWarningScreen('BATTLE');
+      showPregameWarningScreen();
     }
 
+    // =========================================================
+    // ลำดับก่อนเริ่มมินิเกม 2: ช่วยณรินเรียงลำดับ
+    // =========================================================
     function showNarinPreTutorial() {
       currentStep = 'NARIN_PRE_TUTORIAL_STAGE';
+      clearTimeout(idleTimer);
+      centerTapHint.classList.remove('active');
       narinPreTutorialOverlay.classList.add('active');
-      resetIdleTimer();
     }
 
     function handleNarinPreTutorialClick(event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       if (currentStep !== 'NARIN_PRE_TUTORIAL_STAGE') return;
       narinPreTutorialOverlay.classList.remove('active');
-      showPregameWarningScreen('NARIN_MG2');
+      showPregameWarningScreen();
     }
 
+    // =========================================================
+    // ลำดับก่อนเริ่มมินิเกม 3: ตั้งค่าความเป็นส่วนตัว AiLoveRescue
+    // =========================================================
     function showPrivacyPreTutorial() {
       currentStep = 'PRIVACY_PRE_TUTORIAL_STAGE';
+      clearTimeout(idleTimer);
+      centerTapHint.classList.remove('active');
       privacyPreTutorialOverlay.classList.add('active');
-      resetIdleTimer();
     }
 
     function handlePrivacyPreTutorialClick(event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       if (currentStep !== 'PRIVACY_PRE_TUTORIAL_STAGE') return;
       privacyPreTutorialOverlay.classList.remove('active');
       startPrivacyMinigame();
     }
 
-    let pendingMinigameTarget = 'BATTLE';
-
-    function showPregameWarningScreen(target) {
-      pendingMinigameTarget = target;
+    // =========================================================
+    // จอดำเตือนหัวใจ 2 ดวง & นับถอยหลัง 3 2 1 เริ่ม!
+    // =========================================================
+    function showPregameWarningScreen() {
       currentStep = 'PREGAME_WARNING_STAGE';
+      clearTimeout(idleTimer);
+      centerTapHint.classList.remove('active');
+
+      countdownNum.style.display = 'none';
       warningContentBox.style.display = 'flex';
       tapToStartBlink.style.display = 'block';
-      countdownNum.style.display = 'none';
       pregameBlackScreen.classList.add('active');
-      resetIdleTimer();
     }
 
     function handlePregameBlackClick(event) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       if (currentStep !== 'PREGAME_WARNING_STAGE') return;
 
       currentStep = 'PREGAME_COUNTDOWN_STAGE';
@@ -5054,187 +5071,95 @@
       tapToStartBlink.style.display = 'none';
       countdownNum.style.display = 'block';
 
-      let count = 3;
-      countdownNum.textContent = count;
+      const seq = ['3', '2', '1', 'เริ่ม!'];
+      let idx = 0;
 
-      const countInterval = setInterval(() => {
-        count--;
-        if (count > 0) {
-          countdownNum.textContent = count;
-          countdownNum.style.animation = 'none';
-          void countdownNum.offsetWidth;
-          countdownNum.style.animation = 'countdownPop 0.8s cubic-bezier(0.22, 1, 0.36, 1)';
+      function runTick() {
+        countdownNum.textContent = seq[idx];
+        countdownNum.style.animation = 'none';
+        void countdownNum.offsetWidth;
+        countdownNum.style.animation = 'countdownPop 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+
+        idx++;
+        if (idx < seq.length) {
+          setTimeout(runTick, 800);
         } else {
-          clearInterval(countInterval);
-          pregameBlackScreen.classList.remove('active');
-          if (pendingMinigameTarget === 'BATTLE') {
-            startBattleMinigame();
-          } else if (pendingMinigameTarget === 'NARIN_MG2') {
-            startNarinMinigame();
-          }
+          setTimeout(() => {
+            pregameBlackScreen.classList.remove('active');
+            if (currentBranchPath === 2) {
+              startChatBattleMinigame();
+            } else {
+              startNarinMinigame();
+            }
+          }, 550);
         }
-      }, 900);
+      }
+
+      runTick();
     }
 
-    function showBattleTutorial() {
-      showPreTutorial();
-    }
+    // =========================================================
+    // มินิเกม 1: แชตจับผิดสาย AI (ปกรณ์)
+    // =========================================================
+    const CHAT_SCENARIOS = [
+      {
+        callerMsg: 'แม่เองนะลูก! ตอนนี้แม่เกิดอุบัติเหตุรถชนอยู่โรงพยาบาล ด่วนมาก!',
+        choices: [
+          { text: '1. โอนเงินด่วนเลยครับแม่ เดี๋ยวโอนให้เดี๋ยวนี้!', isCorrect: false, reply: 'โอนให้แล้วครับแม่!' },
+          { text: '2. เดี๋ยวก่อนนะ ทำไมเสียงแปลกๆ ขอวิดีโอคอลหรือโทรกลับเบอร์แม่ก่อน', isCorrect: true, reply: 'เดี๋ยวนะ ทำไมเสียงแปลกๆ ขอวิดีโอคอลหรือโทรกลับเบอร์แม่ก่อน' }
+        ],
+        wrongCallerReply: 'รีบโอนมาสิลูก! แม่จะไม่ไหวแล้วนะ!'
+      },
+      {
+        callerMsg: 'แม่กำลังจะเข้าห้องผ่าตัด หมอขอค่ามัดจำ 35,000 บาท โอนเข้าพร้อมเพย์นี้เลยนะ!',
+        choices: [
+          { text: '1. ฟังดูแปลกๆ โรงพยาบาลไม่เร่งโอนผ่านแชตแบบนี้ ขอคุยกับหมอหรือโทรหาพ่อก่อน', isCorrect: true, reply: 'โรงพยาบาลไม่เร่งโอนแบบนี้ ขอโทรหาพ่อเช็กก่อนนะ' },
+          { text: '2. ได้เลยครับแม่ รีบโอนให้เดี๋ยวนี้เลย!', isCorrect: false, reply: 'โอนค่ามัดจำให้แล้วครับ!' }
+        ],
+        wrongCallerReply: 'อย่าเพิ่งวางสาย! โอนมาเดี๋ยวนี้เลยนะลูก!'
+      },
+      {
+        callerMsg: 'แม่เปลี่ยนเบอร์ใหม่นะลูก บันทึกเบอร์นี้ไว้ แล้วส่งรหัส OTP ที่เข้ามือถือแม่มาให้หน่อย',
+        choices: [
+          { text: '1. ส่งรหัส OTP ให้เลยครับแม่!', isCorrect: false, reply: 'รหัส OTP คือ 849201 ครับแม่!' },
+          { text: '2. ห้ามส่งรหัส OTP เด็ดขาด! แม่ตัวจริงไม่ขอรหัสนี้แน่ๆ', isCorrect: true, reply: 'รหัส OTP ห้ามบอกใครเด็ดขาดนะ ถ้าเป็นแม่จริงต้องคุยกันรู้เรื่องสิ' }
+        ],
+        wrongCallerReply: 'เร็วเข้าสิลูก แม่เข้าบัญชีไม่ได้!'
+      },
+      {
+        callerMsg: 'แม่ลืมรหัสผ่านแอปธนาคาร ลูกช่วยบอกเลขบัตรประชาชนกับวันเกิดแม่หน่อยสิ',
+        choices: [
+          { text: '1. แปลกมาก แม่รู้อยู่แล้วว่าวันเกิดตัวเอง วางสายแล้วโทรกลับเบอร์เดิมดีกว่า', isCorrect: true, reply: 'แม่รู้อยู่แล้วสิ แปลกๆ แล้วนะ เดี๋ยวโทรกลับเบอร์เดิมดีกว่า' },
+          { text: '2. ได้ครับแม่ เดี๋ยวพิมพ์เลขบัตรกับวันเกิดให้ครับ', isCorrect: false, reply: 'เลขบัตรประชาชนคือ...' }
+        ],
+        wrongCallerReply: 'บอกมาเร็วๆ สิลูก แม่รีบใช้เงิน!'
+      },
+      {
+        callerMsg: 'นี่แม่เองนะลูก อย่าบอกใครเรื่องที่แม่ทักมานะ รีบโอนเงินมาให้แม่ด่วนเลย!',
+        choices: [
+          { text: '1. โอนให้เลยครับ กลัวแม่โกรธ!', isCorrect: false, reply: 'โอนให้แล้วครับ!' },
+          { text: '2. ยิ่งห้ามบอกใครยิ่งน่าสงสัย! วางสายแล้วเช็กกับคนในบ้านทันที', isCorrect: true, reply: 'ยิ่งห้ามบอกใครยิ่งพิรุธนะ วางสายแล้วเช็กกับที่บ้านก่อนดีกว่า!' }
+        ],
+        wrongCallerReply: 'แกไม่รักแม่แล้วเหรอ ถึงไม่ยอมโอน!'
+      }
+    ];
 
-    function startBattleMinigame() {
+    function startChatBattleMinigame() {
       clearTimeout(battleFinishTimer);
       clearInterval(roundTimerInterval);
 
       isBattleActive = true;
-      isWaitingNextRound = false;
       battleHearts = 2;
       currentChatRound = 0;
+      isWaitingNextRound = false;
       currentStep = 'BATTLE_ACTIVE';
 
-      battleHeart1.textContent = '❤️';
-      battleHeart2.textContent = '❤️';
-      battleHeart1.classList.remove('lost');
-      battleHeart2.classList.remove('lost');
+      updateBattleHeartsUI();
       chatFeedArea.innerHTML = '';
-
-      sceneLeft2.classList.remove('active');
       sceneBattle.classList.add('active');
       battleOverlay.classList.add('active');
-      chatChoicesPanel.style.display = 'flex';
-      battleHeartsPanel.style.display = 'flex';
 
       loadChatRound(0);
-    }
-
-    function loadChatRound(roundIndex) {
-      if (!isBattleActive) return;
-      clearInterval(roundTimerInterval);
-      isWaitingNextRound = false;
-
-      if (roundIndex >= chatBattleRounds.length) {
-        finishBattleMinigame(true);
-        return;
-      }
-
-      currentChatRound = roundIndex;
-      const roundData = chatBattleRounds[roundIndex];
-      battleRoundNum.textContent = roundIndex + 1;
-
-      const oldBubbles = chatFeedArea.querySelectorAll('.chat-bubble');
-      oldBubbles.forEach((b, idx) => {
-        if (idx < oldBubbles.length - 1) {
-          b.classList.add('fading-old');
-        }
-      });
-
-      appendChatBubble('caller', '📞 สายเรียกเข้า (เสียงคล้ายคนคุ้นเคย)', roundData.callerText);
-
-      chatChoiceBtn0.textContent = roundData.choices[0].text;
-      chatChoiceBtn1.textContent = roundData.choices[1].text;
-      chatChoiceBtn0.disabled = false;
-      chatChoiceBtn1.disabled = false;
-
-      startRoundTimer();
-    }
-
-    function appendChatBubble(senderType, senderLabel, messageText) {
-      const bubble = document.createElement('div');
-      bubble.className = `chat-bubble ${senderType}`;
-
-      const tag = document.createElement('span');
-      tag.className = 'chat-sender-tag';
-      tag.textContent = senderLabel;
-
-      const textNode = document.createElement('div');
-      textNode.textContent = messageText;
-
-      bubble.appendChild(tag);
-      bubble.appendChild(textNode);
-      chatFeedArea.appendChild(bubble);
-
-      while (chatFeedArea.children.length > 5) {
-        chatFeedArea.removeChild(chatFeedArea.firstChild);
-      }
-    }
-
-    function startRoundTimer() {
-      clearInterval(roundTimerInterval);
-      roundTimeLeft = MAX_ROUND_TIME;
-      updateTimerUI();
-
-      roundTimerInterval = setInterval(() => {
-        if (!isBattleActive || isWaitingNextRound) {
-          clearInterval(roundTimerInterval);
-          return;
-        }
-
-        roundTimeLeft -= 0.1;
-        if (roundTimeLeft <= 0) {
-          roundTimeLeft = 0;
-          updateTimerUI();
-          clearInterval(roundTimerInterval);
-          handleRoundTimeout();
-        } else {
-          updateTimerUI();
-        }
-      }, 100);
-    }
-
-    function updateTimerUI() {
-      const displaySec = Math.ceil(roundTimeLeft);
-      battleTimerSec.textContent = displaySec;
-      const pct = Math.max(0, (roundTimeLeft / MAX_ROUND_TIME) * 100);
-      battleTimerFill.style.width = `${pct}%`;
-    }
-
-    function handleRoundTimeout() {
-      if (!isBattleActive || isWaitingNextRound) return;
-      isWaitingNextRound = true;
-      chatChoiceBtn0.disabled = true;
-      chatChoiceBtn1.disabled = true;
-
-      appendChatBubble('player', '⏱️ หมดเวลาตอบ', 'ลังเลนานเกินไปจนสายตัดไปก่อน...');
-      deductBattleHeart();
-    }
-
-    function handleChatChoice(choiceIndex) {
-      if (!isBattleActive || isWaitingNextRound) return;
-      clearInterval(roundTimerInterval);
-      isWaitingNextRound = true;
-      chatChoiceBtn0.disabled = true;
-      chatChoiceBtn1.disabled = true;
-
-      const roundData = chatBattleRounds[currentChatRound];
-      const chosen = roundData.choices[choiceIndex];
-      if (!chosen) return;
-
-      appendChatBubble('player', '💬 คุณ', chosen.text);
-
-      if (chosen.isTrap) {
-        deductBattleHeart();
-      } else {
-        setTimeout(() => {
-          if (!isBattleActive) return;
-          loadChatRound(currentChatRound + 1);
-        }, 650);
-      }
-    }
-
-    function deductBattleHeart() {
-      battleHearts--;
-      updateBattleHeartsUI();
-
-      battleHeartsPanel.classList.remove('shake-anim');
-      void battleHeartsPanel.offsetWidth;
-      battleHeartsPanel.classList.add('shake-anim');
-
-      if (battleHearts <= 0) {
-        finishBattleMinigame(false);
-      } else {
-        setTimeout(() => {
-          if (!isBattleActive) return;
-          loadChatRound(currentChatRound + 1);
-        }, 800);
-      }
     }
 
     function updateBattleHeartsUI() {
@@ -5246,7 +5171,6 @@
       } else if (battleHearts === 1) {
         battleHeart1.textContent = '❤️';
         battleHeart2.textContent = '💔';
-        battleHeart1.classList.remove('lost');
         battleHeart2.classList.add('lost');
       } else {
         battleHeart1.textContent = '💔';
@@ -5256,51 +5180,177 @@
       }
     }
 
-    function finishBattleMinigame(isWin) {
-      clearInterval(roundTimerInterval);
-      clearTimeout(battleFinishTimer);
-      isBattleActive = false;
+    function appendChatBubble(senderType, senderLabel, messageText) {
+      const oldBubbles = chatFeedArea.querySelectorAll('.chat-bubble');
+      oldBubbles.forEach((b, idx) => {
+        if (idx < oldBubbles.length - 2) {
+          b.classList.add('fading-old');
+        }
+      });
+
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${senderType}`;
+      bubble.innerHTML = `<span class="chat-sender-tag">${senderLabel}</span>${messageText}`;
+      chatFeedArea.appendChild(bubble);
+
+      while (chatFeedArea.children.length > 6) {
+        chatFeedArea.removeChild(chatFeedArea.firstChild);
+      }
+      chatFeedArea.scrollTop = chatFeedArea.scrollHeight;
+    }
+
+    function loadChatRound(roundIdx) {
+      if (!isBattleActive) return;
+      currentChatRound = roundIdx;
       isWaitingNextRound = false;
 
-      chatChoicesPanel.style.display = 'none';
-      battleHeartsPanel.style.display = 'none';
+      const scenario = CHAT_SCENARIOS[roundIdx];
+      battleRoundNum.textContent = (roundIdx + 1).toString();
 
-      if (isWin) {
-        appendChatBubble('caller', 'ระบบตรวจจับสาย', '⚠️ ตรวจพบความผิดปกติ! สายมิจฉาชีพถูกตัดการเชื่อมต่อสำเร็จ');
-        updateKnowledgeBar(25);
+      appendChatBubble('caller', '📞 สายเรียกเข้า (เสียงคล้ายแม่)', scenario.callerMsg);
+
+      chatChoiceBtn0.textContent = scenario.choices[0].text;
+      chatChoiceBtn1.textContent = scenario.choices[1].text;
+      chatChoiceBtn0.disabled = false;
+      chatChoiceBtn1.disabled = false;
+
+      startRoundTimer();
+    }
+
+    function startRoundTimer() {
+      clearInterval(roundTimerInterval);
+      roundTimeLeft = MAX_ROUND_TIME;
+      updateRoundTimerUI();
+
+      const tickMs = 100;
+      roundTimerInterval = setInterval(() => {
+        if (!isBattleActive || isWaitingNextRound) {
+          clearInterval(roundTimerInterval);
+          return;
+        }
+        roundTimeLeft = Math.max(0, +(roundTimeLeft - tickMs / 1000).toFixed(1));
+        updateRoundTimerUI();
+
+        if (roundTimeLeft <= 0) {
+          clearInterval(roundTimerInterval);
+          handleRoundTimeout();
+        }
+      }, tickMs);
+    }
+
+    function updateRoundTimerUI() {
+      const displaySec = Math.ceil(roundTimeLeft);
+      battleTimerSec.textContent = displaySec.toString();
+      const pct = Math.max(0, Math.min(100, (roundTimeLeft / MAX_ROUND_TIME) * 100));
+      battleTimerFill.style.width = pct + '%';
+    }
+
+    function handleRoundTimeout() {
+      if (!isBattleActive || isWaitingNextRound) return;
+      isWaitingNextRound = true;
+      chatChoiceBtn0.disabled = true;
+      chatChoiceBtn1.disabled = true;
+
+      appendChatBubble('player', 'คุณ', '...(นิ่งไป ไม่ทันตอบ)');
+      loseBattleHeart();
+    }
+
+    function handleChatChoice(choiceIdx) {
+      if (!isBattleActive || isWaitingNextRound) return;
+      isWaitingNextRound = true;
+      clearInterval(roundTimerInterval);
+
+      chatChoiceBtn0.disabled = true;
+      chatChoiceBtn1.disabled = true;
+
+      const scenario = CHAT_SCENARIOS[currentChatRound];
+      const chosen = scenario.choices[choiceIdx];
+
+      appendChatBubble('player', 'คุณ', chosen.reply);
+
+      if (chosen.isCorrect) {
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          if (currentChatRound + 1 < CHAT_SCENARIOS.length) {
+            loadChatRound(currentChatRound + 1);
+          } else {
+            finishChatBattle(true);
+          }
+        }, 650);
       } else {
-        appendChatBubble('caller', '⚠️ พลาดท่า', 'หัวใจหมดแล้ว! ถูกหลอกเข้าเต็มๆ...');
-        updateKnowledgeBar(-25);
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          appendChatBubble('caller', '📞 สายเรียกเข้า', scenario.wrongCallerReply);
+          loseBattleHeart();
+        }, 450);
       }
+    }
+
+    function loseBattleHeart() {
+      battleHearts = Math.max(0, battleHearts - 1);
+      updateBattleHeartsUI();
+
+      battleHeartsPanel.classList.remove('shake-anim');
+      void battleHeartsPanel.offsetWidth;
+      battleHeartsPanel.classList.add('shake-anim');
+
+      if (battleHearts <= 0) {
+        finishChatBattle(false);
+      } else {
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          if (currentChatRound + 1 < CHAT_SCENARIOS.length) {
+            loadChatRound(currentChatRound + 1);
+          } else {
+            finishChatBattle(false);
+          }
+        }, 900);
+      }
+    }
+
+    function finishChatBattle(isWin) {
+      isBattleActive = false;
+      clearInterval(roundTimerInterval);
+      clearTimeout(battleFinishTimer);
+
+      chatChoiceBtn0.disabled = true;
+      chatChoiceBtn1.disabled = true;
 
       battleFinishTimer = setTimeout(() => {
         battleOverlay.classList.remove('active');
         sceneBattle.classList.remove('active');
-        chatFeedArea.innerHTML = '';
 
         if (isWin) {
+          updateKnowledgeBar(50);
           triggerWhiteFlashTransition(() => {
-            if (selectedGender === 'male') {
-              sceneCutsceneMale.classList.add('active');
-            } else {
+            if (selectedGender === 'female') {
               sceneCutsceneFemale.classList.add('active');
+            } else {
+              sceneCutsceneMale.classList.add('active');
             }
             currentStep = 'CUTSCENE_READY';
           });
         } else {
+          updateKnowledgeBar(-50);
           triggerWhiteFlashTransition(() => {
-            sceneEnd1.classList.add('active');
-            currentStep = 'SCENE_END1_READY';
+            sceneLeft2.classList.add('active');
+            setPakornImage('1IlNHrs-Y3-KGzqYFLhPfrLsZsLrHlboy');
+            charPakorn.classList.add('active');
+            setTextboxImage('1c5Pf5QLYaYLihT01uY-v5opfYctqx58g');
+            textbox.classList.add('active');
+            currentStep = 'TXT_NEW_BRANCH_1_1';
           });
         }
-      }, 1300);
+      }, 650);
     }
 
+    // =========================================================
     // มินิเกม 2: ช่วยณรินเรียงลำดับสิ่งที่ต้องทำ
-    const narinStepsData = [
-      { id: 'step1', text: '1. กดวางสายและบล็อกเบอร์แปลกหน้าทันที' },
-      { id: 'step2', text: '2. โทรกลับหาคนในครอบครัวหรือเพื่อนสนิทด้วยเบอร์ที่บันทึกไว้' },
-      { id: 'step3', text: '3. ตั้งค่าความเป็นส่วนตัวและแจ้งเตือนการเข้าสู่ระบบให้รัดกุม' }
+    // =========================================================
+    const NARIN_SEQUENCE_STEPS = [
+      { id: 'step_check_contact', label: '1. เช็กข้อมูลกับคนรู้จักหรือช่องทางทางการก่อนเชื่อ' },
+      { id: 'step_stop_share', label: '2. หยุดส่งข้อมูลส่วนตัว รหัสผ่าน หรือรหัส OTP ทันที' },
+      { id: 'step_report_block', label: '3. บล็อกบัญชีมิจฉาชีพและแจ้งเตือน/รายงานช่องทาง' }
     ];
 
     function startNarinMinigame() {
@@ -5312,13 +5362,10 @@
 
       updateNarinHeartsUI();
       narinPhoneFeedback.classList.remove('visible');
-      narinSubmitBtn.disabled = true;
+      renderNarinMinigameUI();
 
-      sceneRight1.classList.remove('active');
       sceneNarinMinigame.classList.add('active');
       narinMinigameOverlay.classList.add('active');
-
-      renderNarinMinigameBoard();
     }
 
     function updateNarinHeartsUI() {
@@ -5330,7 +5377,6 @@
       } else if (narinHearts === 1) {
         narinHeart1.textContent = '❤️';
         narinHeart2.textContent = '💔';
-        narinHeart1.classList.remove('lost');
         narinHeart2.classList.add('lost');
       } else {
         narinHeart1.textContent = '💔';
@@ -5340,60 +5386,20 @@
       }
     }
 
-    function renderNarinMinigameBoard() {
-      narinCardsPool.innerHTML = '';
-      const placedIds = narinSlots.filter(Boolean);
-      const unplacedSteps = narinStepsData.filter(s => !placedIds.includes(s.id));
-
-      unplacedSteps.forEach(step => {
-        const card = createNarinCardElement(step, false);
-        narinCardsPool.appendChild(card);
-      });
-
-      for (let i = 0; i < 3; i++) {
-        const slotEl = document.querySelector(`.narin-drop-slot[data-slot="${i}"]`);
-        const holderEl = document.getElementById(`narin-slot-holder-${i}`);
-        holderEl.innerHTML = '';
-
-        const stepIdInSlot = narinSlots[i];
-        if (stepIdInSlot) {
-          const stepObj = narinStepsData.find(s => s.id === stepIdInSlot);
-          slotEl.classList.add('filled');
-          const card = createNarinCardElement(stepObj, true);
-          holderEl.appendChild(card);
-        } else {
-          slotEl.classList.remove('filled');
-          const ph = document.createElement('span');
-          ph.className = 'slot-placeholder-text';
-          ph.textContent = `วางขั้นตอนที่ ${i + 1} ที่นี่`;
-          holderEl.appendChild(ph);
-        }
-      }
-
-      narinSubmitBtn.disabled = narinSlots.some(s => s === null);
-    }
-
-    function createNarinCardElement(stepObj, isInSlot) {
+    function createNarinCardElement(stepObj, inSlot = false) {
       const card = document.createElement('div');
-      card.className = 'narin-drag-card' + (isInSlot ? ' in-slot' : '');
+      card.className = 'narin-drag-card' + (inSlot ? ' in-slot' : '');
       card.draggable = true;
       card.dataset.stepId = stepObj.id;
-
-      const grip = document.createElement('span');
-      grip.className = 'card-grip-icon';
-      grip.textContent = isInSlot ? '✕' : '⋮⋮';
-
-      const txt = document.createElement('span');
-      txt.textContent = stepObj.text;
-
-      card.appendChild(grip);
-      card.appendChild(txt);
+      card.innerHTML = `<span class="card-grip-icon">☰</span><span>${stepObj.label}</span>`;
 
       card.addEventListener('dragstart', (e) => {
+        if (!isNarinMinigameActive) return;
         draggedNarinStepId = stepObj.id;
         card.classList.add('dragging');
         if (e.dataTransfer) {
           e.dataTransfer.setData('text/plain', stepObj.id);
+          e.dataTransfer.effectAllowed = 'move';
         }
       });
 
@@ -5407,17 +5413,17 @@
         if (!isNarinMinigameActive) return;
         narinPhoneFeedback.classList.remove('visible');
 
-        if (isInSlot) {
+        if (inSlot) {
           const slotIdx = narinSlots.indexOf(stepObj.id);
           if (slotIdx !== -1) {
             narinSlots[slotIdx] = null;
-            renderNarinMinigameBoard();
+            renderNarinMinigameUI();
           }
         } else {
           const emptyIdx = narinSlots.indexOf(null);
           if (emptyIdx !== -1) {
             narinSlots[emptyIdx] = stepObj.id;
-            renderNarinMinigameBoard();
+            renderNarinMinigameUI();
           }
         }
       });
@@ -5425,8 +5431,49 @@
       return card;
     }
 
-    document.querySelectorAll('.narin-drop-slot').forEach(slotEl => {
+    function renderNarinMinigameUI() {
+      narinCardsPool.innerHTML = '';
+
+      NARIN_SEQUENCE_STEPS.forEach((stepObj) => {
+        const isUsedInSlot = narinSlots.includes(stepObj.id);
+        if (!isUsedInSlot) {
+          narinCardsPool.appendChild(createNarinCardElement(stepObj, false));
+        }
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.querySelector(`.narin-drop-slot[data-slot="${i}"]`);
+        const holderEl = document.getElementById(`narin-slot-holder-${i}`);
+        holderEl.innerHTML = '';
+
+        const assignedId = narinSlots[i];
+        if (assignedId) {
+          const stepObj = NARIN_SEQUENCE_STEPS.find(s => s.id === assignedId);
+          slotEl.classList.add('filled');
+          holderEl.appendChild(createNarinCardElement(stepObj, true));
+        } else {
+          slotEl.classList.remove('filled');
+          holderEl.innerHTML = `<span class="slot-placeholder-text">วางขั้นตอนที่ ${i + 1} ที่นี่</span>`;
+        }
+      }
+
+      const allFilled = narinSlots.every(id => id !== null);
+      narinSubmitBtn.disabled = !allFilled;
+    }
+
+    function handleNarinSlotClick(slotIdx) {
+      if (!isNarinMinigameActive) return;
+      narinPhoneFeedback.classList.remove('visible');
+
+      if (narinSlots[slotIdx] !== null) {
+        narinSlots[slotIdx] = null;
+        renderNarinMinigameUI();
+      }
+    }
+
+    document.querySelectorAll('.narin-drop-slot').forEach((slotEl) => {
       slotEl.addEventListener('dragover', (e) => {
+        if (!isNarinMinigameActive) return;
         e.preventDefault();
         slotEl.classList.add('drag-over');
       });
@@ -5436,56 +5483,66 @@
       });
 
       slotEl.addEventListener('drop', (e) => {
+        if (!isNarinMinigameActive) return;
         e.preventDefault();
         slotEl.classList.remove('drag-over');
-        if (!isNarinMinigameActive) return;
 
-        const stepId = draggedNarinStepId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+        const stepId = draggedNarinStepId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
         if (!stepId) return;
 
         const targetSlotIdx = parseInt(slotEl.dataset.slot, 10);
-        const prevIdx = narinSlots.indexOf(stepId);
-        if (prevIdx !== -1) {
-          narinSlots[prevIdx] = null;
+        const prevSlotIdx = narinSlots.indexOf(stepId);
+        if (prevSlotIdx !== -1) {
+          narinSlots[prevSlotIdx] = null;
         }
+
         narinSlots[targetSlotIdx] = stepId;
         narinPhoneFeedback.classList.remove('visible');
-        renderNarinMinigameBoard();
+        renderNarinMinigameUI();
       });
     });
 
-    function handleNarinSlotClick(slotIdx) {
+    narinCardsPool.addEventListener('dragover', (e) => {
       if (!isNarinMinigameActive) return;
-      if (narinSlots[slotIdx]) {
-        narinSlots[slotIdx] = null;
-        narinPhoneFeedback.classList.remove('visible');
-        renderNarinMinigameBoard();
+      e.preventDefault();
+    });
+
+    narinCardsPool.addEventListener('drop', (e) => {
+      if (!isNarinMinigameActive) return;
+      e.preventDefault();
+      const stepId = draggedNarinStepId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+      if (!stepId) return;
+
+      const prevSlotIdx = narinSlots.indexOf(stepId);
+      if (prevSlotIdx !== -1) {
+        narinSlots[prevSlotIdx] = null;
+        renderNarinMinigameUI();
       }
-    }
+    });
 
     function submitNarinOrder() {
-      if (!isNarinMinigameActive || narinSlots.some(s => s === null)) return;
+      if (!isNarinMinigameActive || narinSlots.some(id => id === null)) return;
 
-      const isCorrect =
-        narinSlots[0] === 'step1' &&
-        narinSlots[1] === 'step2' &&
-        narinSlots[2] === 'step3';
+      const expectedOrder = ['step_check_contact', 'step_stop_share', 'step_report_block'];
+      const isCorrect = narinSlots.every((id, idx) => id === expectedOrder[idx]);
 
       if (isCorrect) {
         isNarinMinigameActive = false;
-        updateKnowledgeBar(25);
-        narinMinigameOverlay.classList.remove('active');
-        sceneNarinMinigame.classList.remove('active');
+        updateKnowledgeBar(50);
 
-        sceneRight1.classList.add('active');
-        setNarinImage('1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV');
-        charNarin.classList.add('active');
-        setTextboxImage('1y5wBykqlioS-kFN6t_2OLC3EfVtIqUi7');
-        textbox.classList.add('active');
-        currentStep = 'RIGHT_NARIN_END_HOLD';
-        resetIdleTimer();
+        setTimeout(() => {
+          narinMinigameOverlay.classList.remove('active');
+          sceneNarinMinigame.classList.remove('active');
+          sceneRight1.classList.add('active');
+          setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
+          charNarin.classList.add('active');
+          setTextboxImage('1llS10pfi4SYf-SbFiWv8b1qwS2b1NoKV');
+          textbox.classList.add('active');
+          currentStep = 'RIGHT_NARIN_END_HOLD';
+          resetIdleTimer();
+        }, 450);
       } else {
-        narinHearts--;
+        narinHearts = Math.max(0, narinHearts - 1);
         updateNarinHeartsUI();
 
         narinHeartsPanel.classList.remove('shake-anim');
@@ -5496,25 +5553,28 @@
         void narinPhonePanel.offsetWidth;
         narinPhonePanel.classList.add('shake-anim');
 
+        narinPhoneFeedback.classList.add('visible');
+
         if (narinHearts <= 0) {
           isNarinMinigameActive = false;
-          narinMinigameOverlay.classList.remove('active');
-          sceneNarinMinigame.classList.remove('active');
-
-          triggerWhiteFlashTransition(() => {
-            sceneNarinGameover.classList.add('active');
-            currentStep = 'NARIN_GAMEOVER_READY';
-          });
+          setTimeout(() => {
+            narinMinigameOverlay.classList.remove('active');
+            sceneNarinMinigame.classList.remove('active');
+            triggerWhiteFlashTransition(() => {
+              sceneNarinGameover.classList.add('active');
+              currentStep = 'NARIN_GAMEOVER_READY';
+            });
+          }, 550);
         } else {
-          narinPhoneFeedback.textContent = 'ลำดับยังไม่ถูกต้อง ลองเรียงใหม่อีกครั้ง!';
-          narinPhoneFeedback.classList.add('visible');
           narinSlots = [null, null, null];
-          renderNarinMinigameBoard();
+          renderNarinMinigameUI();
         }
       }
     }
 
+    // =========================================================
     // มินิเกม 3: ตั้งค่าความเป็นส่วนตัวแอป AiLoveRescue (ณริน)
+    // =========================================================
     function startPrivacyMinigame() {
       isPrivacyMinigameActive = true;
       alrWarningCount = 0;
@@ -5527,11 +5587,10 @@
       alrWarningBanner.classList.remove('active');
       alrLightbox.classList.remove('active');
       syncAlrVisibilityLabels();
+      switchAlrView('FEED');
 
-      sceneRight1.classList.remove('active');
       scenePrivacyMinigame.classList.add('active');
       privacyMinigameOverlay.classList.add('active');
-      switchAlrView('FEED');
     }
 
     function switchAlrView(viewName) {
@@ -5559,16 +5618,17 @@
       const labelText = isFriends ? '👥 เฉพาะเพื่อน' : '🌐 สาธารณะ';
 
       alrFeedPostVisText.textContent = labelText;
-      alrFeedPostVisBadge.textContent = labelText;
-      alrFeedPostVisBadge.classList.toggle('friends-mode', isFriends);
-
       alrSavedPostVisText.textContent = labelText;
+
+      alrFeedPostVisBadge.textContent = labelText;
       alrSavedPostVisBadge.textContent = labelText;
+
+      alrFeedPostVisBadge.classList.toggle('friends-mode', isFriends);
       alrSavedPostVisBadge.classList.toggle('friends-mode', isFriends);
     }
 
-    function openAlrLightbox(imgId, caption, isAvatar) {
-      setImageWithFallback(alrLightboxImg, imgId);
+    function openAlrLightbox(fileId, caption, isAvatar) {
+      setImageWithFallback(alrLightboxImg, fileId);
       alrLightboxImg.classList.toggle('avatar-preview', !!isAvatar);
       alrLightboxCaption.textContent = caption;
       alrLightbox.classList.add('active');
@@ -5590,15 +5650,16 @@
       if (isSafe) {
         isPrivacyMinigameActive = false;
         alrWarningBanner.classList.remove('active');
-        updateKnowledgeBar(25);
+        updateKnowledgeBar(50);
+
         privacyMinigameOverlay.classList.remove('active');
         scenePrivacyMinigame.classList.remove('active');
 
         triggerWhiteFlashTransition(() => {
-          if (selectedGender === 'male') {
-            sceneNarinWinMale.classList.add('active');
-          } else {
+          if (selectedGender === 'female') {
             sceneNarinWinFemale.classList.add('active');
+          } else {
+            sceneNarinWinMale.classList.add('active');
           }
           currentStep = 'NARIN_WIN_CUTSCENE_READY';
         });
@@ -5608,64 +5669,58 @@
         alrLandscapeDevice.classList.remove('shake-anim');
         void alrLandscapeDevice.offsetWidth;
         alrLandscapeDevice.classList.add('shake-anim');
-
-        if (alrWarningCount >= 2) {
-          isPrivacyMinigameActive = false;
-          updateKnowledgeBar(-25);
-          privacyMinigameOverlay.classList.remove('active');
-          scenePrivacyMinigame.classList.remove('active');
-
-          triggerWhiteFlashTransition(() => {
-            sceneNarinGameover.classList.add('active');
-            currentStep = 'NARIN_GAMEOVER_READY';
-          });
-        }
       }
     }
 
+    // =========================================================
+    // แถบวัดความรู้ & ปุ่ม Home & เมนูทางลัด
+    // =========================================================
     function updateKnowledgeBar(delta) {
       knowledgeScore = Math.max(0, Math.min(100, knowledgeScore + delta));
+      knowledgeBar.style.width = knowledgeScore + '%';
+
       clearTimeout(hudAutoHideTimer);
       clearTimeout(hudBarAnimTimer);
 
       hudHeader.classList.remove('glow-up', 'glow-down');
+      void hudHeader.offsetWidth;
+      hudHeader.classList.add(delta >= 0 ? 'glow-up' : 'glow-down');
       hudHeader.classList.add('expanded');
-      if (delta > 0) {
-        hudHeader.classList.add('glow-up');
-      } else if (delta < 0) {
-        hudHeader.classList.add('glow-down');
-      }
 
       hudBarAnimTimer = setTimeout(() => {
-        knowledgeBar.style.width = knowledgeScore + '%';
-      }, 260);
-
-      hudAutoHideTimer = setTimeout(() => {
         hudHeader.classList.remove('glow-up', 'glow-down');
-        if (!isHudPinned) {
-          hudHeader.classList.remove('expanded');
-        }
-      }, 2400);
+      }, 1500);
+
+      if (!isHudPinned) {
+        hudAutoHideTimer = setTimeout(() => {
+          if (!isHudPinned) {
+            hudHeader.classList.remove('expanded');
+          }
+        }, 2800);
+      }
     }
 
     function handleHomeButtonClick(event) {
       event.stopPropagation();
+      resetToHome();
+    }
+
+    function resetToHome() {
       clearTimeout(idleTimer);
       clearTimeout(wrongAppTimer);
       clearTimeout(hudAutoHideTimer);
       clearTimeout(hudBarAnimTimer);
       clearTimeout(battleFinishTimer);
       clearInterval(roundTimerInterval);
-
       forceResetTransitionState();
       isBattleActive = false;
-      isWaitingNextRound = false;
       isNarinMinigameActive = false;
       isPrivacyMinigameActive = false;
       isHudPinned = false;
+      methaMinigame4Frame.style.display = 'none';
+      methaMinigame4Result = null;
+      centerTapHint.classList.remove('active');
 
-      currentStep = 'SCENE_0';
-      selectedGender = '';
       completedChoice1 = false;
       completedChoice2 = false;
       activeChoiceBranch = 0;
@@ -5674,28 +5729,46 @@
       narinRightLocked = false;
       knowledgeBar.style.width = '0%';
       hudHeader.classList.remove('expanded', 'glow-up', 'glow-down');
-      centerTapHint.classList.remove('active');
+      infoBtnWrapper.classList.remove('show-tip');
 
-      document.querySelectorAll('.scene-bg').forEach(el => {
-        el.classList.remove('active', 'zoom-out-fade', 'instant-change');
+      document.querySelectorAll('.scene-bg').forEach(s => {
+        s.classList.remove('active', 'zoom-out-fade', 'instant-change');
       });
-
-      [
-        preTutorialOverlay, tutorialOverlay, narinPreTutorialOverlay, privacyPreTutorialOverlay,
-        pregameBlackScreen, genderSelect, phoneScreen1, phoneScreen2,
-        popupScreen1, popupScreen2, itemReceiveOverlay, tlChoices, newBranchChoices,
-        methaBranchChoices, charPakorn, charNarin, charMetha, textbox,
-        navButtons, centerNavOverlay, battleOverlay, narinMinigameOverlay,
-        privacyMinigameOverlay, btnHome
-      ].forEach(el => {
-        if (el) el.classList.remove('active', 'interactive', 'visible-disabled');
-      });
-
-      charMetha.classList.remove('center-pos');
-      methaMinigame4Frame.style.display = 'none';
-      methaMinigame4Result = null;
+      genderSelect.classList.remove('active');
+      charPakorn.classList.remove('active');
+      charNarin.classList.remove('active');
+      hideMethaSmoothly();
+      textbox.classList.remove('active');
+      navButtons.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
+      btnLeft.style.display = '';
+      btnRight.style.display = '';
+      btnLeft.classList.remove('disabled');
+      btnRight.classList.remove('disabled');
+      btnTalk.classList.remove('interactive', 'visible-disabled', 'talk-btn-convergence');
       btnTalkConvergence.classList.remove('interactive', 'visible-disabled');
+      btnHome.classList.remove('active');
+      tlChoices.classList.remove('active');
+      newBranchChoices.classList.remove('active');
+      methaBranchChoices.classList.remove('active');
+      phoneScreen1.classList.remove('active');
+      phoneScreen2.classList.remove('active');
+      popupScreen1.classList.remove('active');
+      popupScreen2.classList.remove('active');
+      itemReceiveOverlay.classList.remove('active');
+      battleOverlay.classList.remove('active');
+      narinMinigameOverlay.classList.remove('active');
+      privacyMinigameOverlay.classList.remove('active');
+      alrLightbox.classList.remove('active');
+      preTutorialOverlay.classList.remove('active');
+      tutorialOverlay.classList.remove('active');
+      narinPreTutorialOverlay.classList.remove('active');
+      privacyPreTutorialOverlay.classList.remove('active');
+      pregameBlackScreen.classList.remove('active');
+
       scene0.classList.add('active');
+      currentStep = 'SCENE_0';
+      resetIdleTimer();
     }
 
     function toggleDebugMenu(event) {
@@ -5707,42 +5780,57 @@
       debugMenuPanel.classList.remove('open');
       clearTimeout(idleTimer);
       clearTimeout(wrongAppTimer);
-      clearTimeout(hudAutoHideTimer);
-      clearTimeout(hudBarAnimTimer);
       clearTimeout(battleFinishTimer);
       clearInterval(roundTimerInterval);
-
       forceResetTransitionState();
       isBattleActive = false;
-      isWaitingNextRound = false;
       isNarinMinigameActive = false;
       isPrivacyMinigameActive = false;
-
-      document.querySelectorAll('.scene-bg').forEach(el => {
-        el.classList.remove('active', 'zoom-out-fade', 'instant-change');
-      });
-      [
-        preTutorialOverlay, tutorialOverlay, narinPreTutorialOverlay, privacyPreTutorialOverlay,
-        pregameBlackScreen, genderSelect, phoneScreen1, phoneScreen2,
-        popupScreen1, popupScreen2, itemReceiveOverlay, tlChoices, newBranchChoices,
-        methaBranchChoices, charPakorn, charNarin, charMetha, textbox,
-        navButtons, centerNavOverlay, battleOverlay, narinMinigameOverlay, privacyMinigameOverlay
-      ].forEach(el => {
-        if (el) el.classList.remove('active', 'interactive', 'visible-disabled');
-      });
-      charMetha.classList.remove('center-pos');
       methaMinigame4Frame.style.display = 'none';
       methaMinigame4Result = null;
-      btnTalkConvergence.classList.remove('interactive', 'visible-disabled');
+      centerTapHint.classList.remove('active');
 
-      if (!selectedGender) selectedGender = 'male';
+      document.querySelectorAll('.scene-bg').forEach(s => {
+        s.classList.remove('active', 'zoom-out-fade', 'instant-change');
+      });
+      genderSelect.classList.remove('active');
+      charPakorn.classList.remove('active');
+      charNarin.classList.remove('active');
+      hideMethaSmoothly();
+      textbox.classList.remove('active');
+      navButtons.classList.remove('active');
+      centerNavOverlay.classList.remove('active');
+      btnLeft.style.display = '';
+      btnRight.style.display = '';
+      btnLeft.classList.remove('disabled');
+      btnRight.classList.remove('disabled');
+      btnTalk.classList.remove('interactive', 'visible-disabled', 'talk-btn-convergence');
+      btnTalkConvergence.classList.remove('interactive', 'visible-disabled');
+      tlChoices.classList.remove('active');
+      newBranchChoices.classList.remove('active');
+      methaBranchChoices.classList.remove('active');
+      phoneScreen1.classList.remove('active');
+      phoneScreen2.classList.remove('active');
+      popupScreen1.classList.remove('active');
+      popupScreen2.classList.remove('active');
+      itemReceiveOverlay.classList.remove('active');
+      battleOverlay.classList.remove('active');
+      narinMinigameOverlay.classList.remove('active');
+      privacyMinigameOverlay.classList.remove('active');
+      alrLightbox.classList.remove('active');
+      preTutorialOverlay.classList.remove('active');
+      tutorialOverlay.classList.remove('active');
+      narinPreTutorialOverlay.classList.remove('active');
+      privacyPreTutorialOverlay.classList.remove('active');
+      pregameBlackScreen.classList.remove('active');
 
       if (target === 'HOME') {
-        handleHomeButtonClick(new Event('click'));
-        return;
+        btnHome.classList.remove('active');
+        scene0.classList.add('active');
+        currentStep = 'SCENE_0';
+      } else {
+        btnHome.classList.add('active');
       }
-
-      btnHome.classList.add('active');
 
       if (target === 'GENDER') {
         sceneSp2.classList.add('active');
@@ -5750,47 +5838,49 @@
         currentStep = 'GENDER_STAGE';
       } else if (target === 'SCENE6') {
         scene6.classList.add('active');
-        btnLeft.style.display = 'block';
-        btnRight.style.display = 'block';
-        btnRight.classList.toggle('disabled', narinRightLocked);
         navButtons.classList.add('active');
         currentStep = 'SCENE_6_BRANCH';
       } else if (target === 'PAKORN') {
-        sceneLeft2.classList.add('active');
+        sceneLeft1.classList.add('active');
         setPakornImage('1vti-JOw242Uhp4Es8uB2iE5FsnimHeLx');
         charPakorn.classList.add('active');
-        currentStep = 'LEFT_BRANCH_2_START';
+        btnTalk.classList.remove('interactive');
+        btnTalk.classList.add('visible-disabled');
+        currentStep = 'LEFT_BRANCH_START';
       } else if (target === 'MINIGAME1') {
-        startBattleMinigame();
+        currentBranchPath = 2;
+        startChatBattleMinigame();
       } else if (target === 'NARIN') {
         sceneRight1.classList.add('active');
         setNarinImage('1ZZKjB_33BLPc5XbrW5LB-_x7MJ7bpeqz');
         charNarin.classList.add('active');
-        setTextboxImage('1wRS1wiVYigIS2ydf7GtByFrUKcz9oSP8');
-        textbox.classList.add('active');
-        currentStep = 'TXT_NARIN_CHAT_1';
+        btnTalk.classList.add('visible-disabled');
+        currentStep = 'RIGHT_BRANCH_START';
       } else if (target === 'MINIGAME2') {
+        currentBranchPath = 1;
         startNarinMinigame();
       } else if (target === 'MINIGAME3') {
         startPrivacyMinigame();
       } else if (target === 'NARIN_WIN') {
-        if (selectedGender === 'male') sceneNarinWinMale.classList.add('active');
-        else sceneNarinWinFemale.classList.add('active');
+        if (selectedGender === 'female') {
+          sceneNarinWinFemale.classList.add('active');
+        } else {
+          sceneNarinWinMale.classList.add('active');
+        }
         currentStep = 'NARIN_WIN_CUTSCENE_READY';
       } else if (target === 'CONVERGENCE') {
         sceneConvergence.classList.add('active');
-        btnTalkConvergence.classList.remove('visible-disabled');
-        btnTalkConvergence.classList.add('interactive');
-        currentStep = 'CONVERGENCE_TALK_READY';
+        btnTalkConvergence.classList.add('visible-disabled');
+        currentStep = 'CONVERGENCE_STAGE';
       } else if (target === 'METHA_WIN_AFTER_MINIGAME') {
+        methaMinigame4Result = true;
         showMethaScene(sceneMethaWinCutscene);
-        setTextboxImage('197V6K3qqXOiWOTXhNS5y6BA-IeXgBBdu');
-        textbox.classList.add('active');
-        currentStep = 'METHA_WIN_TEXT';
+        currentStep = 'METHA_WIN_CUTSCENE';
       } else if (target === 'END1') {
         sceneEnd1.classList.add('active');
         currentStep = 'SCENE_END1_READY';
       }
+
       resetIdleTimer();
     }
 
